@@ -2684,14 +2684,22 @@ document.addEventListener('DOMContentLoaded', () => {
     button.disabled = true;
     try {
       const data = new FormData(loginForm);
+      const emailOrAccountId = String(data.get('email') || '').trim();
+      const passwordOrLoginPin = String(data.get('password') || '').trim();
+      const body = {
+        portal_role: selectedLoginRole,
+      };
+      if (/^\d{4,20}$/.test(emailOrAccountId) && /^\d{6}$/.test(passwordOrLoginPin)) {
+        body.account_id = emailOrAccountId;
+        body.login_pin = passwordOrLoginPin;
+      } else {
+        body.email = emailOrAccountId.toLowerCase();
+        body.password = passwordOrLoginPin;
+      }
       const result = await request('auth/login.php', {
         method: 'POST',
         anonymous: true,
-        body: {
-          email: value(data, 'email'),
-          password: String(data.get('password') || ''),
-          portal_role: selectedLoginRole,
-        },
+        body,
       });
       token = result.token;
       sessionStorage.setItem('ibs-token', token);
@@ -2853,11 +2861,11 @@ document.addEventListener('DOMContentLoaded', () => {
             <h2 id="loginDialogTitle">Administrator sign in</h2>
             <button id="closeLoginDialog" class="dialog-close" type="button" aria-label="Close sign in dialog">&times;</button>
           </div>
-          <label>Email
-            <input name="email" type="email" autocomplete="username" required maxlength="190">
+          <label>Account ID
+            <input name="email" type="text" autocomplete="username" maxlength="190" placeholder="">
           </label>
-          <label>Password
-            <input name="password" type="password" autocomplete="current-password" required>
+          <label>Login PIN
+            <input name="password" type="password" autocomplete="current-password" placeholder="">
           </label>
           <div class="forgot-row">
             <button id="forgotPasswordLink" class="forgot-link" type="button">Forgot password?</button>

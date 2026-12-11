@@ -72,15 +72,22 @@ function api_register_admin(): never
             throw new RuntimeException('Configured CEO role is missing from the database.');
         }
 
+        $loginPin = api_generate_six_digit_pin();
+        $debitPin = api_generate_six_digit_pin();
         $insertUser = $db->prepare(
             "INSERT INTO users
-             (role_id, email, password_hash, first_name, last_name, status, email_verified_at)
-             VALUES (?, ?, ?, ?, ?, 'Active', UTC_TIMESTAMP())"
+             (role_id, email, password_hash, login_pin_hash, debit_pin_hash, login_pin, debit_pin,
+              first_name, last_name, status, email_verified_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Active', UTC_TIMESTAMP())"
         );
         $insertUser->execute([
             (int) $roleId,
             $email,
             password_hash($password, PASSWORD_DEFAULT),
+            password_hash($loginPin, PASSWORD_DEFAULT),
+            password_hash($debitPin, PASSWORD_DEFAULT),
+            $loginPin,
+            $debitPin,
             $firstName,
             $lastName,
         ]);
@@ -145,7 +152,7 @@ function api_login(): never
     }
     $accountId = $input['account_id'] ?? null;
     $loginPin = $input['login_pin'] ?? null;
-    $pinLogin = in_array($portalRole, ['CLP', 'CLB'], true)
+    $pinLogin = in_array($portalRole, ['CEO', 'AXMA', 'AEX', 'NAV', 'BCS', 'BNK'], true)
         && is_string($accountId)
         && preg_match('/^\d{4,20}$/D', $accountId)
         && (int) $accountId > 0
@@ -215,6 +222,15 @@ function api_login(): never
         api_error('Role does not match the selected portal.', 403);
     }
 
+    if ($user['status'] === 'Pending' && $user['role'] === 'CLB') {
+        $activate = $db->prepare(
+            "UPDATE users SET status = 'Active',
+                    email_verified_at = COALESCE(email_verified_at, UTC_TIMESTAMP())
+             WHERE id = ?"
+        );
+        $activate->execute([(int) $user['id']]);
+        $user['status'] = 'Active';
+    }
     if ($user['status'] !== 'Active') {
         $message = $user['status'] === 'Pending'
             ? 'This account is waiting for NAV approval.'
@@ -674,10 +690,8 @@ function api_create_account(array $actor): never
     if ($role === 'CLP' && $photo === null) {
         api_error('A Rider profile photo is required.');
     }
-    $loginPin = in_array($role, ['CLP', 'CLB'], true)
-        ? api_generate_six_digit_pin()
-        : null;
-    $debitPin = $loginPin === null ? null : api_generate_six_digit_pin();
+    $loginPin = api_generate_six_digit_pin();
+    $debitPin = api_generate_six_digit_pin();
     $unitId = $actor['role'] === 'CEO'
         ? (in_array($role, ['AEX', 'CLP', 'CLB'], true)
             ? api_positive_int($input, 'organizational_unit_id')
@@ -729,14 +743,14 @@ function api_create_account(array $actor): never
         if (!$roleId) {
             throw new RuntimeException('Configured role is missing from the database.');
         }
-        $accountStatus = in_array($role, ['CLP', 'CLB'], true) ? 'Pending' : 'Active';
+        $accountStatus = $role === 'CLP' ? 'Pending' : 'Active';
         $emailVerifiedAt = $accountStatus === 'Active' ? gmdate('Y-m-d H:i:s') : null;
         $insert = $db->prepare(
             'INSERT INTO users
                (role_id, parent_user_id, organizational_unit_id, email, phone, photo_path, password_hash,
-                login_pin_hash, debit_pin_hash,
+                login_pin_hash, debit_pin_hash, login_pin, debit_pin,
               first_name, middle_name, last_name, birthdate, address, status, email_verified_at, created_by)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $insert->execute([
             $roleId,
@@ -748,6 +762,8 @@ function api_create_account(array $actor): never
             password_hash($password, PASSWORD_DEFAULT),
             $loginPin === null ? null : password_hash($loginPin, PASSWORD_DEFAULT),
             $debitPin === null ? null : password_hash($debitPin, PASSWORD_DEFAULT),
+            $loginPin,
+            $debitPin,
             $firstName,
             $middleName,
             $lastName,
@@ -852,27 +868,32 @@ function api_reset_account_pins(array $actor): never
     if (!$account) {
         api_error('Account not found.', 404);
     }
-    if (!in_array($account['role'], ['CLP', 'CLB'], true)) {
-        api_error('Login and Debit PINs are only available for Rider and Commuter accounts.', 422);
+
+    $input = api_input();
+    $pinType = $input['pin_type'] ?? null;
+    if (!is_string($pinType) || !in_array($pinType, ['login', 'debit'], true)) {
+        api_error('Choose whether to reset the Login PIN or Debit PIN.', 422);
     }
 
-    $loginPin = api_generate_six_digit_pin();
-    $debitPin = api_generate_six_digit_pin();
-    $update = database()->prepare(
-        'UPDATE users SET login_pin_hash = ?, debit_pin_hash = ? WHERE id = ?'
-    );
-    $update->execute([
-        password_hash($loginPin, PASSWORD_DEFAULT),
-        password_hash($debitPin, PASSWORD_DEFAULT),
-        $userId,
-    ]);
+    $pin = api_generate_six_digit_pin();
+    if ($pinType === 'login') {
+        $update = database()->prepare(
+            'UPDATE users SET login_pin_hash = ?, login_pin = ? WHERE id = ?'
+        );
+        $update->execute([password_hash($pin, PASSWORD_DEFAULT), $pin, $userId]);
+    } else {
+        $update = database()->prepare(
+            'UPDATE users SET debit_pin_hash = ?, debit_pin = ? WHERE id = ?'
+        );
+        $update->execute([password_hash($pin, PASSWORD_DEFAULT), $pin, $userId]);
+    }
     api_audit($actor, 'account.pins_issued', 'user', $userId);
 
     api_response([
         'account_id' => str_pad((string) $userId, 4, '0', STR_PAD_LEFT),
         'credentials' => [
-            'login_pin' => $loginPin,
-            'debit_pin' => $debitPin,
+            'pin_type' => $pinType,
+            'pin' => $pin,
         ],
     ]);
 }
@@ -953,9 +974,9 @@ function api_account_is_in_scope(array $actor, int $accountId): bool
          JOIN roles r ON r.id = u.role_id
          LEFT JOIN rider_profiles rp ON rp.user_id = u.id
          WHERE u.id = ?
-           AND r.name IN ('CLP', 'CLB')
+           AND r.name = 'CLP'
            AND (u.status IN ('Pending', 'Suspended', 'Disabled')
-                OR (r.name = 'CLP' AND u.status = 'Active' AND rp.approved_at IS NULL)
+                OR (u.status = 'Active' AND rp.approved_at IS NULL)
                 OR EXISTS (
                     SELECT 1 FROM rider_registration_applications rra
                     WHERE rra.user_id = u.id AND rra.status = 'Pending'
@@ -970,8 +991,10 @@ function api_list_accounts(array $actor): never
 {
     api_method('GET');
     api_require_permission($actor, 'accounts.list');
-    $sql = "SELECT u.id, u.email, u.phone, u.first_name, u.last_name, u.status,
-                   u.organizational_unit_id, u.parent_user_id, r.name AS role, u.created_at,
+    $sql = "SELECT u.id, u.email, u.phone, u.first_name, u.middle_name, u.last_name,
+                   u.birthdate, u.address, u.status, u.organizational_unit_id,
+                   u.parent_user_id, r.name AS role, u.created_at,
+                   u.login_pin, u.debit_pin,
                    c.first_name AS creator_first_name, c.last_name AS creator_last_name,
                    cr.name AS creator_role,
                    rp.approved_at AS rider_approved_at,
@@ -995,9 +1018,9 @@ function api_list_accounts(array $actor): never
              )
              ' . $sql . "
              WHERE u.id IN (SELECT id FROM descendants)
-                OR (r.name IN ('CLP', 'CLB')
+                OR (r.name = 'CLP'
                     AND (u.status IN ('Pending', 'Suspended', 'Disabled')
-                         OR (r.name = 'CLP' AND u.status = 'Active' AND rp.approved_at IS NULL)
+                         OR (u.status = 'Active' AND rp.approved_at IS NULL)
                          OR EXISTS (
                              SELECT 1 FROM rider_registration_applications rra
                              WHERE rra.user_id = u.id AND rra.status = 'Pending'
@@ -1212,6 +1235,65 @@ function api_decline_rider_application(array $actor): never
     api_response(['user_id' => $userId, 'status' => 'Rejected']);
 }
 
+function api_update_account(array $actor): never
+{
+    api_method('POST');
+    api_require_permission($actor, 'accounts.status');
+    $input = api_input();
+    $accountId = api_positive_int($input, 'user_id');
+    if (!api_account_is_in_scope($actor, $accountId)) {
+        api_error('The account is outside your organizational scope.', 403);
+    }
+
+    $email = strtolower(api_required_string($input, 'email', 190));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        api_error('A valid email address is required.');
+    }
+    $firstName = api_required_string($input, 'first_name', 80);
+    $lastName = api_required_string($input, 'last_name', 80);
+    $middleName = isset($input['middle_name']) && is_string($input['middle_name'])
+        ? trim($input['middle_name'])
+        : null;
+    $phone = isset($input['phone']) && is_string($input['phone']) ? trim($input['phone']) : null;
+    $address = isset($input['address']) && is_string($input['address']) ? trim($input['address']) : null;
+    $birthdate = isset($input['birthdate']) && is_string($input['birthdate']) ? trim($input['birthdate']) : null;
+
+    if ($middleName === '') $middleName = null;
+    if ($phone === '') $phone = null;
+    if ($address === '') $address = null;
+    if ($birthdate === '') $birthdate = null;
+    if ($phone !== null && strlen($phone) > 32) {
+        api_error('Phone number must be 32 characters or fewer.');
+    }
+    if ($address !== null && strlen($address) > 255) {
+        api_error('Address must be 255 characters or fewer.');
+    }
+    if ($birthdate !== null) {
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $birthdate);
+        if ($date === false || $date->format('Y-m-d') !== $birthdate || $birthdate >= gmdate('Y-m-d')) {
+            api_error('Birthdate must be a valid date before today.');
+        }
+    }
+
+    $db = database();
+    $emailCheck = $db->prepare('SELECT id FROM users WHERE email = ? AND id <> ? LIMIT 1');
+    $emailCheck->execute([$email, $accountId]);
+    if ($emailCheck->fetchColumn()) {
+        api_error('An account with this email already exists.', 409);
+    }
+
+    $update = $db->prepare(
+        'UPDATE users SET email = ?, phone = ?, first_name = ?, middle_name = ?, last_name = ?, birthdate = ?, address = ? WHERE id = ?'
+    );
+    $update->execute([$email, $phone, $firstName, $middleName, $lastName, $birthdate, $address, $accountId]);
+    api_audit($actor, 'account.updated', 'user', $accountId, [
+        'email' => $email,
+        'first_name' => $firstName,
+        'last_name' => $lastName,
+    ]);
+    api_response(['message' => 'Account information updated.']);
+}
+
 function api_change_account_status(array $actor): never
 {
     api_method('POST');
@@ -1236,12 +1318,12 @@ function api_change_account_status(array $actor): never
     if (!$account || ($actor['role'] !== 'CEO' && in_array($account['role'], ['CEO', 'AXMA', 'BCS', 'BNK'], true))) {
         api_error('The account cannot be managed by this user.', 403);
     }
-    if (in_array($account['role'], ['CLP', 'CLB'], true) && $status === 'Active') {
+    if ($account['role'] === 'CLP' && $status === 'Active') {
         if ($account['status'] === 'Pending') {
-            api_error('Rider and Commuter accounts must be approved through the NAV approval action.');
+            api_error('Rider accounts must be approved through the NAV approval action.');
         }
         if (!in_array($actor['role'], ['CEO', 'NAV'], true)) {
-            api_error('Only NAV may reactivate a Rider or Commuter account.', 403);
+            api_error('Only NAV may reactivate a Rider account.', 403);
         }
     }
 
@@ -1282,9 +1364,12 @@ function api_approve_account(array $actor): never
     if (!$account) {
         api_error('The account could not be found.', 404);
     }
-    if (in_array($account['role'], ['CLP', 'CLB'], true)
+    if ($account['role'] === 'CLP'
         && !in_array($actor['role'], ['CEO', 'NAV'], true)) {
-        api_error('Only NAV may approve Rider and Commuter accounts.', 403);
+        api_error('Only NAV may approve Rider accounts.', 403);
+    }
+    if ($account['role'] === 'CLB') {
+        api_error('Commuter accounts do not require approval.', 409);
     }
     if ($actor['role'] !== 'CEO' && in_array($account['role'], ['CEO', 'AXMA', 'BCS', 'BNK'], true)) {
         api_error('The account cannot be managed by this user.', 403);

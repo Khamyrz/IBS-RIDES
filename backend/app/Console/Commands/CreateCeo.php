@@ -58,11 +58,24 @@ class CreateCeo extends Command
                 throw new RuntimeException('A CEO account already exists; refusing to create another bootstrap account.');
             }
 
+            $loginPin = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+            $debitPin = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
             $insert = $db->prepare(
-                "INSERT INTO users (role_id, email, password_hash, first_name, last_name, status, email_verified_at)
-                 VALUES (?, ?, ?, ?, ?, 'Active', UTC_TIMESTAMP())"
+                "INSERT INTO users (role_id, email, password_hash, login_pin_hash, debit_pin_hash,
+                 login_pin, debit_pin, first_name, last_name, status, email_verified_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Active', UTC_TIMESTAMP())"
             );
-            $insert->execute([(int) $roleId, $email, password_hash($password, PASSWORD_DEFAULT), $firstName, $lastName]);
+            $insert->execute([
+                (int) $roleId,
+                $email,
+                password_hash($password, PASSWORD_DEFAULT),
+                password_hash($loginPin, PASSWORD_DEFAULT),
+                password_hash($debitPin, PASSWORD_DEFAULT),
+                $loginPin,
+                $debitPin,
+                $firstName,
+                $lastName,
+            ]);
             $update = $db->prepare(
                 'UPDATE admin_registration_state SET admin_user_id = ?, registered_at = UTC_TIMESTAMP() WHERE id = 1'
             );

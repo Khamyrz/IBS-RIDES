@@ -73,6 +73,8 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash VARCHAR(255) NOT NULL,
   login_pin_hash VARCHAR(255) NULL,
   debit_pin_hash VARCHAR(255) NULL,
+  login_pin VARCHAR(6) NULL,
+  debit_pin VARCHAR(6) NULL,
   first_name VARCHAR(80) NOT NULL,
   middle_name VARCHAR(80) NULL,
   last_name VARCHAR(80) NOT NULL,

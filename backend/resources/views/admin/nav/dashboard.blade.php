@@ -66,9 +66,9 @@
     </div>
     <form class="nav-dialog-form" id="nav-account-form">
         <p class="muted account-guidance">
-            New Rider and Commuter accounts remain pending until NAV approval. Riders must provide
-            a profile photo, personal details, an 11-digit mobile number, vehicle information, and
-            driver’s license details.
+            Commuter accounts are active immediately after creation. Rider accounts remain pending until NAV approval.
+            Riders must provide a profile photo, personal details, an 11-digit mobile number, vehicle information,
+            and driver’s license details.
         </p>
         <div class="form-grid">
             <label>Account type
@@ -333,8 +333,11 @@
                 : '';
             return `Approved${approver}`;
         }
-        if (['Pending', 'Active'].includes(account.status)) {
-            return account.role === 'CLP' ? 'Pending Rider approval' : 'Pending NAV approval';
+        if (account.role === 'CLP' && ['Pending', 'Active'].includes(account.status)) {
+            return 'Pending Rider approval';
+        }
+        if (account.role === 'CLB' && account.status === 'Active') {
+            return 'Active';
         }
         return 'Not approved';
     }
@@ -439,14 +442,16 @@
             .filter((row) => ['Accepted', 'Arriving', 'In Progress'].includes(row.status))
             .reduce((sum, row) => sum + Number(row.total), 0);
         const waitingApproval = accounts.filter((account) =>
-            !account.approved && ['Pending', 'Active'].includes(account.status)).length;
+            account.role === 'CLP'
+            && !account.approved
+            && ['Pending', 'Active'].includes(account.status)).length;
         const pendingVehicles = vehicles.filter((vehicle) => vehicle.status === 'Pending Approval');
         const metrics = element('div', undefined, 'dashboard-metrics');
         metrics.append(
             metric('Accounts in scope', total),
             metric('Active accounts', countStatus('Active')),
             metric('Pending accounts', countStatus('Pending')),
-            metric('Accounts awaiting NAV approval', waitingApproval),
+            metric('Rider accounts awaiting NAV approval', waitingApproval),
             metric('Rider applications awaiting NAV approval', applications.length),
             metric('Active rides', activeRides),
             metric('Vehicles awaiting review', pendingVehicles.length),
@@ -498,8 +503,9 @@
                 : '—';
             const approval = element('span', accountApproval(account), `status ${account.approved ? 'Approved' : 'Pending'}`);
             const actions = element('div', undefined, 'row-actions');
-            const canApprove = account.status === 'Pending'
-                || (account.role === 'CLP' && account.status === 'Active' && !account.rider_approved);
+            const canApprove = account.role === 'CLP'
+                && (account.status === 'Pending'
+                    || (account.status === 'Active' && !account.rider_approved));
             if (canApprove) {
                 actions.append(actionButton('Approve', async () => {
                     await request('admin/accounts/approve.php', {
@@ -679,7 +685,9 @@
             dialog.close();
             accountForm.reset();
             updateRiderFields();
-            showMessage(`${role === 'CLP' ? 'Rider' : 'Commuter'} account created. It is pending NAV approval and cannot sign in until approved.`);
+            showMessage(role === 'CLP'
+                ? 'Rider account created. It is pending NAV approval and cannot sign in until approved.'
+                : 'Commuter account created and active. The account can sign in immediately.');
             await openModule(activeModule);
         } catch (error) {
             showMessage(error.message, true);

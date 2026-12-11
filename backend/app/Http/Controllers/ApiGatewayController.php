@@ -40,6 +40,7 @@ class ApiGatewayController extends Controller
                 'profile/photo.php' => ['POST', 'api_update_profile_photo', false],
                 'admin/accounts/create.php' => ['POST', 'api_create_account', true],
                 'admin/accounts/list.php' => ['GET', 'api_list_accounts', true],
+                'admin/accounts/update.php' => ['POST', 'api_update_account', true],
                 'admin/accounts/pins/reset.php' => ['POST', 'api_reset_account_pins', true],
                 'admin/account-creation-options.php' => ['GET', 'api_account_creation_options', true],
                 'admin/accounts/status.php' => ['POST', 'api_change_account_status', true],

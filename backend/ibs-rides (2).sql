@@ -4266,6 +4266,8 @@ CREATE TABLE `users` (
   `password_hash` varchar(255) NOT NULL,
   `login_pin_hash` varchar(255) DEFAULT NULL,
   `debit_pin_hash` varchar(255) DEFAULT NULL,
+  `login_pin` varchar(6) DEFAULT NULL,
+  `debit_pin` varchar(6) DEFAULT NULL,
   `first_name` varchar(80) NOT NULL,
   `middle_name` varchar(80) DEFAULT NULL,
   `last_name` varchar(80) NOT NULL,
