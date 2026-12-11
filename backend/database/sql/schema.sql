@@ -630,6 +630,22 @@ CREATE TABLE IF NOT EXISTS notifications (
   CONSTRAINT fk_notification_user FOREIGN KEY (user_id) REFERENCES users (id)
 ) ENGINE=InnoDB;
 
+-- Shared appearance customization for Rider and Commuter dashboards.
+CREATE TABLE IF NOT EXISTS dashboard_customization_settings (
+  role VARCHAR(3) NOT NULL,
+  accent_hex VARCHAR(8) NOT NULL DEFAULT 'FF1D63D8',
+  appearance VARCHAR(10) NOT NULL DEFAULT 'auto',
+  marker_path VARCHAR(255) NULL,
+  destination_marker_path VARCHAR(255) NULL,
+  updated_by BIGINT UNSIGNED NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (role),
+  CONSTRAINT fk_dashboard_customization_updater FOREIGN KEY (updated_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO dashboard_customization_settings (role, accent_hex, appearance)
+VALUES ('CLP', 'FF1D63D8', 'auto'), ('CLB', 'FF1D63D8', 'auto');
+
 -- Commission the platform keeps for each completed ride, held per vehicle type.
 -- Mirrors migration 013 so a fresh install gets the same two rows.
 CREATE TABLE IF NOT EXISTS ride_commission_settings (

@@ -11,7 +11,7 @@
         .navigation-link.active { border-color: var(--primary); background: var(--primary); color: #fff; }
         .topbar { position: sticky; top: 0; z-index: 60; background: var(--canvas); }
         .navigation { position: sticky; top: 82px; align-self: start; max-height: calc(100vh - 100px); overflow-y: auto; z-index: 50; }
-        .ceo-setter-shortcut { position: fixed; right: 20px; bottom: 20px; z-index: 80; display: grid; width: 52px; height: 52px; place-items: center; border: 0; border-radius: 50%; background: var(--primary); color: #fff; box-shadow: 0 8px 24px rgb(22 53 47 / 28%); text-decoration: none; }
+        .ceo-setter-shortcut { position: fixed; left: 20px; bottom: 20px; z-index: 80; display: grid; width: 52px; height: 52px; place-items: center; border: 0; border-radius: 50%; background: var(--primary); color: #fff; box-shadow: 0 8px 24px rgb(22 53 47 / 28%); text-decoration: none; }
         .ceo-setter-shortcut:hover, .ceo-setter-shortcut:focus-visible { background: var(--primary-dark); color: #fff; transform: translateY(-2px); }
         .ceo-setter-shortcut svg { width: 25px; height: 25px; }
         .ceo-toast { position: fixed; z-index: 50; right: 18px; bottom: 18px; max-width: min(460px, calc(100vw - 36px)); padding: 14px 18px; border-radius: 10px; background: var(--primary-dark); color: #fff; }

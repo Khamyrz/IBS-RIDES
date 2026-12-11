@@ -14,7 +14,7 @@
     .navigation { position: sticky; top: 82px; align-self: start; max-height: calc(100vh - 100px); overflow-y: auto; z-index: 50; }
     .ceo-toast { position: fixed; z-index: 90; right: 18px; bottom: 18px; max-width: min(460px, calc(100vw - 36px)); padding: 14px 18px; border-radius: 10px; background: var(--primary-dark); color: #fff; font-size: 14px; box-shadow: 0 8px 24px rgb(22 53 47 / 25%); }
     .ceo-toast.error { background: var(--danger); }
-    .ceo-setter-shortcut { position: fixed; right: 20px; bottom: 20px; z-index: 80; display: grid; width: 52px; height: 52px; place-items: center; border: 0; border-radius: 50%; background: var(--primary); color: #fff; box-shadow: 0 8px 24px rgb(22 53 47 / 28%); text-decoration: none; }
+    .ceo-setter-shortcut { position: fixed; left: 20px; bottom: 20px; z-index: 80; display: grid; width: 52px; height: 52px; place-items: center; border: 0; border-radius: 50%; background: var(--primary); color: #fff; box-shadow: 0 8px 24px rgb(22 53 47 / 28%); text-decoration: none; }
     .ceo-setter-shortcut:hover, .ceo-setter-shortcut:focus-visible { background: var(--primary-dark); color: #fff; transform: translateY(-2px); }
     .ceo-setter-shortcut svg { width: 25px; height: 25px; }
 
@@ -24,6 +24,27 @@
     #ceo-content .button-soft, .setter-dialog .button-soft, .setter-dialog .button-quiet { border: 1px solid var(--line); background: #fff; color: var(--primary); }
     #ceo-content .button-soft:hover, .setter-dialog .button-soft:hover, .setter-dialog .button-quiet:hover { border-color: var(--primary); }
     #ceo-content .button svg { width: 16px; height: 16px; }
+    .customization-marker { display: grid; gap: 8px; margin-top: 14px; }
+    .customization-marker input { width: 100%; font-size: 12px; }
+    .customization-marker-preview { display: grid; place-items: center; width: 72px; height: 72px; border: 1px solid var(--line); border-radius: 10px; background: var(--canvas); overflow: hidden; }
+    .customization-marker-preview img { width: 100%; height: 100%; object-fit: contain; }
+    .customization-dashboard-preview { position: relative; height: 230px; margin-top: 14px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #edf1f5; }
+    .customization-dashboard-preview.dark { background: #202833; color: #fff; }
+    .customization-dashboard-preview-map { position: absolute; inset: 0; background-image: linear-gradient(28deg, transparent 48%, rgb(160 173 188 / 42%) 49%, rgb(160 173 188 / 42%) 51%, transparent 52%), linear-gradient(145deg, transparent 48%, rgb(160 173 188 / 28%) 49%, rgb(160 173 188 / 28%) 51%, transparent 52%); background-size: 52px 52px, 70px 70px; }
+    .customization-dashboard-preview.dark .customization-dashboard-preview-map { background-image: linear-gradient(28deg, transparent 48%, rgb(101 119 139 / 36%) 49%, rgb(101 119 139 / 36%) 51%, transparent 52%), linear-gradient(145deg, transparent 48%, rgb(101 119 139 / 24%) 49%, rgb(101 119 139 / 24%) 51%, transparent 52%); }
+    .customization-dashboard-preview-bar { position: absolute; top: 10px; left: 10px; right: 10px; height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; border-radius: 8px; background: rgb(255 255 255 / 92%); color: #1b2633; font-size: 11px; font-weight: 800; box-shadow: 0 4px 12px rgb(22 53 47 / 10%); }
+    .customization-dashboard-preview.dark .customization-dashboard-preview-bar { background: rgb(18 24 32 / 92%); color: #fff; }
+    .customization-dashboard-preview-marker { position: absolute; left: 50%; top: 48%; width: 42px; height: 42px; transform: translate(-50%, -50%); display: grid; place-items: center; }
+    .customization-dashboard-preview-marker img { width: 42px; height: 42px; object-fit: contain; }
+    .customization-dashboard-preview-destination { position: absolute; left: 68%; top: 62%; width: 38px; height: 38px; transform: translate(-50%, -50%); display: grid; place-items: center; }
+    .customization-dashboard-preview-destination img { width: 38px; height: 38px; object-fit: contain; }
+    .customization-dashboard-preview-destination-default { width: 22px; height: 22px; border: 5px solid currentColor; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: #fff; }
+    .customization-dashboard-preview-marker-default { width: 28px; height: 28px; border: 6px solid currentColor; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: #fff; }
+    .customization-dashboard-preview-card { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 62px; padding: 9px 10px; border-radius: 9px; background: rgb(255 255 255 / 94%); color: #1b2633; box-shadow: 0 6px 16px rgb(22 53 47 / 14%); }
+    .customization-dashboard-preview.dark .customization-dashboard-preview-card { background: rgb(18 24 32 / 94%); color: #fff; }
+    .customization-dashboard-preview-card span { display: block; font-size: 9px; font-weight: 700; opacity: .65; }
+    .customization-dashboard-preview-card strong { display: block; margin: 3px 0 7px; font-size: 11px; }
+    .customization-dashboard-preview-action { height: 23px; border-radius: 6px; }
 
     /* Pull the content up: tighter page heading and less space above the cards */
     #workspace { row-gap: 10px; }
@@ -80,6 +101,17 @@
     .setter-dialog-close { padding: 2px 10px; border: 0; background: none; color: var(--ink); font-size: 24px; line-height: 1; cursor: pointer; }
     .setter-dialog-close:hover { color: var(--primary); }
     .setter-dialog-body { padding: 20px 24px 24px; }
+    #customization-dialog { width: min(620px, calc(100vw - 32px)); }
+    .customization-preview { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0 20px; }
+    .customization-role { padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .customization-role label { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+    .customization-swatches { display: grid; grid-template-columns: repeat(6, 32px); gap: 8px; }
+    .customization-swatch { width: 32px; height: 32px; padding: 0; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+    .customization-swatch.selected { box-shadow: 0 0 0 3px var(--ink); }
+    .customization-mode { display: flex; gap: 8px; margin-top: 12px; }
+    .customization-mode button { min-width: 0; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+    .customization-mode button.selected { border-color: var(--primary); background: var(--primary); color: #fff; }
+    @media (max-width: 520px) { .customization-preview { grid-template-columns: 1fr; } }
 
     @media (max-width: 760px) {
         #workspace { grid-template-columns: 1fr; grid-template-areas: "header" "nav" "main"; }
@@ -125,6 +157,22 @@
 <a class="ceo-setter-shortcut" href="/admin/CEO/setter" aria-label="Open Setter" title="Setter">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .8v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.8l-.1.1a1.8 1.8 0 0 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.8-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .8-3l-.1-.1a1.8 1.8 0 0 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.8v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .8l.1-.1a1.8 1.8 0 0 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .8 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.8 3Z"/></svg>
 </a>
+
+<!-- Dashboard customization -->
+<dialog id="customization-dialog" class="account-create-dialog setter-dialog setter-dialog-wide" aria-labelledby="customization-title">
+    <div class="setter-dialog-head">
+        <h2 id="customization-title">Dashboard customization</h2>
+        <button class="setter-dialog-close" type="button" data-close-dialog aria-label="Close">&times;</button>
+    </div>
+    <div class="setter-dialog-body">
+        <p class="muted">Customize the accent and appearance for Rider and Commuter dashboards.</p>
+        <div class="customization-preview" id="customization-preview"></div>
+        <div class="setter-actions">
+            <button class="button button-soft" id="customization-reset" type="button">Reset</button>
+            <button class="button button-primary" id="customization-save" type="button">Save customization</button>
+        </div>
+    </div>
+</dialog>
 
 <!-- Add vehicle type -->
 <dialog id="vehicle-type-dialog" class="account-create-dialog setter-dialog" aria-labelledby="vehicle-type-title">
@@ -201,6 +249,8 @@
     const commissionArchiveBody = document.getElementById('commission-archive-body');
     const accountsArchiveDialog = document.getElementById('accounts-archive-dialog');
     const accountsArchiveBody = document.getElementById('accounts-archive-body');
+    const customizationDialog = document.getElementById('customization-dialog');
+    const customizationPreview = document.getElementById('customization-preview');
     let timer;
 
     function msg(text, error = false) {
@@ -439,10 +489,279 @@
         }
     }
 
+    const customizationSwatches = [
+        ['FF1D63D8', 'Blue'], ['FF4338CA', 'Indigo'], ['FF7C3AED', 'Violet'],
+        ['FFDB2777', 'Pink'], ['FFE11D48', 'Rose'], ['FFEA580C', 'Orange'],
+        ['FFD97706', 'Amber'], ['FF16A34A', 'Green'], ['FF0D9488', 'Teal'],
+        ['FF0891B2', 'Cyan'], ['FF0284C7', 'Sky'], ['FF475569', 'Slate'],
+    ];
+    let customizationState = {};
+
+    function makeTransparentMarker(file) {
+        return new Promise((resolve, reject) => {
+            const image = new Image();
+            const url = URL.createObjectURL(file);
+            image.onload = () => {
+                const maxSize = 512;
+                const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
+                const width = Math.max(1, Math.round(image.width * scale));
+                const height = Math.max(1, Math.round(image.height * scale));
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const context = canvas.getContext('2d', {willReadFrequently: true});
+                context.drawImage(image, 0, 0, width, height);
+
+                const imageData = context.getImageData(0, 0, width, height);
+                const pixels = imageData.data;
+                const visited = new Uint8Array(width * height);
+                const queue = new Int32Array(width * height);
+
+                const similar = (index, red, green, blue) => {
+                    const offset = index * 4;
+                    if (pixels[offset + 3] === 0) return false;
+                    return Math.abs(pixels[offset] - red) <= 28
+                        && Math.abs(pixels[offset + 1] - green) <= 28
+                        && Math.abs(pixels[offset + 2] - blue) <= 28;
+                };
+
+                const floodCorner = (startX, startY) => {
+                    const start = startY * width + startX;
+                    if (visited[start]) return;
+                    const offset = start * 4;
+                    const red = pixels[offset], green = pixels[offset + 1], blue = pixels[offset + 2];
+                    let head = 0, tail = 0;
+                    queue[tail++] = start;
+                    visited[start] = 1;
+                    while (head < tail) {
+                        const index = queue[head++];
+                        const x = index % width;
+                        const y = Math.floor(index / width);
+                        if (!similar(index, red, green, blue)) continue;
+                        pixels[index * 4 + 3] = 0;
+                        if (x > 0 && !visited[index - 1]) { visited[index - 1] = 1; queue[tail++] = index - 1; }
+                        if (x + 1 < width && !visited[index + 1]) { visited[index + 1] = 1; queue[tail++] = index + 1; }
+                        if (y > 0 && !visited[index - width]) { visited[index - width] = 1; queue[tail++] = index - width; }
+                        if (y + 1 < height && !visited[index + width]) { visited[index + width] = 1; queue[tail++] = index + width; }
+                    }
+                };
+
+                floodCorner(0, 0);
+                floodCorner(width - 1, 0);
+                floodCorner(0, height - 1);
+                floodCorner(width - 1, height - 1);
+                context.putImageData(imageData, 0, 0);
+                canvas.toBlob(blob => {
+                    URL.revokeObjectURL(url);
+                    if (!blob) { reject(new Error('Could not process the marker image.')); return; }
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(String(reader.result || ''));
+                    reader.onerror = () => reject(new Error('Could not read the marker image.'));
+                    reader.readAsDataURL(blob);
+                }, 'image/png');
+            };
+            image.onerror = () => {
+                URL.revokeObjectURL(url);
+                reject(new Error('Could not load the marker image.'));
+            };
+            image.src = url;
+        });
+    }
+
+    function renderCustomization(rows) {
+        customizationState = {};
+        (rows || []).forEach(row => {
+            customizationState[row.role] = {
+                accent_hex: row.accent_hex || 'FF1D63D8',
+                appearance: row.appearance || 'auto',
+                marker_path: row.marker_path || null,
+                marker_base64: null,
+                reset_marker: false,
+                destination_marker_path: row.destination_marker_path || null,
+                destination_marker_base64: null,
+                reset_destination_marker: false,
+            };
+        });
+        ['CLP', 'CLB'].forEach(role => {
+            customizationState[role] ??= {accent_hex: 'FF1D63D8', appearance: 'auto', marker_path: null, marker_base64: null, reset_marker: false, destination_marker_path: null, destination_marker_base64: null, reset_destination_marker: false};
+        });
+
+        customizationPreview.replaceChildren();
+        [['CLP', 'Rider'], ['CLB', 'Commuter']].forEach(([role, label]) => {
+            const panel = el('div', undefined, 'customization-role');
+            const title = el('label');
+            title.append(el('strong', label));
+
+            const swatches = el('div', undefined, 'customization-swatches');
+            customizationSwatches.forEach(([hex, name]) => {
+                const button = el('button', undefined, 'customization-swatch');
+                button.type = 'button';
+                button.title = name;
+                button.setAttribute('aria-label', `${label} accent: ${name}`);
+                button.style.backgroundColor = `#${hex.slice(-6)}`;
+                if (customizationState[role].accent_hex.toUpperCase() === hex) button.classList.add('selected');
+                button.addEventListener('click', () => {
+                    customizationState[role].accent_hex = hex;
+                    swatches.querySelectorAll('.customization-swatch').forEach(item => item.classList.remove('selected'));
+                    button.classList.add('selected');
+                });
+                swatches.append(button);
+            });
+
+            const modes = el('div', undefined, 'customization-mode');
+            [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']].forEach(([mode, modeLabel]) => {
+                const button = el('button', modeLabel);
+                button.type = 'button';
+                if (customizationState[role].appearance === mode) button.classList.add('selected');
+                button.addEventListener('click', () => {
+                    customizationState[role].appearance = mode;
+                    modes.querySelectorAll('button').forEach(item => item.classList.remove('selected'));
+                    button.classList.add('selected');
+                });
+                modes.append(button);
+            });
+
+            const marker = el('div', undefined, 'customization-marker');
+            marker.append(el('span', 'Dashboard marker', 'muted'));
+            const preview = el('div', undefined, 'customization-marker-preview');
+            if (customizationState[role].marker_path) {
+                const previewImage = document.createElement('img');
+                previewImage.src = new URL(customizationState[role].marker_path, apiRoot).href;
+                preview.append(previewImage);
+            } else {
+                preview.append(el('span', 'Default', 'muted'));
+            }
+            const file = document.createElement('input');
+            file.type = 'file';
+            file.accept = 'image/jpeg,image/png,image/webp';
+            file.addEventListener('change', () => {
+                const selected = file.files && file.files[0];
+                if (!selected) return;
+                if (selected.size > 2 * 1024 * 1024) {
+                    Swal.fire({icon: 'error', title: 'Marker too large', text: 'Choose an image no larger than 2 MB.'});
+                    file.value = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => {
+                    customizationState[role].marker_base64 = String(reader.result || '');
+                    customizationState[role].reset_marker = false;
+                    preview.replaceChildren();
+                    const previewImage = document.createElement('img');
+                    previewImage.src = customizationState[role].marker_base64;
+                    preview.append(previewImage);
+                    updateMockup();
+                };
+                reader.readAsDataURL(selected);
+            });
+            const resetMarker = el('button', 'Use default marker', 'button button-quiet');
+            resetMarker.type = 'button';
+            resetMarker.addEventListener('click', () => {
+                customizationState[role].marker_base64 = null;
+                customizationState[role].reset_marker = true;
+                file.value = '';
+                preview.replaceChildren(el('span', 'Default', 'muted'));
+                updateMockup();
+            });
+            marker.append(preview, file, resetMarker);
+
+            const mockup = el('div', undefined, 'customization-dashboard-preview');
+            mockup.append(el('div', undefined, 'customization-dashboard-preview-map'));
+            const mockBar = el('div', undefined, 'customization-dashboard-preview-bar');
+            mockBar.append(el('span', label), el('span', '•••'));
+            const mockMarker = el('div', undefined, 'customization-dashboard-preview-marker');
+            const mockMarkerDefault = el('div', undefined, 'customization-dashboard-preview-marker-default');
+            mockMarker.append(mockMarkerDefault);
+            const mockCard = el('div', undefined, 'customization-dashboard-preview-card');
+            mockCard.append(el('span', 'Active destination'), el('strong', 'Cebu City'), el('div', undefined, 'customization-dashboard-preview-action'));
+            mockup.append(mockBar, mockMarker, mockCard);
+
+            const updateMockup = () => {
+                const state = customizationState[role];
+                const dark = state.appearance === 'dark'
+                    || (state.appearance === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                mockup.classList.toggle('dark', dark);
+                mockup.style.setProperty('--preview-accent', `#${state.accent_hex.slice(-6)}`);
+                mockBar.style.borderLeft = `4px solid ${mockup.style.getPropertyValue('--preview-accent')}`;
+                mockCard.querySelector('.customization-dashboard-preview-action').style.background = mockup.style.getPropertyValue('--preview-accent');
+                mockMarkerDefault.style.color = mockup.style.getPropertyValue('--preview-accent');
+
+                mockMarker.replaceChildren();
+                if (state.reset_marker) {
+                    mockMarker.append(mockMarkerDefault);
+                } else if (state.marker_base64) {
+                    const image = document.createElement('img');
+                    image.src = state.marker_base64;
+                    mockMarker.append(image);
+                } else if (state.marker_path) {
+                    const image = document.createElement('img');
+                    image.src = new URL(state.marker_path, apiRoot).href;
+                    mockMarker.append(image);
+                } else {
+                    mockMarker.append(mockMarkerDefault);
+                }
+            };
+
+            swatches.querySelectorAll('.customization-swatch').forEach(button => {
+                button.addEventListener('click', updateMockup);
+            });
+            modes.querySelectorAll('button').forEach(button => {
+                button.addEventListener('click', updateMockup);
+            });
+
+            panel.append(title, el('span', 'Accent', 'muted'), swatches, el('span', 'Appearance', 'muted'), modes, marker, el('span', 'Preview', 'muted'), mockup);
+            updateMockup();
+            customizationPreview.append(panel);
+        });
+    }
+
+    document.getElementById('customization-reset').addEventListener('click', () => {
+        renderCustomization([
+            {role: 'CLP', accent_hex: 'FF1D63D8', appearance: 'auto', marker_path: null},
+            {role: 'CLB', accent_hex: 'FF1D63D8', appearance: 'auto', marker_path: null},
+        ]);
+        ['CLP', 'CLB'].forEach(role => {
+            customizationState[role].reset_marker = true;
+        });
+    });
+
+    document.getElementById('customization-save').addEventListener('click', async () => {
+        const save = document.getElementById('customization-save');
+        save.disabled = true;
+        try {
+            for (const role of ['CLP', 'CLB']) {
+                const state = customizationState[role];
+                await request('admin/dashboard-customization/update.php', {
+                    method: 'POST',
+                    body: {role, accent_hex: state.accent_hex, appearance: state.appearance},
+                });
+                if (state.reset_marker) {
+                    await request('admin/dashboard-customization/marker.php', {
+                        method: 'POST',
+                        body: {role, reset: true},
+                    });
+                } else if (state.marker_base64) {
+                    await request('admin/dashboard-customization/marker.php', {
+                        method: 'POST',
+                        body: {role, marker_base64: state.marker_base64},
+                    });
+                }
+            }
+            await Swal.fire({icon: 'success', title: 'Dashboard customization saved', text: 'Rider and Commuter dashboards will use these settings.'});
+            customizationDialog.close();
+            await load();
+        } catch (error) {
+            await Swal.fire({icon: 'error', title: 'Could not save customization', text: error.message});
+        } finally {
+            save.disabled = false;
+        }
+    });
+
     async function load() {
-        const [settings, receiveAccounts] = await Promise.all([
+        const [settings, receiveAccounts, dashboardCustomization] = await Promise.all([
             request('admin/commission.php'),
             request('admin/topup/channels.php'),
+            request('admin/dashboard-customization.php'),
         ]);
 
         /* ---------- Commission card ---------- */
@@ -579,8 +898,27 @@
             )
         );
 
+        /* ---------- Dashboard customization card ---------- */
+        const customizationSection = el('section', undefined, 'card setter-card setter-card-compact');
+        const customizationHeader = el('div', undefined, 'setter-card-header');
+        const customizationHeading = el('div');
+        customizationHeading.append(
+            el('h3', 'Dashboard customization'),
+            el('p', 'Control the accent color and appearance of the Rider and Commuter dashboards.')
+        );
+        const customizationActions = el('div', undefined, 'setter-header-actions');
+        const openCustomization = el('button', 'Customize', 'button button-soft');
+        openCustomization.type = 'button';
+        openCustomization.addEventListener('click', () => {
+            renderCustomization(dashboardCustomization.customization);
+            customizationDialog.showModal();
+        });
+        customizationActions.append(openCustomization);
+        customizationHeader.append(customizationHeading, customizationActions);
+        customizationSection.append(customizationHeader);
+
         const stack = el('div', undefined, 'setter-stack');
-        stack.append(form, receiveAccountSection);
+        stack.append(customizationSection, form, receiveAccountSection);
         content.replaceChildren(stack);
     }
 

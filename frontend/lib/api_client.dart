@@ -224,6 +224,12 @@ class IbsRideApi {
   Future<Map<String, dynamic>> currentUser() async =>
       _mapValue((await _send('GET', 'auth/me.php'))['user'], 'user');
 
+  Future<Map<String, dynamic>> dashboardCustomization() async =>
+      _mapValue(
+        (await _send('GET', 'dashboard/customization.php'))['customization'],
+        'customization',
+      );
+
   Future<Map<String, dynamic>> switchAccountRole(String role) async =>
       _mapValue(
         (await _send(

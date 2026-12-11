@@ -4564,6 +4564,166 @@ function api_commission_settings(array $actor): never
     api_response(['commission' => api_commission_rows()]);
 }
 
+function api_dashboard_customization(array $actor): never
+{
+    api_method('GET');
+    $allowedRoles = ['CLP', 'CLB'];
+    if (!in_array($actor['role'], $allowedRoles, true)) {
+        api_error('Dashboard customization is only available to Rider and Commuter accounts.', 403);
+    }
+
+    $role = $actor['role'];
+    $query = database()->prepare(
+        'SELECT role, accent_hex, appearance, marker_path, destination_marker_path FROM dashboard_customization_settings WHERE role = ?'
+    );
+    $query->execute([$role]);
+    $settings = $query->fetch();
+    api_response(['customization' => $settings ?: [
+        'role' => $role,
+        'accent_hex' => 'FF1D63D8',
+        'appearance' => 'auto',
+        'marker_path' => null,
+    ]]);
+}
+
+function api_dashboard_customization_admin(array $actor): never
+{
+    api_method('GET');
+    api_require_roles(['CEO'], $actor);
+    $query = database()->query(
+        "SELECT role, accent_hex, appearance, marker_path, destination_marker_path, updated_at
+         FROM dashboard_customization_settings
+         WHERE role IN ('CLP', 'CLB')
+         ORDER BY role"
+    );
+    $rows = $query->fetchAll();
+    $byRole = [];
+    foreach ($rows as $row) {
+        $byRole[$row['role']] = $row;
+    }
+    foreach (['CLP', 'CLB'] as $role) {
+        $byRole[$role] ??= [
+            'role' => $role,
+            'accent_hex' => 'FF1D63D8',
+            'appearance' => 'auto',
+            'marker_path' => null,
+            'destination_marker_path' => null,
+            'updated_at' => null,
+        ];
+    }
+    api_response(['customization' => array_values($byRole)]);
+}
+
+function api_update_dashboard_customization(array $actor): never
+{
+    api_method('POST');
+    api_require_roles(['CEO'], $actor);
+    $input = api_input();
+    $role = $input['role'] ?? null;
+    $accent = $input['accent_hex'] ?? null;
+    $appearance = $input['appearance'] ?? null;
+
+    if (!is_string($role) || !in_array($role, ['CLP', 'CLB'], true)) {
+        api_error('Choose Rider or Commuter customization.', 422);
+    }
+    if (!is_string($accent) || !preg_match('/^[0-9A-Fa-f]{8}$/D', $accent)) {
+        api_error('Choose a valid accent color.', 422);
+    }
+    if (!is_string($appearance) || !in_array($appearance, ['light', 'dark', 'auto'], true)) {
+        api_error('Choose a valid appearance mode.', 422);
+    }
+
+    $db = database();
+    $upsert = $db->prepare(
+        'INSERT INTO dashboard_customization_settings (role, accent_hex, appearance, updated_by)
+         VALUES (?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE accent_hex = VALUES(accent_hex), appearance = VALUES(appearance),
+             updated_by = VALUES(updated_by), updated_at = CURRENT_TIMESTAMP'
+    );
+    $upsert->execute([$role, strtoupper($accent), $appearance, (int) $actor['id']]);
+    api_audit($actor, 'dashboard.customization.updated', 'dashboard_customization_setting', null, [
+        'role' => $role,
+        'accent_hex' => strtoupper($accent),
+        'appearance' => $appearance,
+    ]);
+    api_response(['customization' => [
+        'role' => $role,
+        'accent_hex' => strtoupper($accent),
+        'appearance' => $appearance,
+    ]]);
+}
+
+function api_update_dashboard_marker(array $actor): never
+{
+    api_method('POST');
+    api_require_roles(['CEO'], $actor);
+    $input = api_input();
+    $role = $input['role'] ?? null;
+    if (!is_string($role) || !in_array($role, ['CLP', 'CLB'], true)) {
+        api_error('Choose Rider or Commuter marker customization.', 422);
+    }
+
+    $kind = $input['kind'] ?? 'location';
+    if (!is_string($kind) || !in_array($kind, ['location', 'destination'], true)) {
+        api_error('Choose a location or destination marker.', 422);
+    }
+
+    $column = $kind === 'destination' ? 'destination_marker_path' : 'marker_path';
+    $db = database();
+    $query = $db->prepare("SELECT {$column} FROM dashboard_customization_settings WHERE role = ?");
+    $query->execute([$role]);
+    $previous = $query->fetchColumn();
+
+    if (($input['reset'] ?? false) === true) {
+        $update = $db->prepare(
+            "INSERT INTO dashboard_customization_settings (role, accent_hex, appearance, {$column}, updated_by)
+             VALUES (?, 'FF1D63D8', 'auto', NULL, ?)
+             ON DUPLICATE KEY UPDATE {$column} = NULL, updated_by = VALUES(updated_by),
+                 updated_at = CURRENT_TIMESTAMP"
+        );
+        $update->execute([$role, (int) $actor['id']]);
+        if (is_string($previous) && $previous !== '') {
+            api_delete_profile_photo($previous, 'dashboard-markers');
+        }
+        api_audit($actor, 'dashboard.marker.reset', 'dashboard_customization_setting', null, [
+            'role' => $role,
+            'kind' => $kind,
+        ]);
+        $responseKey = $kind === 'destination' ? 'destination_marker_path' : 'marker_path';
+        api_response([$responseKey => null]);
+    }
+
+    $image = api_decode_profile_photo($input['marker_base64'] ?? null, 'Marker image');
+    if ($image === null) {
+        api_error('Choose a marker image to upload.', 422);
+    }
+    $stored = api_store_profile_photo($image['binary'], $image['extension'], 'dashboard-markers', 'Marker image');
+
+    try {
+        $update = $db->prepare(
+            "INSERT INTO dashboard_customization_settings (role, accent_hex, appearance, {$column}, updated_by)
+             VALUES (?, 'FF1D63D8', 'auto', ?, ?)
+             ON DUPLICATE KEY UPDATE {$column} = VALUES({$column}), updated_by = VALUES(updated_by),
+                 updated_at = CURRENT_TIMESTAMP"
+        );
+        $update->execute([$role, $stored, (int) $actor['id']]);
+        if (is_string($previous) && $previous !== '') {
+            api_delete_profile_photo($previous, 'dashboard-markers');
+        }
+    } catch (Throwable $exception) {
+        api_delete_profile_photo($stored, 'dashboard-markers');
+        throw $exception;
+    }
+
+    api_audit($actor, 'dashboard.marker.uploaded', 'dashboard_customization_setting', null, [
+        'role' => $role,
+        'kind' => $kind,
+        'marker_path' => $stored,
+    ]);
+    $responseKey = $kind === 'destination' ? 'destination_marker_path' : 'marker_path';
+    api_response([$responseKey => $stored]);
+}
+
 function api_update_commission_settings(array $actor): never
 {
     api_method('POST');

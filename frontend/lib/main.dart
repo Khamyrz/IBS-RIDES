@@ -214,6 +214,37 @@ Color _mapOf(BuildContext c) => _Pal.of(c).map;
 Color _recessOf(BuildContext c) => _Pal.of(c).recess;
 Color _mapInkOf(BuildContext c) => _Pal.of(c).mapInk;
 Color _mapPillOf(BuildContext c) => _Pal.of(c).mapPill;
+String? _dashboardMarkerUrl;
+
+String _resolvedDashboardMarkerUrl(String markerPath) {
+  if (markerPath.startsWith('http://') || markerPath.startsWith('https://')) {
+    return markerPath;
+  }
+  final apiUrl = IbsRideApi().baseUrl.replaceFirst(RegExp(r'/+$'), '');
+  return '$apiUrl/${markerPath.replaceFirst(RegExp(r'^/+'), '')}';
+}
+
+Widget _dashboardMarkerImage(String fallbackAsset) {
+  final customUrl = _dashboardMarkerUrl;
+  if (customUrl != null && customUrl.isNotEmpty) {
+    return Image.network(
+      customUrl,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
+      errorBuilder: (_, __, ___) => Image.asset(
+        fallbackAsset,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+      ),
+    );
+  }
+  return Image.asset(
+    fallbackAsset,
+    fit: BoxFit.contain,
+    filterQuality: FilterQuality.high,
+  );
+}
+
 Color _routeLineColor(BuildContext c) =>
     Theme.of(c).brightness == Brightness.dark
     ? const Color(0xFFFF8A3D)
@@ -282,12 +313,7 @@ Marker _navigationVehicleMarker(
       height: compact ? 34 : 42,
       child: Transform.rotate(
         angle: heading * pi / 180,
-        child: Image.asset(
-          riderArtworkAsset ?? 'assets/motorider.png',
-          key: const ValueKey('rider-vehicle-artwork'),
-          fit: BoxFit.contain,
-          filterQuality: FilterQuality.high,
-        ),
+        child: _dashboardMarkerImage(riderArtworkAsset ?? 'assets/motorider.png'),
       ),
     ),
   ),
@@ -1570,6 +1596,40 @@ class _IbsRidesAppState extends State<IbsRidesApp> {
     unawaited(_restoreSession());
   }
 
+  Future<void> _applyDashboardCustomization(String role) async {
+    if (!{'CLP', 'CLB'}.contains(role)) {
+      _dashboardMarkerUrl = null;
+      return;
+    }
+    try {
+      final customization = await _api.dashboardCustomization();
+      final accentValue = int.tryParse(
+        '${customization['accent_hex'] ?? 'FF1D63D8'}',
+        radix: 16,
+      );
+      if (accentValue != null) {
+        _userAccent = Color(accentValue);
+      }
+      final markerPath = '${customization['marker_path'] ?? ''}'.trim();
+      _dashboardMarkerUrl = markerPath.isEmpty
+          ? null
+          : _resolvedDashboardMarkerUrl(markerPath);
+      final appearance = '${customization['appearance'] ?? 'auto'}';
+      final now = DateTime.now();
+      if (appearance == 'light' || appearance == 'dark') {
+        final dark = appearance == 'dark';
+        _darkMode = dark;
+        _themeOverrideUntil = _nextThemeBoundary(now);
+      } else {
+        _themeOverrideUntil = null;
+        _darkMode = _isDarkModeTime(now);
+      }
+      if (mounted) setState(() {});
+    } on ApiException {
+      // Keep the existing preference if customization is unavailable.
+    }
+  }
+
   Future<void> _restoreSession() async {
     try {
       final now = DateTime.now();
@@ -1597,12 +1657,13 @@ class _IbsRidesAppState extends State<IbsRidesApp> {
         if (savedLocale != null && savedLocale.isNotEmpty) {
           _locale = savedLocale;
         }
-        // Restore per-user accent color.
+        // Restore per-user accent first, then role customization overrides it.
         final savedAccent = await _storage.read('ibs-user-accent-$userId');
         if (savedAccent != null && savedAccent.isNotEmpty) {
           final v = int.tryParse(savedAccent, radix: 16);
           if (v != null) _userAccent = Color(v);
         }
+        await _applyDashboardCustomization('${user['role'] ?? ''}');
       }
     } on ApiException catch (error) {
       if (error.statusCode == 401) {
@@ -1623,19 +1684,13 @@ class _IbsRidesAppState extends State<IbsRidesApp> {
     // Load per-user preferences for the newly signed-in account.
     final userId = session.user['id'];
     final savedLocale = await _storage.read('ibs-language-$userId');
-    final savedAccent = await _storage.read('ibs-user-accent-$userId');
-    Color accent = _kDefaultAccent;
-    if (savedAccent != null && savedAccent.isNotEmpty) {
-      final v = int.tryParse(savedAccent, radix: 16);
-      if (v != null) accent = Color(v);
-    }
+    await _applyDashboardCustomization('${session.user['role'] ?? ''}');
     if (mounted) {
       setState(() {
         _session = session;
         _locale = (savedLocale != null && savedLocale.isNotEmpty)
             ? savedLocale
             : 'en';
-        _userAccent = accent;
       });
     }
   }
@@ -1656,6 +1711,7 @@ class _IbsRidesAppState extends State<IbsRidesApp> {
         _roleSwitchNoticeGeneration++;
       }
     });
+    await _applyDashboardCustomization(nextRole);
   }
 
   void _openRiderRegistration(Map<String, dynamic> user) {
@@ -11083,11 +11139,20 @@ class _RoleHomeState extends State<RoleHome>
     return RepaintBoundary(child: map);
   }
 
-  Widget _destinationArt({bool homeDestination = false}) => _role == 'CLB'
-      ? (homeDestination
-            ? const _AnimatedHomeMapMarker()
-            : const CommuterDropoffMarker())
-      : const _DestinationPin();
+  Widget _destinationArt({bool homeDestination = false}) {
+    if (_dashboardMarkerUrl != null && _dashboardMarkerUrl!.isNotEmpty) {
+      return SizedBox(
+        width: _kDestinationMarkerWidth,
+        height: _kDestinationMarkerHeight,
+        child: _dashboardMarkerImage('assets/motorider.png'),
+      );
+    }
+    return _role == 'CLB'
+        ? (homeDestination
+              ? const _AnimatedHomeMapMarker()
+              : const CommuterDropoffMarker())
+        : const _DestinationPin();
+  }
 
   /// The drop-off marker both roles see. [child] lets the Commuter wrap the
   /// pin in drag recognizers without moving where its tip lands.
