@@ -808,11 +808,15 @@ extension _RideOverviewView on _RoleHomeState {
   /// the alert tone instead of blue to say so. Tapping opens the ledger.
   Widget _overviewPointsCard() {
     if (_role == 'CLB' || _role == 'CLP') {
+      const heroTag = 'overview-wallet-card';
       return _CommuterWalletCard(
         month: _kMonthNames[DateTime.now().month - 1],
         balance: '₱$_pointsBalance',
         accountLabel: _role == 'CLP' ? 'RIDER' : 'PASSENGER',
         showBalanceVisibilityToggle: true,
+        config: _walletCardConfig,
+        heroTag: heroTag,
+        onTap: () => _openWalletCardDetail(heroTag: heroTag),
       );
     }
 

@@ -188,6 +188,11 @@ class _RiderLoadPageState extends State<_RiderLoadPage> {
               balance: _money(_amount(widget.owner._pointsBalance)),
               accountLabel: 'RIDER',
               onTopUp: () => unawaited(widget.owner._openTopupSheet()),
+              config: widget.owner._walletCardConfig,
+              heroTag: 'rider-load-wallet-card',
+              onTap: () => widget.owner._openWalletCardDetail(
+                heroTag: 'rider-load-wallet-card',
+              ),
             ),
             const SizedBox(height: 14),
             _IoCard(
@@ -391,6 +396,9 @@ class _CommuterWalletCard extends StatefulWidget {
     required this.accountLabel,
     this.onTopUp,
     this.showBalanceVisibilityToggle = false,
+    this.config = const _WalletCardConfig(),
+    this.heroTag,
+    this.onTap,
   });
 
   final String month;
@@ -398,6 +406,9 @@ class _CommuterWalletCard extends StatefulWidget {
   final String accountLabel;
   final VoidCallback? onTopUp;
   final bool showBalanceVisibilityToggle;
+  final _WalletCardConfig config;
+  final Object? heroTag;
+  final VoidCallback? onTap;
 
   @override
   State<_CommuterWalletCard> createState() => _CommuterWalletCardState();
@@ -405,6 +416,7 @@ class _CommuterWalletCard extends StatefulWidget {
 
 class _CommuterWalletCardState extends State<_CommuterWalletCard> {
   bool _balanceVisible = true;
+  bool _pressed = false;
 
   String get _formattedBalance {
     final match = RegExp(r'\d+(?:\.\d+)?').firstMatch(widget.balance);
@@ -424,180 +436,42 @@ class _CommuterWalletCardState extends State<_CommuterWalletCard> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final titleColor = dark ? const Color(0xFFF4F1E8) : const Color(0xFF234F75);
-    final secondaryColor = dark
-        ? const Color(0xFFA8B5C6)
-        : const Color(0xFF60758A);
-    final balanceColor = dark ? Colors.white : const Color(0xFF173B5B);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(19),
-      child: DecoratedBox(
-        key: const ValueKey('commuter-wallet-card'),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: dark
-                ? const [
-                    Color(0xFF101A29),
-                    Color(0xFF080D16),
-                    Color(0xFF10192A),
-                  ]
-                : const [
-                    Color(0xFFFFFFFF),
-                    Color(0xFFF4F8FC),
-                    Color(0xFFFFFFFF),
-                  ],
-          ),
-          border: dark
-              ? null
-              : Border.all(color: const Color(0xFFD6E0E9), width: 1),
-        ),
-        child: CustomPaint(
-          painter: _WalletCardPatternPainter(dark: dark),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(19, 13, 16, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    RichText(
-                      text: TextSpan(
-                        style: TextStyle(
-                          color: titleColor,
-                          fontSize: 23,
-                          height: 1,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -1,
-                        ),
-                        children: [
-                          const TextSpan(text: 'A'),
-                          TextSpan(
-                            text: '&',
-                            style: TextStyle(
-                              color: dark
-                                  ? titleColor
-                                  : const Color(0xFF57965A),
-                            ),
-                          ),
-                          const TextSpan(text: 'C'),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'ASSURANCES & COMMUNITIES',
-                        style: TextStyle(
-                          color: secondaryColor,
-                          fontSize: 8,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.05,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      widget.accountLabel,
-                      key: ValueKey(
-                        'commuter-wallet-${widget.accountLabel.toLowerCase()}',
-                      ),
-                      style: TextStyle(
-                        color: secondaryColor,
-                        fontSize: 8,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.1,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    if (widget.onTopUp != null)
-                      IconButton(
-                        key: const ValueKey('rider-load-topup'),
-                        tooltip: 'Top up points',
-                        visualDensity: VisualDensity.compact,
-                        onPressed: widget.onTopUp,
-                        icon: Icon(
-                          Icons.add_card_rounded,
-                          color: dark
-                              ? const Color(0xFFF1F4F8)
-                              : const Color(0xFF234F75),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Load Balance',
-                  style: TextStyle(
-                    color: titleColor,
-                    fontSize: 14,
-                    height: 1.1,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 7),
-                Text(
-                  '${widget.month} · Account Summary',
-                  style: TextStyle(
-                    color: secondaryColor,
-                    fontSize: 11,
-                    letterSpacing: 0.15,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Current load balance',
-                            style: TextStyle(
-                              color: secondaryColor,
-                              fontSize: 11,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            _balanceVisible ? _formattedBalance : '••••••',
-                            style: TextStyle(
-                              color: balanceColor,
-                              fontSize: 27,
-                              height: 1.05,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (widget.showBalanceVisibilityToggle)
-                      IconButton(
-                        key: const ValueKey('wallet-balance-visibility'),
-                        tooltip: _balanceVisible
-                            ? 'Hide balance'
-                            : 'Show balance',
-                        visualDensity: VisualDensity.compact,
-                        onPressed: () =>
-                            setState(() => _balanceVisible = !_balanceVisible),
-                        icon: Icon(
-                          _balanceVisible
-                              ? Icons.visibility_rounded
-                              : Icons.visibility_off_rounded,
-                          color: secondaryColor,
-                          size: 20,
-                        ),
-                      ),
-                    const _WalletCardChip(),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
+    Widget card = KeyedSubtree(
+      key: const ValueKey('commuter-wallet-card'),
+      child: _WalletCardSurface(
+        month: widget.month,
+        formattedBalance: _formattedBalance,
+        balanceVisible: _balanceVisible,
+        accountLabel: widget.accountLabel,
+        config: widget.config,
+        showBalanceVisibilityToggle: widget.showBalanceVisibilityToggle,
+        onToggleBalanceVisibility: () =>
+            setState(() => _balanceVisible = !_balanceVisible),
+        onTopUp: widget.onTopUp,
+        showCompactFrozenBadge: true,
+      ),
+    );
+
+    if (widget.heroTag != null) {
+      card = Hero(
+        tag: widget.heroTag!,
+        child: Material(color: Colors.transparent, child: card),
+      );
+    }
+
+    if (widget.onTap == null) return card;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _pressed ? 0.98 : 1.0,
+        duration: const Duration(milliseconds: 140),
+        curve: Curves.easeOutCubic,
+        child: card,
       ),
     );
   }
@@ -658,35 +532,59 @@ class _WalletCardChip extends StatelessWidget {
 }
 
 class _WalletCardPatternPainter extends CustomPainter {
-  const _WalletCardPatternPainter({required this.dark});
+  const _WalletCardPatternPainter({required this.dark, this.colorful = false});
 
   final bool dark;
+  final bool colorful;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width * 1.12, size.height * 0.3);
-    final rings = [
-      (
-        radius: size.width * 0.39,
-        color: dark ? const Color(0x1FFFFFFF) : const Color(0x18315F84),
-        width: 1.2,
-      ),
-      (
-        radius: size.width * 0.52,
-        color: dark ? const Color(0x1AD5B875) : const Color(0x1457965A),
-        width: 1.1,
-      ),
-      (
-        radius: size.width * 0.66,
-        color: dark ? const Color(0x16FFFFFF) : const Color(0x12315F84),
-        width: 1.0,
-      ),
-      (
-        radius: size.width * 0.8,
-        color: dark ? const Color(0x12D5B875) : const Color(0x1057965A),
-        width: 1.0,
-      ),
-    ];
+    final rings = colorful
+        ? [
+            (
+              radius: size.width * 0.39,
+              color: Colors.white.withValues(alpha: 0.16),
+              width: 1.2,
+            ),
+            (
+              radius: size.width * 0.52,
+              color: Colors.white.withValues(alpha: 0.12),
+              width: 1.1,
+            ),
+            (
+              radius: size.width * 0.66,
+              color: Colors.white.withValues(alpha: 0.09),
+              width: 1.0,
+            ),
+            (
+              radius: size.width * 0.8,
+              color: Colors.white.withValues(alpha: 0.07),
+              width: 1.0,
+            ),
+          ]
+        : [
+            (
+              radius: size.width * 0.39,
+              color: dark ? const Color(0x1FFFFFFF) : const Color(0x18315F84),
+              width: 1.2,
+            ),
+            (
+              radius: size.width * 0.52,
+              color: dark ? const Color(0x1AD5B875) : const Color(0x1457965A),
+              width: 1.1,
+            ),
+            (
+              radius: size.width * 0.66,
+              color: dark ? const Color(0x16FFFFFF) : const Color(0x12315F84),
+              width: 1.0,
+            ),
+            (
+              radius: size.width * 0.8,
+              color: dark ? const Color(0x12D5B875) : const Color(0x1057965A),
+              width: 1.0,
+            ),
+          ];
     for (final ring in rings) {
       canvas.drawCircle(
         center,
@@ -699,9 +597,19 @@ class _WalletCardPatternPainter extends CustomPainter {
     }
 
     final sweep = Rect.fromCircle(center: center, radius: size.width * 0.56);
-    final sweepColors = dark
-        ? const [Color(0x00D5B875), Color(0x26D5B875), Color(0x00D5B875)]
-        : const [Color(0x00315F84), Color(0x20315F84), Color(0x00315F84)];
+    final sweepColors = colorful
+        ? [
+            Colors.white.withValues(alpha: 0.0),
+            Colors.white.withValues(alpha: 0.16),
+            Colors.white.withValues(alpha: 0.0),
+          ]
+        : (dark
+              ? const [Color(0x00D5B875), Color(0x26D5B875), Color(0x00D5B875)]
+              : const [
+                  Color(0x00315F84),
+                  Color(0x20315F84),
+                  Color(0x00315F84),
+                ]);
     canvas.drawArc(
       sweep,
       0.78,
@@ -716,7 +624,7 @@ class _WalletCardPatternPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _WalletCardPatternPainter oldDelegate) =>
-      dark != oldDelegate.dark;
+      dark != oldDelegate.dark || colorful != oldDelegate.colorful;
 }
 
 class _RiderLoadDay {

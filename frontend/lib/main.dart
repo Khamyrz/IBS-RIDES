@@ -34,6 +34,7 @@ import 'package:url_launcher/url_launcher.dart';
 part 'app_strings.dart';
 part 'user_theme.dart';
 part 'Commuter/dashboard.dart';
+part 'Commuter/wallet_card.dart';
 part 'Commuter/favorites.dart';
 part 'Commuter/ride-history.dart';
 part 'Commuter/profile.dart';
@@ -3108,6 +3109,9 @@ class _RoleHomeState extends State<RoleHome>
   /// reversals; the popup reads the reason out of the notification.
   List<Map<String, dynamic>> _pointsTransactions = [];
 
+  /// Per-user wallet card design, freeze state, monthly limit, and controls.
+  _WalletCardConfig _walletCardConfig = const _WalletCardConfig();
+
   /// This account's top-up requests, newest first. Each transaction row is a
   /// receipt: the amount sent, when it was sent, and when points were awarded.
   List<Map<String, dynamic>> _topupHistory = [];
@@ -3522,8 +3526,90 @@ class _RoleHomeState extends State<RoleHome>
   /// adding points can happen on any day a ride does not.
   String get _shownPointsKey => 'ibs-points-shown-${widget.user['id']}';
 
+  String get _walletCardConfigKey =>
+      'ibs-wallet-card-config-${widget.user['id']}';
+
+  Future<void> _restoreWalletCardConfig() async {
+    try {
+      final raw = await widget.storage.readPersistent(_walletCardConfigKey);
+      if (raw == null || raw.isEmpty) return;
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic> && mounted) {
+        setState(() {
+          _walletCardConfig = _WalletCardConfig.fromJson(decoded);
+        });
+      }
+    } catch (_) {
+      // Keep default card configuration if stored JSON is unavailable.
+    }
+  }
+
+  void _saveWalletCardConfig(_WalletCardConfig config) {
+    if (mounted) {
+      setState(() => _walletCardConfig = config);
+    } else {
+      _walletCardConfig = config;
+    }
+    unawaited(
+      widget.storage
+          .writePersistent(_walletCardConfigKey, jsonEncode(config.toJson()))
+          .catchError((_) {}),
+    );
+  }
+
+  double _currentMonthWalletSpent() {
+    final now = DateTime.now();
+    var total = 0.0;
+    for (final tx in _pointsTransactions) {
+      final at = _parseUtcTimestamp(tx['created_at'])?.toLocal();
+      if (at == null || at.year != now.year || at.month != now.month) continue;
+      if (tx['entry_type'] != 'Debit') continue;
+      final reverted = tx['reverted'] == true || _intValue(tx['reverted']) > 0;
+      if (reverted) continue;
+      final raw = tx['amount'];
+      final amount = raw is num
+          ? raw.toDouble()
+          : (double.tryParse('$raw') ?? 0.0);
+      total += amount.abs();
+    }
+    return total;
+  }
+
+  String _formattedWalletBalance() {
+    final raw = '₱$_pointsBalance';
+    final match = RegExp(r'\d+(?:\.\d+)?').firstMatch(raw);
+    if (match == null) return raw;
+    final amount = match.group(0)!;
+    final parts = amount.split('.');
+    final grouped = parts.first.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (_) => ',',
+    );
+    final formatted = parts.length == 1 ? grouped : '$grouped.${parts.last}';
+    return raw.replaceRange(match.start, match.end, formatted);
+  }
+
+  void _openWalletCardDetail({required Object heroTag}) {
+    unawaited(
+      Navigator.of(context).push<void>(
+        _buildWalletCardDetailRoute(
+          heroTag: heroTag,
+          month: _kMonthNames[DateTime.now().month - 1],
+          formattedBalance: _formattedWalletBalance(),
+          accountLabel: _role == 'CLP' ? 'RIDER' : 'PASSENGER',
+          user: widget.user,
+          monthlySpent: _currentMonthWalletSpent(),
+          initialConfig: _walletCardConfig,
+          onConfigChanged: _saveWalletCardConfig,
+          onTopUp: _openTopupSheet,
+        ),
+      ),
+    );
+  }
+
   Future<void> _initializeDashboard() async {
     await _restoreDashboardState();
+    await _restoreWalletCardConfig();
     if (_role == 'CLB') await _restoreCommuterSavedPlaces();
     if (_role == 'CLB' && mounted) {
       // Posts the position first, then lists Riders: the server answers from the
