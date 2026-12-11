@@ -763,7 +763,7 @@ class _CommuterRideHistoryHostState extends State<_CommuterRideHistoryHost> {
               children: [
                 summaryTile(
                   key: const ValueKey('commuter-all-rides-summary'),
-                  icon: Icons.route_rounded,
+                  icon: Icons.alt_route_rounded,
                   label: 'All rides',
                   value: '${scopedRides.length}',
                 ),
@@ -1311,7 +1311,7 @@ extension _CommuterRideHistoryView on _RoleHomeState {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Icon(
-                                      Icons.route_rounded,
+                                      Icons.alt_route_rounded,
                                       size: 18,
                                       color: _accentOf(context),
                                     ),

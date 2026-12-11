@@ -420,7 +420,7 @@ class CommuterFavoritesPage extends StatelessWidget {
                     Expanded(
                       child: _homeStatCard(
                         sheetContext,
-                        icon: Icons.route_rounded,
+                        icon: Icons.alt_route_rounded,
                         label: 'Distance',
                         value: !isHome || homeDistanceMeters == null
                             ? 'Unavailable'
