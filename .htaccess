@@ -1,0 +1,6 @@
+RewriteEngine On
+
+# XAMPP convenience URL for this checkout; production should use backend/public
+# as the domain document root instead of exposing the repository root.
+RewriteCond %{REQUEST_URI} ^(/.*?)admin/?$
+RewriteRule ^admin/?$ %1backend/admin/ [R=302,L]

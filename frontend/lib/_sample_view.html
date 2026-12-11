@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>sample scheduler</title>
+    <style>
+      html, body { margin: 0; background: #111; color: #fff; font-family: sans-serif; }
+      video { width: 100%; height: auto; display: block; background: #000; }
+      .bar { padding: 8px 12px; }
+    </style>
+  </head>
+  <body>
+    <video id="v" src="sample.mp4" controls muted playsinline></video>
+    <div class="bar"><span id="t"></span></div>
+    <script>
+      const v = document.getElementById('v');
+      v.addEventListener('timeupdate', () => {
+        document.getElementById('t').textContent = v.currentTime.toFixed(2);
+      });
+      window.seekTo = async (t) => {
+        v.pause();
+        v.currentTime = t;
+        await new Promise((r) => v.addEventListener('seeked', r, { once: true }));
+        return v.currentTime;
+      };
+    </script>
+  </body>
+</html>

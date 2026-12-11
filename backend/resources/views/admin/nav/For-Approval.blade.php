@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $pageTitle }}</title>
+    <link rel="stylesheet" href="{{ $assetPrefix }}admin.css">
+    <style>
+        .approval-nav-link { display: block; text-decoration: none; }
+        .approval-nav-link[aria-current="page"] { border-color: var(--primary); background: var(--primary); color: #fff; }
+        .approval-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+        .approval-heading p { max-width: 620px; margin: 10px 0 0; color: var(--muted); line-height: 1.55; }
+        .approval-count { color: var(--primary); font-weight: 800; }
+        .module-content > .card { padding-top: 14px; padding-bottom: 14px; }
+        #workspace .welcome-row { margin-bottom: 8px; }
+        .approval-card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+        .approval-card-head h2 { margin: 0; font-size: 18px; }
+        .approval-card-head p { margin: 0; font-size: 13px; }
+
+        /* Let the table scroll sideways inside the card instead of stretching the page */
+        #workspace > *, .module-content, .module-content > .card { min-width: 0; }
+
+        /* Stat tiles + filter row */
+        .approval-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 10px 0 8px; }
+        .approval-tiles { display: flex; flex-wrap: wrap; gap: 20px; }
+        .approval-tile { display: grid; place-items: center; align-content: center; width: 182px; height: 55px; border: 1px solid rgb(0 0 0 / 5%); border-radius: 6px; color: var(--ink); }
+        .approval-tile { margin: 0; font: inherit; text-align: center; cursor: pointer; transition: box-shadow .15s, transform .15s; }
+        .approval-tile:hover { transform: translateY(-1px); }
+        .approval-tile[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--primary); }
+        .approval-tile strong { font-size: 16px; line-height: 1.3; }
+        .approval-tile span { font-size: 13px; font-weight: 600; }
+        .approval-tile.verify { background: linear-gradient(135deg, #d8f4f8 0%, #84f2bd 100%); }
+        .approval-tile.decline { background: linear-gradient(135deg, #e2e9f6 0%, #f98f8f 100%); }
+        .approval-filters { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; }
+        .approval-filters .button { flex: 0 0 auto; white-space: nowrap; }
+        .approval-filters select { min-width: 200px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+        .approval-entries { margin: 0 0 4px; color: var(--ink); font-size: 13px; }
+
+        /* Table */
+        .approval-table-wrap { overflow-x: auto; padding-bottom: 6px; }
+        .approval-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+        .approval-table thead th { position: relative; padding: 11px 24px 11px 12px; border-bottom: 2px solid var(--ink); border-left: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 650; text-align: left; white-space: nowrap; cursor: pointer; user-select: none; }
+        .approval-table thead th:first-child { border-left: 0; }
+        .approval-table thead th.blue { color: #6a7bf0; }
+        .approval-table thead th.nosort { padding-right: 12px; cursor: default; }
+        .approval-sort { position: absolute; right: 7px; top: 50%; display: grid; gap: 2px; transform: translateY(-50%); }
+        .approval-sort i { display: block; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; }
+        .approval-sort .up { border-bottom: 5px solid #c4c9c7; }
+        .approval-sort .down { border-top: 5px solid #c4c9c7; }
+        .approval-table th.sorted-asc .approval-sort .up { border-bottom-color: var(--primary); }
+        .approval-table th.sorted-desc .approval-sort .down { border-top-color: var(--primary); }
+        .approval-table tbody td { padding: 12px; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--surface); vertical-align: middle; white-space: nowrap; }
+        .approval-table tbody td:first-child { border-left: 0; }
+        .approval-table tbody tr:nth-child(odd) td { background: #f6f7f6; }
+        .approval-table tbody tr:hover td { background: #ecf3f1; }
+        .approval-table td.trunc { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+        .approval-table td.approval-empty, .approval-table td.approval-state { padding: 28px; border-left: 0; color: var(--muted); text-align: center; background: var(--surface) !important; }
+        .approval-table td.approval-state.error { color: var(--danger); background: #fff8f8 !important; }
+        .approval-row-actions { display: flex; gap: 8px; }
+        .approval-decline-btn { border-color: #e4b7b7; color: var(--danger); }
+        .approval-decline-btn:hover:not(:disabled) { border-color: var(--danger); background: #fff8f8; }
+        #approval-decline-dialog { width: min(480px, calc(100vw - 32px)); }
+        #approval-decline-dialog p { margin: 0 0 12px; color: var(--muted); line-height: 1.5; }
+        #approval-decline-reason { display: block; width: 100%; min-height: 96px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; resize: vertical; }
+        .approval-phone { display: inline-flex; align-items: center; gap: 9px; padding: 5px 13px; border: 1px solid #7f8df3; border-radius: 6px; background: var(--surface); color: #5565e0; text-decoration: none; font-size: 13px; }
+        .approval-phone:hover { background: #eef1fd; }
+        .approval-phone svg { width: 15px; height: 15px; fill: currentColor; }
+
+        /* Dialog */
+        .approval-dialog { width: min(840px, calc(100vw - 32px)); max-width: none; max-height: min(88vh, 900px); overflow: auto; padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 80px rgb(22 53 47 / 25%); }
+        .approval-dialog::backdrop { background: rgb(10 25 23 / 58%); }
+        .approval-dialog-header { position: sticky; top: -22px; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -22px -22px 18px; padding: 18px 22px 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
+        .approval-dialog-header h2 { margin: 0; }
+        /* Review modal (Account Information layout) */
+        #approval-review-dialog { width: min(900px, calc(100vw - 32px)); padding: 0; border-radius: 12px; }
+        #approval-review-dialog .approval-dialog-header { top: 0; margin: 0; padding: 18px 24px; }
+        #approval-review-dialog .approval-dialog-header h2 { font-size: 17px; font-weight: 600; }
+        #approval-close-review { padding: 2px 10px; border: 0; background: none; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+        #approval-review-content { padding: 24px 28px 28px; }
+        #approval-review-dialog .approval-dialog-actions { margin: 0; padding: 16px 24px; }
+        #approval-approve { border-color: #2f8f0a; background: #2f8f0a; color: #fff; font-weight: 700; }
+        #approval-decline { border-color: #fde8ea; background: #fde8ea; color: #e5566b; font-weight: 600; }
+        #approval-decline:hover:not(:disabled) { border-color: #f6c3ca; background: #fbd5da; }
+        #approval-approve:hover:not(:disabled) { border-color: #277a08; background: #277a08; }
+        .approval-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 8), auto); gap: 10px 36px; margin: 0; }
+        .approval-details div { display: grid; grid-template-columns: 140px minmax(0, 1fr); align-items: center; gap: 12px; padding: 0; border: 0; }
+        .approval-details dt { color: var(--ink); font-size: 13px; font-weight: 500; line-height: 1.3; }
+        .approval-details dd { min-height: 20px; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: #f1f4f8; overflow-wrap: anywhere; font-size: 13px; font-weight: 500; }
+        .approval-details dd.editable { min-height: 0; padding: 0; border: 0; background: none; }
+        .approval-details input { display: block; box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); font: inherit; font-size: 13px; }
+        .approval-details input:focus { border-color: var(--primary); outline: 2px solid var(--primary); outline-offset: 0; }
+        .approval-details input.changed { border-color: #2f8f0a; background: #f4fbf0; }
+        .approval-photos { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin: 0 0 30px; }
+        .approval-photo { display: grid; gap: 8px; width: 110px; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 11px; font-weight: 700; text-align: center; cursor: zoom-in; }
+        .approval-photo .photo-frame { position: relative; display: grid; place-items: center; aspect-ratio: 1 / 1; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--canvas); color: var(--muted); transition: border-color .15s, box-shadow .15s; }
+        .approval-photo:hover .photo-frame, .approval-photo:focus-visible .photo-frame { border-color: var(--primary); box-shadow: 0 4px 14px rgb(22 53 47 / 18%); }
+        .approval-photo:disabled { cursor: default; }
+        .approval-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .approval-photo .photo-note { padding: 6px; font-size: 12px; text-align: center; }
+        @media (max-width: 760px) { .approval-details { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: 1fr; } }
+
+        /* Photo viewer: floating photo over a dimmed page, black caption, edge arrows */
+        dialog.photo-lightbox { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: transparent; color: #fff; }
+        dialog.photo-lightbox[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        dialog.photo-lightbox::backdrop { background: rgb(30 35 45 / 45%); }
+        .lightbox-stage { position: relative; flex: none; width: min(88vw, 540px); height: min(68vh, 540px); overflow: hidden; touch-action: none; background: transparent; }
+        .lightbox-stage img { display: block; width: 100%; height: 100%; object-fit: contain; transform: scale(1); transform-origin: 0 0; transition: transform .12s ease-out; will-change: transform; cursor: zoom-in; user-select: none; -webkit-user-drag: none; }
+        .lightbox-stage.dragging img { transition: none; cursor: grabbing !important; }
+        .lightbox-message { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; background: rgb(0 0 0 / 70%); color: #fff; font-size: 14px; line-height: 1.5; text-align: center; overflow-wrap: anywhere; }
+        .lightbox-message.error { color: #ffb3b3; }
+        .lightbox-caption { flex: none; margin-top: 2px; padding: 6px 14px; background: #000; color: #fff; font-size: 15px; font-weight: 600; line-height: 1.3; text-align: center; }
+        .lightbox-close { position: fixed; top: 22px; right: 30px; z-index: 3; padding: 4px 10px; border: 0; background: none; color: #fff; font: inherit; font-size: 28px; font-weight: 700; line-height: 1; cursor: pointer; text-shadow: 0 1px 6px rgb(0 0 0 / 55%); }
+        .lightbox-close:hover { opacity: .75; }
+        .lightbox-arrow { position: fixed; top: 50%; z-index: 3; display: grid; place-items: center; width: 64px; height: 90px; filter: drop-shadow(0 0 3px rgb(255 255 255 / 85%)); padding: 0; transform: translateY(-50%); border: 0; background: none; color: #000; cursor: pointer; }
+        .lightbox-arrow:hover:not(:disabled) { transform: translateY(-50%) scale(1.15); }
+        .lightbox-arrow:disabled { opacity: .35; cursor: default; }
+        .lightbox-arrow.prev { left: 40px; }
+        .lightbox-arrow.next { right: 40px; }
+        .lightbox-arrow svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+        .approval-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+        .approval-toast { position: fixed; z-index: 50; right: 18px; bottom: 18px; max-width: min(460px, calc(100vw - 36px)); padding: 14px 18px; border-radius: 10px; background: var(--primary-dark); color: #fff; box-shadow: 0 12px 32px rgb(22 53 47 / 20%); }
+        .approval-toast.error { background: var(--danger); }
+        @media (max-width: 760px) {
+            #workspace { grid-template-columns: 1fr; grid-template-areas: "header" "nav" "main"; }
+            .navigation { position: static; flex-direction: row; max-height: none; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 12px; }
+            .navigation .button { flex: 0 0 auto; white-space: nowrap; }
+        }
+        @media (max-width: 520px) {
+            .approval-tile { flex: 1 1 140px; }
+            .approval-filters { flex-wrap: wrap; }
+            .approval-filters, .approval-filters select { width: 100%; }
+            .approval-details div { grid-template-columns: 1fr; gap: 4px; }
+            .account-area { gap: 8px; font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <header class="topbar">
+        <a class="brand" href="dashboard">
+            <span class="brand-mark">IBS</span>
+            <span>IBS-RIDES<small>Administration portal</small></span>
+        </a>
+        <div class="account-area">
+            <span id="approval-user">Loading account…</span>
+            <span class="badge">NAV</span>
+            <button class="button button-quiet" id="approval-sign-out" type="button">Sign out</button>
+        </div>
+    </header>
+
+    <main id="workspace">
+        <section class="welcome-row">
+            <div class="approval-heading">
+                <div>
+                    <p class="eyebrow">NAV portal · Rider onboarding</p>
+                    <h1>For-Approval</h1>
+                </div>
+            </div>
+        </section>
+        <nav class="navigation" aria-label="NAV dashboard sections">
+            <a class="button button-quiet approval-nav-link" href="dashboard">Dashboard</a>
+            <a class="button button-quiet approval-nav-link" href="For-Approval" aria-current="page">For-Approval</a>
+        </nav>
+        <section class="module-content" aria-live="polite">
+            <section class="card" aria-labelledby="approval-list-title">
+                <div class="approval-card-head">
+                    <h2 id="approval-list-title">Rider applications awaiting NAV approval</h2>
+                    <p class="muted">Only applications within your authorized organizational scope are shown.</p>
+                </div>
+
+                <div class="approval-toolbar">
+                    <div class="approval-tiles">
+                        <button class="approval-tile verify" id="approval-tile-pending" type="button" aria-pressed="true">
+                            <strong id="approval-count">—</strong>
+                            <span>Needs Verify</span>
+                        </button>
+                        <button class="approval-tile decline" id="approval-tile-declined" type="button" aria-pressed="false">
+                            <strong id="approval-declined">—</strong>
+                            <span>Initial Decline</span>
+                        </button>
+                    </div>
+                    <div class="approval-filters">
+                        <select id="approval-region" aria-label="Filter by region">
+                            <option value="">All Regions</option>
+                        </select>
+                        <button class="button button-soft" id="approval-refresh" type="button">Refresh list</button>
+                    </div>
+                </div>
+
+                <p class="approval-entries" id="approval-entries" aria-live="polite">Loading…</p>
+                <div class="approval-table-wrap">
+                    <table class="approval-table">
+                        <thead><tr id="approval-head"></tr></thead>
+                        <tbody id="approval-list" aria-busy="true">
+                            <tr><td class="approval-state" colspan="10">Loading pending Rider applications…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+    </main>
+</div>
+
+<dialog class="approval-dialog" id="approval-review-dialog" aria-labelledby="approval-review-title">
+    <div class="approval-dialog-header">
+        <h2 id="approval-review-title">Account Information</h2>
+        <button id="approval-close-review" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div id="approval-review-content"></div>
+    <div class="approval-dialog-actions">
+        <button class="button button-primary" id="approval-approve" type="button">Update &amp; Approve</button>
+        <button class="button button-quiet" id="approval-decline" type="button">Initial Decline</button>
+    </div>
+</dialog>
+<dialog class="approval-dialog" id="approval-decline-dialog" aria-labelledby="approval-decline-title">
+    <div class="approval-dialog-header">
+        <h2 id="approval-decline-title">Initial decline application</h2>
+        <button class="button button-quiet" id="approval-close-decline" type="button">Close</button>
+    </div>
+    <p id="approval-decline-summary"></p>
+    <label for="approval-decline-reason" class="muted">Reason (optional)</label>
+    <textarea id="approval-decline-reason" maxlength="500" placeholder="Tell the applicant why this application received an initial decline"></textarea>
+    <div class="approval-dialog-actions">
+        <button class="button button-quiet" id="approval-cancel-decline" type="button">Cancel</button>
+        <button class="button button-primary approval-decline-confirm" id="approval-confirm-decline" type="button">Confirm initial decline</button>
+    </div>
+</dialog>
+<dialog class="photo-lightbox" id="approval-lightbox" aria-label="Vehicle photo viewer">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close photo viewer">&#10005;</button>
+    <button class="lightbox-arrow prev" id="lightbox-prev" type="button" aria-label="Previous photo"></button>
+    <button class="lightbox-arrow next" id="lightbox-next" type="button" aria-label="Next photo"></button>
+    <div class="lightbox-stage" id="lightbox-stage">
+        <div id="lightbox-view" style="display:contents"></div>
+    </div>
+    <div class="lightbox-caption">
+        <strong id="lightbox-title">Photo</strong>
+        <span id="lightbox-count" hidden></span>
+        <span id="lightbox-zoom" hidden aria-live="polite">1×</span>
+    </div>
+</dialog>
+<div class="approval-toast" id="approval-toast" role="status" hidden></div>
+
+<script nonce="{{ request()->attributes->get('cspNonce') }}">
+(() => {
+    'use strict';
+
+    const tokenKey = 'ibs-token';
+    const token = sessionStorage.getItem(tokenKey);
+    const adminRoot = new URL('../', window.location.href);
+    const apiRoot = new URL('../api/', adminRoot);
+    const uploadsRoot = apiRoot;
+    const userLabel = document.getElementById('approval-user');
+    const head = document.getElementById('approval-head');
+    const list = document.getElementById('approval-list');
+    const count = document.getElementById('approval-count');
+    const declined = document.getElementById('approval-declined');
+    const entries = document.getElementById('approval-entries');
+    const regionSelect = document.getElementById('approval-region');
+    const refreshButton = document.getElementById('approval-refresh');
+    const reviewDialog = document.getElementById('approval-review-dialog');
+    const reviewContent = document.getElementById('approval-review-content');
+    const approveButton = document.getElementById('approval-approve');
+    const declineButton = document.getElementById('approval-decline');
+    const declineDialog = document.getElementById('approval-decline-dialog');
+    const declineReason = document.getElementById('approval-decline-reason');
+    const declineSummary = document.getElementById('approval-decline-summary');
+    const confirmDeclineButton = document.getElementById('approval-confirm-decline');
+    const tilePending = document.getElementById('approval-tile-pending');
+    const tileDeclined = document.getElementById('approval-tile-declined');
+    const listTitle = document.getElementById('approval-list-title');
+    const toast = document.getElementById('approval-toast');
+    const phoneIcon = 'M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.58a1 1 0 0 1-.25 1z';
+    let pending = [];
+    let declinedList = [];
+    let view = 'pending';
+    let activeApplication = null;
+    let decliningApplication = null;
+    let sort = {key: 0, dir: 'desc'};
+    let toastTimer;
+
+    function showMessage(message, isError = false) {
+        toast.textContent = message;
+        toast.classList.toggle('error', isError);
+        toast.hidden = false;
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => { toast.hidden = true; }, 6000);
+    }
+
+    async function request(path, options = {}) {
+        const headers = new Headers(options.headers || {});
+        headers.set('Accept', 'application/json');
+        if (token) headers.set('Authorization', `Bearer ${token}`);
+        if (options.body && !(options.body instanceof FormData)) {
+            headers.set('Content-Type', 'application/json');
+            options.body = JSON.stringify(options.body);
+        }
+        const response = await fetch(new URL(path, apiRoot), {...options, headers});
+        let result;
+        try {
+            result = await response.json();
+        } catch {
+            const error = new Error(`The server returned an unreadable response (${response.status}).`);
+            error.status = response.status;
+            throw error;
+        }
+        if (!response.ok) {
+            const error = new Error(result.message || result.error || `Request failed (${response.status}).`);
+            error.status = response.status;
+            throw error;
+        }
+        return result;
+    }
+
+    function node(tag, text, className) {
+        const element = document.createElement(tag);
+        if (text !== undefined && text !== null) element.textContent = String(text);
+        if (className) element.className = className;
+        return element;
+    }
+
+    /* ---------- Column helpers ---------- */
+    const pad = (value) => String(value).padStart(2, '0');
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function appliedAt(application) {
+        const raw = application.created_at || application.submitted_at
+            || application.applied_at || application.application_date;
+        if (!raw) return null;
+        const date = new Date(String(raw).replace(' ', 'T'));
+        return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    const formatDate = (date) => date ? `${monthNames[date.getMonth()]}-${pad(date.getDate())}-${date.getFullYear()}` : '—';
+    const formatTime = (date) => date ? `${pad(date.getHours())}:${pad(date.getMinutes())} ${date.getHours() >= 12 ? 'PM' : 'AM'}` : '—';
+    const fullName = (a) => `${a.first_name || ''} ${a.last_name || ''}`.trim();
+    const vehicleText = (a) => [a.vehicle_type, `${a.vehicle_make || ''} ${a.vehicle_model || ''}`.trim()].filter(Boolean).join(' · ');
+    const phoneOf = (a) => a.application_phone || a.phone || '';
+    const regionOf = (a) => a.region || a.region_name || '';
+    const isDeclined = (a) => ['Declined', 'Rejected'].includes(a.status);
+
+    function phoneButton(number) {
+        if (!number) return '—';
+        const link = node('a', undefined, 'approval-phone');
+        link.href = `tel:${String(number).replace(/[^\d+]/g, '')}`;
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('aria-hidden', 'true');
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', phoneIcon);
+        svg.append(path);
+        link.append(svg, document.createTextNode(String(number)));
+        return link;
+    }
+
+    /*
+     * Column configuration. To add a column (e.g. AEX Contact or FB Messenger)
+     * once the API returns that field, add one line here.
+     */
+    const columns = [
+        {label: 'Date', cls: 'blue', sortValue: (a) => appliedAt(a)?.getTime() ?? 0, cell: (a) => formatDate(appliedAt(a))},
+        {label: 'Time', cls: 'blue', sortValue: (a) => appliedAt(a)?.getTime() ?? 0, cell: (a) => formatTime(appliedAt(a))},
+        {label: 'Applicant Name', sortValue: (a) => fullName(a).toLowerCase(), cell: fullName},
+        {label: 'Age', sortValue: (a) => Number(a.application_age) || 0, cell: (a) => a.application_age},
+        {label: 'General Address', cls: 'trunc', sortValue: (a) => String(a.application_address || '').toLowerCase(), cell: (a) => a.application_address},
+        {label: 'Vehicle', sortValue: (a) => vehicleText(a).toLowerCase(), cell: vehicleText},
+        {label: 'Plate No.', sortValue: (a) => String(a.plate_number || '').toLowerCase(), cell: (a) => a.plate_number},
+        {label: 'Contact No.', sortValue: (a) => String(phoneOf(a)), cell: (a) => phoneButton(phoneOf(a))},
+        {label: 'Email', sortValue: (a) => String(a.email || '').toLowerCase(), cell: (a) => a.email},
+        {label: 'Action', nosort: true, cell: (a) => {
+            const actions = node('div', undefined, 'approval-row-actions');
+            const review = node('button', 'Verify', 'button button-primary');
+            review.type = 'button';
+            review.addEventListener('click', () => showApplication(a));
+            actions.append(review);
+            return actions;
+        }},
+    ];
+
+    function renderHead() {
+        const cells = columns.map((column, index) => {
+            const th = node('th', column.label);
+            if (column.cls === 'blue') th.classList.add('blue');
+            if (column.nosort) {
+                th.classList.add('nosort');
+            } else {
+                const arrows = node('span', undefined, 'approval-sort');
+                arrows.append(node('i', undefined, 'up'), node('i', undefined, 'down'));
+                th.append(arrows);
+                th.setAttribute('aria-sort', 'none');
+                th.addEventListener('click', () => {
+                    sort = {key: index, dir: sort.key === index && sort.dir === 'asc' ? 'desc' : 'asc'};
+                    renderRows();
+                });
+            }
+            return th;
+        });
+        head.replaceChildren(...cells);
+    }
+
+    function updateSortIndicators() {
+        [...head.children].forEach((th, index) => {
+            th.classList.remove('sorted-asc', 'sorted-desc');
+            if (columns[index].nosort) return;
+            const active = sort.key === index;
+            th.setAttribute('aria-sort', active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+            if (active) th.classList.add(sort.dir === 'asc' ? 'sorted-asc' : 'sorted-desc');
+        });
+    }
+
+    function messageRow(text, className) {
+        const row = document.createElement('tr');
+        const cell = node('td', text, className);
+        cell.colSpan = columns.length;
+        row.append(cell);
+        return row;
+    }
+
+    function renderRows() {
+        const region = regionSelect.value;
+        const source = view === 'declined' ? declinedList : pending;
+        const rows = source.filter((application) => !region || regionOf(application) === region);
+        const column = columns[sort.key];
+        const direction = sort.dir === 'asc' ? 1 : -1;
+        rows.sort((a, b) => {
+            const left = column.sortValue(a);
+            const right = column.sortValue(b);
+            return (left > right ? 1 : left < right ? -1 : 0) * direction;
+        });
+        updateSortIndicators();
+
+        if (!rows.length) {
+            list.replaceChildren(messageRow(view === 'declined' ? 'No initially declined Rider applications.' : 'No Rider applications are awaiting approval.', 'approval-empty'));
+            entries.textContent = 'Showing 0 to 0 of 0 entries';
+            return;
+        }
+        list.replaceChildren(...rows.map((application) => {
+            const row = document.createElement('tr');
+            columns.forEach((definition) => {
+                const cell = document.createElement('td');
+                if (definition.cls === 'trunc') cell.className = 'trunc';
+                const value = definition.cell(application);
+                if (value instanceof Node) {
+                    cell.append(value);
+                } else {
+                    const text = value === null || value === undefined || value === '' ? '—' : String(value);
+                    cell.textContent = text;
+                    if (definition.cls === 'trunc') cell.title = text;
+                }
+                row.append(cell);
+            });
+            return row;
+        }));
+        entries.textContent = `Showing 1 to ${rows.length} of ${rows.length} entries`;
+    }
+
+    function renderApplications(applications) {
+        pending = applications.filter((application) => application.status === 'Pending');
+        declinedList = applications.filter(isDeclined);
+        count.textContent = String(pending.length);
+        declined.textContent = String(declinedList.length);
+
+        const current = regionSelect.value;
+        const regions = [...new Set([...pending, ...declinedList].map(regionOf).filter(Boolean))].sort();
+        regionSelect.replaceChildren(new Option('All Regions', ''));
+        regions.forEach((region) => regionSelect.append(new Option(region, region)));
+        regionSelect.value = regions.includes(current) ? current : '';
+        regionSelect.disabled = !regions.length;
+        renderRows();
+    }
+
+    function setView(next) {
+        view = next;
+        tilePending.setAttribute('aria-pressed', String(next === 'pending'));
+        tileDeclined.setAttribute('aria-pressed', String(next === 'declined'));
+        listTitle.textContent = next === 'declined'
+            ? 'Initially Declined Rider applications'
+            : 'Rider applications awaiting NAV approval';
+        renderRows();
+    }
+
+    /* ---------- Initial decline (table action only) ---------- */
+    function openDecline(application) {
+        decliningApplication = application;
+        declineSummary.textContent = `You are about to mark ${fullName(application)}'s Rider application (${application.email}) as an initial decline. They may submit a new application.`;
+        declineReason.value = '';
+        declineDialog.showModal();
+        declineReason.focus();
+    }
+
+    async function confirmDecline() {
+        if (!decliningApplication) return;
+        confirmDeclineButton.disabled = true;
+        try {
+            const body = {user_id: Number(decliningApplication.user_id)};
+            const reason = declineReason.value.trim();
+            if (reason) body.reason = reason;
+            await request('admin/rider-applications/decline.php', {method: 'POST', body});
+            declineDialog.close();
+            decliningApplication = null;
+            if (reviewDialog.open) reviewDialog.close();
+            activeApplication = null;
+            showMessage('Initial decline recorded. The Commuter may submit a new Rider application.');
+            await loadApplications();
+        } catch (error) {
+            showMessage(error.message, true);
+        } finally {
+            confirmDeclineButton.disabled = false;
+        }
+    }
+
+    /* ---------- Review dialog ---------- */
+    /*
+     * Account Information fields. `key` is the API field the NAV user may edit;
+     * fields without a key (name, email, status) are shown read-only.
+     */
+    let detailInputs = [];
+
+    const dateValue = (value) => String(value ?? '').slice(0, 10);
+
+    function detailsGrid(application, editable) {
+        const fields = [
+            ['Applicant name', null, 'text', fullName(application)],
+            ['Email', null, 'text', application.email],
+            ['Application address', 'application_address'],
+            ['Application age', 'application_age', 'number'],
+            ['Application mobile number', 'application_phone', 'tel'],
+            ['Vehicle type', 'vehicle_type'],
+            ['Vehicle brand', 'vehicle_make'],
+            ['Vehicle model', 'vehicle_model'],
+            ['Year model', 'year_model'],
+            ['Plate number', 'plate_number'],
+            ['Vehicle registration valid until', 'registration_valid_until', 'date'],
+            ['Driver’s license number', 'drivers_license_number'],
+            ['Driver’s license valid until', 'drivers_license_valid_until', 'date'],
+            ['Franchise number', 'franchise_number'],
+            ['Franchise valid until', 'franchise_valid_until', 'date'],
+            ['Primary service', 'primary_service'],
+            ['Secondary services', 'secondary_services'],
+            ['Passenger count', 'passenger_count', 'number'],
+            ['Fare type', 'fare_type'],
+        ];
+        if (application.status !== 'Pending') fields.push(['Status', null, 'text', application.status]);
+
+        detailInputs = [];
+        const grid = node('dl', undefined, 'approval-details');
+        grid.style.setProperty('--rows', String(Math.ceil(fields.length / 2)));
+        fields.forEach(([label, key, type = 'text', fixed]) => {
+            const item = document.createElement('div');
+            const term = node('dt', label);
+            let definition;
+            const raw = key ? application[key] : fixed;
+            if (!key || !editable || Array.isArray(raw)) {
+                const shown = Array.isArray(raw) ? raw.join(', ') : raw;
+                definition = node('dd', shown || '—');
+            } else {
+                const original = type === 'date' ? dateValue(raw) : String(raw ?? '');
+                const input = document.createElement('input');
+                input.type = type;
+                input.value = original;
+                input.autocomplete = 'off';
+                input.setAttribute('aria-label', label);
+                if (type === 'number') { input.min = '0'; input.step = '1'; }
+                if (key === 'application_phone') input.inputMode = 'tel';
+                const entry = {key, input, original, type};
+                input.addEventListener('input', () => {
+                    input.classList.toggle('changed', input.value.trim() !== entry.original);
+                    updateApproveLabel();
+                });
+                detailInputs.push(entry);
+                definition = node('dd', undefined, 'editable');
+                definition.append(input);
+            }
+            item.append(term, definition);
+            grid.append(item);
+        });
+        return grid;
+    }
+
+    /* Returns the edited fields only, or null if an input is invalid. */
+    function collectChanges() {
+        const changes = {};
+        for (const entry of detailInputs) {
+            if (!entry.input.reportValidity()) return null;
+            const value = entry.input.value.trim();
+            if (value === entry.original) continue;
+            changes[entry.key] = entry.type === 'number' && value !== '' ? Number(value) : value;
+        }
+        return changes;
+    }
+
+    function updateApproveLabel() {
+        approveButton.textContent = 'Update & Approve';
+    }
+
+    /* ---------- Photo loading ---------- */
+    let photoSession = 0;
+    let photoUrls = [];
+
+    function releasePhotos() {
+        photoSession += 1;
+        if (typeof lightbox !== 'undefined' && lightbox.open) lightbox.close();
+        photoUrls.forEach((url) => URL.revokeObjectURL(url));
+        photoUrls = [];
+    }
+
+    function photoCandidates(path) {
+        const raw = String(path || '').trim();
+        if (!raw) return [];
+        if (/^(https?:)?\/\//i.test(raw) || raw.startsWith('data:') || raw.startsWith('blob:')) {
+            return [new URL(raw, window.location.href).toString()];
+        }
+        const clean = raw.replace(/^\/+/, '');
+        const candidates = [
+            new URL(raw, uploadsRoot),
+            new URL(clean, uploadsRoot),
+            new URL(clean, adminRoot),
+            new URL(`storage/${clean}`, adminRoot),
+            new URL(`/${clean}`, window.location.origin),
+        ].map((url) => url.toString());
+        return [...new Set(candidates)];
+    }
+
+    /*
+     * The images are fetched with the sign-in token (an <img src> cannot send
+     * one) and tried against several likely locations, so protected uploads and
+     * differently-rooted paths both work.
+     */
+    async function fetchPhoto(path, session) {
+        const candidates = photoCandidates(path);
+        for (const url of candidates) {
+            try {
+                const headers = {Accept: 'image/*'};
+                if (token && new URL(url).origin === window.location.origin) {
+                    headers.Authorization = `Bearer ${token}`;
+                }
+                const response = await fetch(url, {headers});
+                if (!response.ok) continue;
+                const blob = await response.blob();
+                if (!blob.type.startsWith('image/')) continue;
+                const objectUrl = URL.createObjectURL(blob);
+                if (session !== photoSession) {
+                    URL.revokeObjectURL(objectUrl);
+                    return null;
+                }
+                photoUrls.push(objectUrl);
+                return {src: objectUrl, tried: candidates};
+            } catch {
+                // try the next candidate
+            }
+        }
+        // Last resort: let the browser request the first candidate itself.
+        return candidates.length ? {src: candidates[0], tried: candidates, direct: true} : null;
+    }
+
+    /* ---------- Photo grid + viewer ---------- */
+    const lightbox = document.getElementById('approval-lightbox');
+    const lightboxStage = document.getElementById('lightbox-stage');
+    const lightboxView = document.getElementById('lightbox-view');
+    const lightboxTitle = document.getElementById('lightbox-title');
+    const lightboxCount = document.getElementById('lightbox-count');
+    const lightboxZoomLabel = document.getElementById('lightbox-zoom');
+    const lightboxPrev = document.getElementById('lightbox-prev');
+    const lightboxNext = document.getElementById('lightbox-next');
+    const ZOOM_DEFAULT = 2.5;
+    const ZOOM_MIN = 1.5;
+    const ZOOM_MAX = 6;
+    let activeSlides = [];
+    let lightboxIndex = 0;
+    let lightboxImage = null;
+    let zoomed = false;
+    let zoomLevel = ZOOM_DEFAULT;
+    let panX = 0;
+    let panY = 0;
+    let drag = null;
+    let dragMoved = false;
+
+    const chevron = (direction) => {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('aria-hidden', 'true');
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', direction === 'prev' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7');
+        svg.append(path);
+        return svg;
+    };
+    lightboxPrev.append(chevron('prev'));
+    lightboxNext.append(chevron('next'));
+
+    /*
+     * Zoom + pan. The image fills the stage and is scaled from its top-left
+     * corner, so the on-screen position of a point is: pan + zoom * point.
+     * Zooming keeps the point under the cursor fixed, and dragging changes pan.
+     */
+    function clampPan() {
+        const w = lightboxStage.clientWidth;
+        const h = lightboxStage.clientHeight;
+        panX = Math.min(0, Math.max(w - w * zoomLevel, panX));
+        panY = Math.min(0, Math.max(h - h * zoomLevel, panY));
+    }
+
+    function zoomAt(event, newLevel) {
+        const rect = lightboxStage.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        const old = zoomed ? zoomLevel : 1;
+        const px = (x - panX) / old;
+        const py = (y - panY) / old;
+        zoomLevel = newLevel;
+        zoomed = true;
+        panX = x - newLevel * px;
+        panY = y - newLevel * py;
+        clampPan();
+    }
+
+    function resetZoom() {
+        zoomed = false;
+        panX = 0;
+        panY = 0;
+        drag = null;
+        dragMoved = false;
+        lightboxStage.classList.remove('dragging');
+    }
+
+    function applyZoom() {
+        if (lightboxImage) {
+            lightboxImage.style.transform = zoomed ? `translate(${panX}px, ${panY}px) scale(${zoomLevel})` : 'none';
+            lightboxImage.style.cursor = zoomed ? 'grab' : 'zoom-in';
+        }
+        lightboxZoomLabel.textContent = zoomed ? `${zoomLevel.toFixed(1)}×` : '1×';
+    }
+
+    function renderLightbox() {
+        const slide = activeSlides[lightboxIndex];
+        if (!slide) return;
+        resetZoom();
+        lightboxImage = null;
+        lightboxTitle.textContent = `${slide.label} Photo`;
+        lightboxCount.textContent = `${lightboxIndex + 1} / ${activeSlides.length}`;
+        lightboxPrev.disabled = lightboxIndex === 0;
+        lightboxNext.disabled = lightboxIndex === activeSlides.length - 1;
+        if (slide.status === 'ready') {
+            const image = document.createElement('img');
+            image.alt = `Vehicle ${slide.label.toLowerCase()} view`;
+            image.draggable = false;
+            image.src = slide.src;
+            image.addEventListener('error', () => {
+                slide.status = 'error';
+                slide.src = '';
+                renderLightbox();
+                renderGrid();
+            }, {once: true});
+            lightboxImage = image;
+            lightboxView.replaceChildren(image);
+        } else {
+            const text = slide.status === 'loading' ? 'Loading photo…'
+                : slide.status === 'missing' ? `No ${slide.label.toLowerCase()} photo was uploaded.`
+                : `The ${slide.label.toLowerCase()} photo could not be loaded. Stored path: ${slide.path}`;
+            lightboxView.replaceChildren(node('p', text, `lightbox-message${slide.status === 'error' ? ' error' : ''}`));
+        }
+        applyZoom();
+    }
+
+    function showLightboxPhoto(position) {
+        lightboxIndex = Math.max(0, Math.min(activeSlides.length - 1, position));
+        renderLightbox();
+    }
+
+    function openLightbox(position) {
+        lightboxIndex = position;
+        if (!lightbox.open) lightbox.showModal();
+        renderLightbox();
+    }
+
+    lightboxStage.addEventListener('click', (event) => {
+        if (!lightboxImage || event.target !== lightboxImage) return;
+        if (dragMoved) { dragMoved = false; return; } // finished a drag, not a click
+        if (zoomed) {
+            resetZoom();
+        } else {
+            zoomAt(event, zoomLevel);
+        }
+        applyZoom();
+    });
+    lightboxStage.addEventListener('wheel', (event) => {
+        if (!lightboxImage || !zoomed || event.target.closest('.lightbox-arrow')) return;
+        event.preventDefault();
+        zoomAt(event, Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoomLevel + (event.deltaY < 0 ? 0.5 : -0.5))));
+        applyZoom();
+    }, {passive: false});
+
+    /* Drag to pan while zoomed in */
+    lightboxStage.addEventListener('pointerdown', (event) => {
+        dragMoved = false;
+        if (!zoomed || !lightboxImage || event.target !== lightboxImage || event.button > 0) return;
+        drag = {x: event.clientX, y: event.clientY, panX, panY};
+        lightboxStage.classList.add('dragging');
+        event.preventDefault();
+    });
+    window.addEventListener('pointermove', (event) => {
+        if (!drag) return;
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved = true;
+        if (!dragMoved) return;
+        panX = drag.panX + dx;
+        panY = drag.panY + dy;
+        clampPan();
+        applyZoom();
+    });
+    const endDrag = () => {
+        if (!drag) return;
+        drag = null;
+        lightboxStage.classList.remove('dragging');
+    };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    lightboxPrev.addEventListener('click', () => showLightboxPhoto(lightboxIndex - 1));
+    lightboxNext.addEventListener('click', () => showLightboxPhoto(lightboxIndex + 1));
+    document.getElementById('lightbox-close').addEventListener('click', () => lightbox.close());
+    lightbox.addEventListener('click', (event) => {
+        if (dragMoved) { dragMoved = false; return; } // a drag that ended over the backdrop
+        if (event.target === lightbox) lightbox.close();
+    });
+    lightbox.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') { event.preventDefault(); showLightboxPhoto(lightboxIndex - 1); }
+        if (event.key === 'ArrowRight') { event.preventDefault(); showLightboxPhoto(lightboxIndex + 1); }
+    });
+    lightbox.addEventListener('close', () => {
+        resetZoom();
+        zoomLevel = ZOOM_DEFAULT;
+        lightboxImage = null;
+        lightboxView.replaceChildren();
+    });
+
+    let photoButtons = [];
+
+    function renderGrid() {
+        photoButtons.forEach((button, position) => {
+            const slide = activeSlides[position];
+            const frame = button.firstElementChild;
+            if (slide.status === 'ready') {
+                const image = document.createElement('img');
+                image.alt = `Vehicle ${slide.label.toLowerCase()} view`;
+                image.loading = 'lazy';
+                image.src = slide.src;
+                image.addEventListener('error', () => {
+                    slide.status = 'error';
+                    slide.src = '';
+                    renderGrid();
+                }, {once: true});
+                frame.replaceChildren(image);
+                button.disabled = false;
+            } else {
+                const text = slide.status === 'loading' ? 'Loading…'
+                    : slide.status === 'missing' ? 'No photo uploaded'
+                    : 'Photo could not be loaded';
+                frame.replaceChildren(node('span', text, 'photo-note'));
+                button.disabled = slide.status !== 'error';
+            }
+        });
+    }
+
+    function applicationPhotos(application) {
+        activeSlides = [
+            ['Front', application.photo_front_path],
+            ['Left side', application.photo_left_path],
+            ['Right side', application.photo_right_path],
+            ['Back', application.photo_back_path],
+        ].map(([label, path]) => ({label, path, status: path ? 'loading' : 'missing', src: ''}));
+        const session = photoSession;
+        const slides = activeSlides;
+
+        const grid = node('div', undefined, 'approval-photos');
+        photoButtons = slides.map((slide, position) => {
+            const button = node('button', undefined, 'approval-photo');
+            button.type = 'button';
+            button.setAttribute('aria-label', `Enlarge ${slide.label.toLowerCase()} photo`);
+            button.append(node('span', undefined, 'photo-frame'), node('span', slide.label));
+            button.addEventListener('click', () => openLightbox(position));
+            grid.append(button);
+            return button;
+        });
+        renderGrid();
+
+        slides.forEach((slide, position) => {
+            if (!slide.path) return;
+            fetchPhoto(slide.path, session).then((result) => {
+                if (session !== photoSession) return;
+                if (result) {
+                    slide.status = 'ready';
+                    slide.src = result.src;
+                } else {
+                    slide.status = 'error';
+                }
+                renderGrid();
+                if (lightbox.open && lightboxIndex === position) renderLightbox();
+            });
+        });
+        return grid;
+    }
+
+    function showApplication(application) {
+        releasePhotos();
+        activeApplication = application;
+        const isPending = application.status === 'Pending';
+        approveButton.hidden = !isPending;
+        declineButton.hidden = !isPending;
+        reviewContent.replaceChildren(
+            applicationPhotos(application),
+            detailsGrid(application, isPending),
+        );
+        updateApproveLabel();
+        reviewDialog.showModal();
+    }
+
+    async function loadApplications() {
+        refreshButton.disabled = true;
+        list.setAttribute('aria-busy', 'true');
+        entries.textContent = 'Loading…';
+        list.replaceChildren(messageRow('Loading pending Rider applications…', 'approval-state'));
+        try {
+            const result = await request('admin/rider-applications.php');
+            renderApplications(Array.isArray(result.applications) ? result.applications : []);
+        } catch (error) {
+            if (error.status === 401) {
+                sessionStorage.removeItem(tokenKey);
+                window.location.replace(adminRoot);
+                return;
+            }
+            entries.textContent = 'Could not load entries';
+            list.replaceChildren(messageRow(error.message, 'approval-state error'));
+            showMessage(error.message, true);
+        } finally {
+            list.setAttribute('aria-busy', 'false');
+            refreshButton.disabled = false;
+        }
+    }
+
+    async function approveApplication() {
+        if (!activeApplication) return;
+        const changes = collectChanges();
+        if (changes === null) return;
+        approveButton.disabled = true;
+        try {
+            const userId = Number(activeApplication.user_id);
+            if (Object.keys(changes).length) {
+                await request('admin/rider-applications/update.php', {
+                    method: 'POST',
+                    body: {user_id: userId, ...changes},
+                });
+                // Saved: treat the new values as the baseline so a retry does not resend them.
+                Object.assign(activeApplication, changes);
+                detailInputs.forEach((entry) => {
+                    if (entry.key in changes) {
+                        entry.original = entry.input.value.trim();
+                        entry.input.classList.remove('changed');
+                    }
+                });
+            }
+            await request('admin/rider-applications/approve.php', {
+                method: 'POST',
+                body: {user_id: userId},
+            });
+            reviewDialog.close();
+            activeApplication = null;
+            showMessage(Object.keys(changes).length
+                ? 'Account information updated and Rider registration approved. The applicant can now switch to Rider.'
+                : 'Rider registration approved. The applicant can now switch to Rider.');
+            await loadApplications();
+        } catch (error) {
+            showMessage(error.message, true);
+        } finally {
+            approveButton.disabled = false;
+        }
+    }
+
+    renderHead();
+    regionSelect.addEventListener('change', renderRows);
+    reviewDialog.addEventListener('close', releasePhotos);
+
+    /* Click on the dimmed area outside the review modal closes it.
+       The press must also start outside, so selecting text and releasing outside does not close it. */
+    let backdropPress = false;
+    const isOutsideReview = (event) => {
+        const box = reviewDialog.getBoundingClientRect();
+        return event.clientX < box.left || event.clientX > box.right
+            || event.clientY < box.top || event.clientY > box.bottom;
+    };
+    reviewDialog.addEventListener('mousedown', (event) => { backdropPress = isOutsideReview(event); });
+    reviewDialog.addEventListener('click', (event) => {
+        if (backdropPress && isOutsideReview(event)) reviewDialog.close();
+        backdropPress = false;
+    });
+    document.getElementById('approval-close-review').addEventListener('click', () => reviewDialog.close());
+    document.getElementById('approval-sign-out').addEventListener('click', async () => {
+        try {
+            await request('auth/logout.php', {method: 'POST'});
+        } finally {
+            sessionStorage.removeItem(tokenKey);
+            window.location.assign(adminRoot);
+        }
+    });
+    refreshButton.addEventListener('click', loadApplications);
+    tilePending.addEventListener('click', () => setView('pending'));
+    tileDeclined.addEventListener('click', () => setView('declined'));
+    confirmDeclineButton.addEventListener('click', confirmDecline);
+    document.getElementById('approval-close-decline').addEventListener('click', () => declineDialog.close());
+    document.getElementById('approval-cancel-decline').addEventListener('click', () => declineDialog.close());
+    approveButton.addEventListener('click', approveApplication);
+    declineButton.addEventListener('click', () => { if (activeApplication) openDecline(activeApplication); });
+
+    if (!token) {
+        window.location.replace(adminRoot);
+        return;
+    }
+    request('auth/me.php').then((result) => {
+        if (result.user.role !== 'NAV') {
+            window.location.replace(adminRoot);
+            return;
+        }
+        userLabel.textContent = `${result.user.first_name} ${result.user.last_name}`;
+        return loadApplications();
+    }).catch((error) => {
+        sessionStorage.removeItem(tokenKey);
+        showMessage(error.message, true);
+        window.location.replace(adminRoot);
+    });
+})();
+</script>
+</body>
+</html>

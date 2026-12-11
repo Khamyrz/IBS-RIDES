@@ -1,0 +1,34 @@
+﻿# Evaluation — Attempt 2
+
+## Overall Verdict: PASS
+
+## Overall Assessment
+The revised implementation is a complete, full-page Rider application with intentional field spacing, restrained native form hierarchy, exact photo labels, and an anchored submit action. The implementation preserves existing navigation, validation, pending application checks, and the four-photo API payload flow.
+
+## Scores
+| Criterion | Score | Status | Weight | Notes |
+|-----------|-------|--------|--------|-------|
+| Design Quality | 2/3 | PASS | HIGH | The native form, grouped sections, helper panel, and consistent 12 px field rhythm form a coherent and restrained design. |
+| Originality | 2/3 | PASS | HIGH | Custom spacing wrappers and a two-column photo-action grid show deliberate adaptation to the brief rather than a generic sheet template. |
+| Craft | 2/3 | PASS | MEDIUM | Field wrappers now provide consistent 12 px vertical spacing; action labels and icon alignment are controlled and tested. |
+| Functionality | 3/3 | PASS | MEDIUM | Full-page routing, scrollable form content, anchored submit, exact photo labels, safe-area usage, validation, pending handling, and submission behavior are preserved. |
+
+## What's Working Well
+- `_RiderApplicationForm` is opened with `MaterialPageRoute`, and `_RiderRegistrationPage` uses a normal `Scaffold`/`AppBar`, confirming full-page rather than bottom-sheet behavior.
+- `_registrationField` adds consistent 12 px bottom padding to dropdowns and text fields, including date fields and service/passenger fields.
+- The photo actions show exactly `Front`, `Sides`, `Sides`, and `Back`; `Left side` and `Right side` are no longer visible labels.
+- Fixed-height photo buttons center the icon and label together. Focused widget assertions check icon-to-button horizontal center alignment and cross-row camera alignment.
+- The submit button remains outside the scrollable `ListView`, full-width, 52 px tall, and inside `SafeArea`; form content scrolls independently.
+- `isSupportedRiderPhotoBytes` accepts JPEG, PNG, and WebP signatures and rejects unsupported formats, while the 1 MB limit remains enforced.
+- The existing API fields and four distinct photo payload keys are preserved. Motor Taxi remains limited to 1 passenger and the fare remains `Open Rate`.
+
+## Issues Found
+No blocking issues found. A Flutter browser screenshot was unavailable, so this re-evaluation used source inspection plus focused widget/unit tests and explicitly does not claim visual browser verification.
+
+## Priority Fixes for Next Attempt
+1. None required for release gating.
+2. Optional: add malformed/truncated image-signature and 1 MB boundary coverage.
+3. Optional: add multi-height-safe-area coverage for the anchored submit button.
+
+## Should the next attempt REFINE or PIVOT?
+REFINE only. The direction is sound and the requested fixes are implemented and verified. Remaining work is optional test hardening rather than a redesign.

@@ -1,0 +1,660 @@
+IBS-RIDES — Overall System Requirements and Architecture
+
+Project Name: IBS-RIDES
+Document Type: System Requirements and Technical Architecture
+Platforms: Flutter Mobile Application, Web Administration Portal, PHP REST API, MySQL Database
+
+1. Project Overview
+
+IBS-RIDES is an integrated ride-hailing, organizational management, financial management, and live-location tracking platform.
+
+The system consists of three main components:
+
+Flutter Mobile Application — For CLP Riders and CLB Commuters.
+Web Administration Portal — For the CEO/Super Admin, AXMA, AEX, BCS, and BNK.
+PHP REST API and MySQL Database — For authentication, authorization, ride operations, location privacy, financial transactions, and data management.
+
+The system must implement strict role-based access control (RBAC), organizational ownership restrictions, location privacy, financial transaction controls, and comprehensive audit logging.
+
+The backend must enforce all security and permission rules. Hiding information in the user interface alone is not sufficient.
+
+2. Organizational Hierarchy
+
+IBS-RIDES has two main organizational branches under the CEO/Super Admin.
+
+2.1 Operations Hierarchy
+
+CEO / Super Admin → AXMA → AEX → CLP / CLB
+
+CEO / Super Admin: Manages the platform, creates AXMA accounts, configures the system, and oversees authorized operations.
+AXMA: Creates and manages AEX accounts within assigned organizational scopes.
+AEX: Creates and manages CLP and CLB accounts within assigned service areas.
+CLP — Rider: Uses the mobile application to receive requests, accept rides, and complete trips.
+CLB — Commuter: Uses the mobile application to select locations, request rides, and track assigned Riders.
+2.2 Financial Hierarchy
+
+CEO / Super Admin → BCS and BNK
+
+CEO / Super Admin: Oversees authorized financial operations, approvals, reports, and audit records.
+BCS: Manages fund requests, sending funds, deposits, withdrawals, and transaction records.
+BNK: Manages banking records, reconciliation, debt obligations, repayment records, and financial reports.
+
+BCS and BNK must have separately defined permissions. Neither role automatically receives access to ride-management administration.
+
+2.3 Account Creation Rules
+
+Account creation must follow the hierarchy:
+
+The CEO creates AXMA accounts and authorized financial accounts.
+AXMA creates AEX accounts within its assigned scope.
+AEX creates CLP and CLB accounts within its assigned scope.
+CLP and CLB users access the Flutter mobile application.
+BCS and BNK users access their authorized financial modules through the web portal.
+
+Every account must have an assigned role, account status, creator, organizational scope where applicable, and audit history.
+
+Account states should include Pending, Active, Suspended, and Disabled.
+
+Only approved, active Riders may become eligible for ride matching.
+
+3. Technology Stack
+Mobile Application
+Flutter
+Dart
+Google Maps, Mapbox, or a suitable OpenStreetMap implementation
+Device location services
+Push notifications
+Web Administration Portal
+React or Flutter Web
+Responsive dashboard interface
+Role-specific navigation and permissions
+Administrative reporting and monitoring
+Backend
+PHP REST API
+MySQL database
+HTTPS
+Authenticated API requests
+Role-based and scope-based authorization
+Optional WebSocket service for live updates
+Supporting Services
+SMTP email delivery through the backend
+Push notification provider
+Mapping and geocoding services
+Optional payment or banking integrations
+4. System Architecture
+
+The Flutter mobile application and web administration portal communicate with the same backend through authenticated HTTPS requests.
+
+The PHP backend is responsible for:
+
+Authentication and session validation.
+Role and organizational scope authorization.
+Account creation and management.
+Ride requests, matching, and assignment.
+Location updates and privacy enforcement.
+Financial transaction validation.
+Debt and bank reconciliation records.
+Notifications and reporting.
+Audit logging.
+
+MySQL stores the platform's operational and financial records.
+
+The backend must derive the authenticated identity and role from a validated session or token. It must never trust a client-supplied role or user ID as proof of authorization.
+
+5. Flutter Mobile Application
+
+The mobile application must provide different interfaces for CLP Riders and CLB Commuters.
+
+5.1 CLP — Rider Features
+
+The Rider application must include:
+
+Login and account activation.
+Rider profile and vehicle information.
+Online/offline controls.
+Available/busy status.
+Current location display.
+Nearby eligible commuter ride requests.
+Ride request acceptance or rejection.
+Pickup and destination navigation.
+Trip status updates.
+Assigned trip details.
+Trip history.
+Earnings or authorized financial summaries.
+Push notifications.
+Location-sharing controls.
+Account settings and support.
+
+The Rider must only receive ride requests for which they are eligible and authorized.
+
+5.2 CLB — Commuter Features
+
+The Commuter application must include:
+
+Login and account activation.
+Commuter profile.
+Current location display.
+Pickup location selection and adjustment.
+Destination selection.
+Nearby eligible available Riders.
+Fare estimates where supported.
+Ride request submission.
+Assigned Rider information.
+Vehicle details.
+Estimated arrival information where available.
+Assigned Rider live tracking.
+Booking and trip status.
+Trip history.
+Cancellation and support.
+Push notifications and account settings.
+
+The Commuter must never receive the locations or identities of unrelated Commuters.
+
+6. Role-Based Map Visibility
+
+All location visibility rules must be enforced by the PHP API and reflected in the Flutter interface.
+
+Map Information	CLP Rider	CLB Commuter
+Own current location	Visible	Visible
+Nearby available Riders	Hidden	Visible
+Other Riders	Hidden	Hidden
+Eligible unassigned ride requests	Visible	Not applicable
+Other Commuters	Hidden	Hidden
+Assigned trip details	Assigned trips only	Own trip only
+Assigned Rider live location	Not applicable	Active assigned trip only
+Unrelated location history	Hidden	Hidden
+6.1 Rider Map Rules
+
+When a Rider opens the map:
+
+Display the Rider's own location when permission is granted.
+Show eligible unassigned commuter ride requests within the configured matching radius.
+Display pickup locations and relevant request information.
+Show assigned trip information after acceptance.
+During an active trip, show only the relevant pickup, destination, and trip status.
+Never show other Riders.
+Never expose unrelated Commuter profiles or locations.
+6.2 Commuter Map Rules
+
+When a Commuter opens the map:
+
+Display the Commuter's own location when permission is granted.
+Allow pickup and destination selection.
+Show only approved, active, online, available, and eligible Riders within the configured service and matching radius.
+Before assignment, disclose only the Rider information necessary for requesting a ride.
+After acceptance, display the assigned Rider's relevant details, vehicle information, estimated arrival, and live location when available.
+During an active trip, track only the assigned Rider.
+Revoke live tracking access when the trip is completed or cancelled.
+
+Administrative map permissions must not change the map visibility rules for Riders and Commuters.
+
+7. Live Location Tracking
+
+The system must use authenticated location updates and server-side authorization.
+
+Requirements
+Request location permission only when necessary.
+Explain how location is used.
+Update Rider coordinates at configurable intervals or movement thresholds.
+Reduce update frequency when the Rider is idle.
+Reject invalid or stale coordinates from matching results.
+Share Rider live location only with authorized recipients and for authorized operational purposes.
+Stop unnecessary location updates when the Rider goes offline or becomes ineligible.
+Revoke assigned-trip location access when the trip ends or is cancelled.
+Restrict location history to authorized operational purposes.
+Handle denied permissions, unavailable GPS, network failures, and stale coordinates gracefully.
+
+The implementation may use adaptive polling or WebSockets, depending on scale and infrastructure.
+
+The client must never download all users' coordinates and filter them locally.
+
+8. Ride Booking and Matching Workflow
+
+A normal ride should follow this lifecycle:
+
+The Commuter selects a pickup location and destination.
+The Commuter submits a ride request.
+The backend validates the request and stores its status.
+Eligible Riders receive or discover the request.
+A Rider accepts the request.
+The backend atomically assigns the ride to that Rider.
+The Commuter receives the assigned Rider's relevant details.
+Authorized live location sharing begins.
+The Rider proceeds to pickup.
+The trip starts and proceeds to the destination.
+The Rider completes the trip.
+The backend closes the trip and revokes live tracking access.
+
+Possible statuses include:
+
+Requested → Accepted → Arriving → In Progress → Completed
+
+Additional terminal statuses include Cancelled, Rejected, and Expired, as appropriate.
+
+Ride acceptance must use an atomic database operation to prevent multiple Riders from accepting the same request.
+
+9. Web Administration Portal
+
+The web portal serves the CEO/Super Admin, AXMA, AEX, BCS, and BNK.
+
+9.1 CEO / Super Admin Dashboard
+
+Features:
+
+Platform overview.
+Organization and account management.
+AXMA account creation.
+Financial account and permission management.
+Service-area configuration.
+Matching-radius configuration.
+Authorized operational monitoring.
+Authorized financial monitoring.
+Transaction approval and oversight.
+Debt and reconciliation reports.
+Audit logs.
+Platform settings.
+9.2 AXMA Dashboard
+
+Features:
+
+AEX account creation.
+Assigned organizational management.
+Scoped account lists.
+Local operational summaries.
+Authorized location monitoring.
+Reports for assigned areas.
+
+AXMA users must not access organizations outside their assigned scope.
+
+9.3 AEX Dashboard
+
+Features:
+
+CLP account creation and management.
+CLB account creation and management.
+Account approval and suspension workflows where authorized.
+Rider eligibility monitoring.
+Local ride activity.
+Assigned-area reports.
+
+AEX users must not create AXMA or other AEX accounts unless explicitly authorized by the system's permission policy.
+
+9.4 BCS Dashboard
+
+Features:
+
+Send funds.
+Request funds.
+Deposit records.
+Withdrawal records.
+Financial transaction history.
+Approval status.
+Account balances.
+Financial ledger.
+Transaction references.
+Authorized financial reports.
+9.5 BNK Dashboard
+
+Features:
+
+Bank account registry.
+Incoming and outgoing transfer records.
+Bank statement reconciliation.
+BNK debt records.
+Debt repayment schedules.
+Outstanding balances.
+Overdue debt reports.
+Financial statements.
+Audit history.
+10. BCS Financial Management
+
+BCS must support the following financial operations.
+
+10.1 Send Funds
+
+Allow authorized users to initiate a transfer between permitted source and destination accounts.
+
+Each transaction must include:
+
+Unique transaction reference.
+Source and destination account.
+Amount and currency.
+Purpose or description.
+Initiating user.
+Approval information where required.
+Creation and completion timestamps.
+Execution status.
+10.2 Request Funds
+
+Allow authorized users to request funds from a permitted account or financial unit.
+
+Each request must include:
+
+Requested amount.
+Purpose.
+Requesting account.
+Intended source account.
+Supporting reference or documentation where required.
+Request status.
+Approver and decision timestamps where applicable.
+
+A request must not automatically transfer funds.
+
+10.3 BCS Deposit
+
+Record authorized deposits into BCS-controlled accounts.
+
+The system must validate the account, amount, transaction reference, and source of the deposit before posting it to the ledger.
+
+10.4 BCS Withdrawal
+
+Record authorized withdrawals from BCS-controlled accounts.
+
+The system must validate permissions, account ownership, available funds, transaction limits, and approval requirements.
+
+10.5 Financial Ledger
+
+All completed financial operations must have corresponding ledger entries.
+
+Use debit and credit entries to preserve accounting integrity. Financial balances must not be changed through arbitrary client-side updates.
+
+11. BNK Banking and Debt Management
+
+BNK manages banking records and debt obligations.
+
+Banking Records
+Bank account registry.
+Incoming and outgoing transfer records.
+Transfer references and supporting documents.
+Statement reconciliation.
+Reconciliation discrepancies.
+Authorized financial reports.
+BNK Debts
+
+The system must support debts owed to BNK and debts owed by BNK.
+
+Each debt record should contain:
+
+Debt reference.
+Creditor and debtor.
+Principal amount.
+Currency.
+Outstanding balance.
+Interest or fees, if applicable.
+Due dates and repayment schedule.
+Payments and adjustments.
+Debt status.
+Supporting documentation.
+Creation and modification audit history.
+
+Possible debt statuses include Pending, Active, Partially Paid, Paid, Overdue, and Written Off, subject to the approved financial policy.
+
+Debt balances must be calculated from validated financial entries and payments.
+
+12. Financial Approval and Transaction Controls
+
+Financial transactions must follow a configurable workflow:
+
+Initiated → Pending Approval → Approved → Processing → Completed
+
+Alternative statuses include Rejected, Failed, and Cancelled.
+
+The system must support:
+
+Approval limits.
+Role-based approval permissions.
+Optional multi-level approvals.
+Separation of duties.
+Transaction limits.
+Duplicate transaction prevention.
+Idempotency keys.
+Reconciliation.
+Immutable audit records.
+
+The person initiating a transaction should not automatically be permitted to approve it when separation of duties is required.
+
+Recording a transfer does not prove that real money has moved. Actual transfers require a verified banking integration or a documented and reconciled external transfer process.
+
+13. PHP REST API
+
+The PHP backend must expose protected endpoints for authentication, administration, ride operations, location tracking, and financial management.
+
+Authentication
+POST /api/auth/login.php
+POST /api/auth/logout.php
+POST /api/auth/activate.php
+Administration
+POST /api/admin/accounts/create.php
+GET /api/admin/accounts/list.php
+POST /api/admin/accounts/status.php
+GET /api/admin/reports.php
+Rider and Commuter Location
+GET /api/riders/nearby-requests.php
+GET /api/commuters/nearby-riders.php
+POST /api/riders/update-location.php
+POST /api/riders/availability.php
+GET /api/rides/assigned-location.php
+Ride Management
+POST /api/rides/request.php
+POST /api/rides/accept.php
+GET /api/rides/details.php
+POST /api/rides/status.php
+BCS Finance
+POST /api/bcs/send.php
+POST /api/bcs/request.php
+POST /api/bcs/deposit.php
+POST /api/bcs/withdraw.php
+GET /api/bcs/transactions.php
+GET /api/bcs/balance.php
+BNK Banking and Debt Management
+GET /api/bnk/accounts.php
+GET /api/bnk/transactions.php
+POST /api/bnk/reconcile.php
+GET /api/bnk/debts.php
+POST /api/bnk/debts/create.php
+POST /api/bnk/debts/payment.php
+GET /api/bnk/reports.php
+
+These are proposed endpoint names and must be implemented with the corresponding authorization and validation rules.
+
+Every endpoint must verify the authenticated user's identity, role, account status, ownership, organizational scope, and any relevant ride assignment or financial approval.
+
+14. Geographic Filtering
+
+Nearby Riders and ride requests must be filtered on the server.
+
+For MySQL, spatial indexes and ST_Distance_Sphere may be used where supported.
+
+The backend must:
+
+Validate latitude and longitude.
+Apply the configured matching radius.
+Enforce service-area boundaries.
+Filter Rider approval, account status, online status, availability, and location freshness.
+Query eligible ride requests instead of all Commuter profiles.
+Return only the minimum information required by the recipient.
+Avoid exposing raw location history.
+
+The Flutter application must not be responsible for enforcing geographic privacy.
+
+15. Database Structure
+
+The following tables are recommended.
+
+Identity and Organization
+users
+roles
+permissions
+user_roles
+organizations
+organizational_units
+account_relationships
+service_areas
+Rider and Commuter
+rider_profiles
+commuter_profiles
+vehicles
+Ride Operations
+ride_requests
+rides
+ride_status_history
+Location Tracking
+current_locations
+location_history
+Financial Management
+financial_accounts
+fund_requests
+financial_transactions
+ledger_entries
+financial_approvals
+Banking and Debts
+bank_accounts
+bnk_debts
+debt_payments
+bank_reconciliations
+Governance and Notifications
+admin_audit_logs
+financial_audit_logs
+notifications
+
+Use foreign keys, appropriate indexes, unique references, database transactions, and controlled data retention.
+
+Location history and current location must be stored and permissioned separately.
+
+Financial transaction records and ledger entries must not be casually overwritten or deleted.
+
+16. Security and Privacy Requirements
+
+The system must implement:
+
+HTTPS for all production API traffic.
+Secure authentication and token/session management.
+Password hashing using an appropriate password-hashing algorithm.
+Server-side RBAC and organizational scope checks.
+Input validation and parameterized SQL queries.
+Rate limiting and abuse prevention.
+Location access restrictions.
+Financial transaction authorization.
+Atomic financial and ride-assignment operations.
+Audit logging for privileged actions.
+Secure secret management.
+Defined location and financial data retention policies.
+Appropriate backup and recovery procedures.
+
+SMTP credentials, database credentials, banking secrets, and private API keys must never be embedded in the Flutter application.
+
+17. Notifications
+
+The system should support push notifications and email notifications for:
+
+Account creation and activation.
+Email verification and password resets.
+Ride requests and acceptance.
+Rider arrival.
+Ride cancellation and completion.
+Financial requests and approval decisions.
+Transaction completion or failure.
+Debt repayment reminders.
+Reconciliation exceptions.
+
+Email must be sent through the backend using SMTP or an authorized email service.
+
+Notifications must not expose sensitive information to unauthorized recipients.
+
+18. Acceptance Tests
+
+The implementation must pass the following tests before production deployment.
+
+Organizational Access
+CEO can create AXMA accounts and authorized financial users.
+AXMA can create AEX accounts only within its assigned scope.
+AEX can create CLP and CLB accounts only within its assigned scope.
+Lower-level users cannot escalate their roles or access other organizational units.
+Map Privacy
+A Rider cannot retrieve another Rider's coordinates.
+A Rider can retrieve eligible nearby ride requests.
+A Commuter cannot retrieve another Commuter's coordinates or identity.
+A Commuter can retrieve eligible available Riders.
+A Commuter can track only the Rider assigned to an active trip.
+Completed and cancelled trips no longer expose live tracking.
+Direct API requests cannot bypass location permissions.
+Financial Integrity
+Only authorized users can initiate financial transactions.
+Requests do not automatically move funds.
+Deposits and withdrawals require valid accounts and appropriate authorization.
+Approval rules are enforced by the backend.
+Duplicate submissions do not create duplicate financial transactions.
+Ledger entries reconcile with validated transactions.
+Debt balances reflect recorded payments and adjustments.
+BNK reconciliation identifies mismatches.
+Financial actions are auditable.
+Reliability
+GPS denial and stale coordinates are handled gracefully.
+Network interruptions do not create duplicate rides or transactions.
+Rider matching excludes suspended, offline, unapproved, unavailable, and otherwise ineligible accounts.
+The application does not continuously fetch all users' locations.
+The mobile and web interfaces enforce the same backend permissions.
+19. Implementation Roadmap
+Phase 1 — Foundation
+Set up MySQL schema.
+Implement authentication.
+Implement roles, permissions, and organizational ownership.
+Build account creation and activation.
+Configure secure API middleware.
+Phase 2 — Ride Operations
+Build CLP and CLB mobile interfaces.
+Implement pickup and destination selection.
+Implement ride requests and matching.
+Implement atomic ride assignment.
+Implement trip status management.
+Phase 3 — Location Tracking
+Implement current-location storage.
+Add server-side geographic filtering.
+Enforce Rider and Commuter map visibility.
+Implement assigned-trip tracking.
+Add location freshness and retention controls.
+Phase 4 — Administration Portal
+Build CEO, AXMA, and AEX dashboards.
+Implement scoped account management.
+Add operational monitoring and reporting.
+Add administrative audit logs.
+Phase 5 — Financial Management
+Build BCS dashboards.
+Implement send, request, deposit, and withdrawal workflows.
+Implement the financial ledger and approval rules.
+Build BNK banking records and reconciliation.
+Implement debt tracking and repayment records.
+Phase 6 — Testing and Deployment
+Run authorization and privacy tests.
+Test financial integrity and duplicate-request protection.
+Test GPS and network failure scenarios.
+Verify responsive web and mobile layouts.
+Configure production HTTPS, secrets, backups, monitoring, and deployment.
+20. Final System Definition
+
+IBS-RIDES is a unified platform consisting of two major business domains:
+
+Ride Operations
+
+CEO / Super Admin → AXMA → AEX → CLP / CLB
+
+Financial Management
+
+CEO / Super Admin → BCS and BNK
+
+The Flutter mobile application serves CLP Riders and CLB Commuters. The web administration portal serves the CEO, AXMA, AEX, BCS, and BNK according to their assigned permissions.
+
+The PHP REST API and MySQL database provide shared infrastructure while enforcing organizational boundaries, role-based access, location privacy, ride assignment, financial integrity, and auditability.
+
+The implementation must prioritize backend security, private location handling, reliable ride assignment, controlled financial transactions, and clear separation of administrative responsibilities.
+
+Outstanding Business Decision
+
+Before implementation, define the financial approval policy:
+
+Can BCS execute approved transactions independently?
+Must the CEO approve every transaction?
+Should approval be required only above configurable amount limits?
+Does BNK execute transfers, or does it primarily maintain banking records and reconciliation?
+
+These rules should be configurable and enforced by the backend rather than assumed by the user interface.
