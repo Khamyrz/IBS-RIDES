@@ -129,32 +129,50 @@ extension _RiderDashboardView on _RoleHomeState {
     );
   }
 
-  Widget _riderMenuButton() {
+  Widget _riderMenuButton({double size = 44}) {
     final initial = _displayName.isEmpty
         ? 'R'
         : _displayName.characters.first.toUpperCase();
+    final photo = _photoUrl(_photoPath ?? widget.user['photo_path']);
     Widget buildButton(double pulse) {
       return _IoCard(
-        radius: 26,
-        fill: _online ? _tintOf(context) : _raisedOf(context),
+        radius: size / 2,
+        fill: _online ? _tintOf(context, _kStateVehicle) : _raisedOf(context),
         edge: _online
-            ? _accentOf(context).withValues(alpha: 0.35 + 0.35 * pulse)
+            ? _kStateVehicle.withValues(alpha: 0.45 + 0.35 * pulse)
             : _hairlineOf(context),
         onTap: _showRiderMenu,
         onLongPress: _online ? () => unawaited(_goOfflineFromMenu()) : null,
         child: SizedBox(
-          width: 52,
-          height: 52,
-          child: Center(
-            child: Text(
-              initial,
-              style: TextStyle(
-                color: _online ? _accentOf(context) : _inkOf(context),
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
+          width: size,
+          height: size,
+          child: photo != null
+              ? ClipOval(
+                  child: Image.network(
+                    photo,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => Center(
+                      child: Text(
+                        initial,
+                        style: TextStyle(
+                          color: _online ? _kStateVehicle : _inkOf(context),
+                          fontSize: size * 0.38,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : Center(
+                  child: Text(
+                    initial,
+                    style: TextStyle(
+                      color: _online ? _kStateVehicle : _inkOf(context),
+                      fontSize: size * 0.38,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
         ),
       );
     }
@@ -170,17 +188,26 @@ extension _RiderDashboardView on _RoleHomeState {
             curve: Curves.easeInOut,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: _accentOf(context)
-                      .withValues(alpha: 0.4 + 0.45 * pulse),
-                  blurRadius: 12 + 18 * pulse,
-                  spreadRadius: 0.5 + 2.5 * pulse,
-                ),
-              ],
+              boxShadow: _online
+                  ? [
+                      BoxShadow(
+                        color: _kStateVehicle.withValues(
+                          alpha: 0.28 + 0.28 * pulse,
+                        ),
+                        blurRadius: 10 + 12 * pulse,
+                        spreadRadius: 0.5 + 1.5 * pulse,
+                      ),
+                    ]
+                  : [
+                      BoxShadow(
+                        color: _loOf(context).withValues(alpha: 0.14),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
             ),
             child: AnimatedScale(
-              scale: 1 + 0.05 * pulse,
+              scale: _online ? 1 + 0.04 * pulse : 1,
               duration: const Duration(milliseconds: 380),
               curve: Curves.easeInOut,
               child: buildButton(pulse),
@@ -365,62 +392,33 @@ extension _RiderDashboardView on _RoleHomeState {
             ),
 
             // ---- Top scrim for legibility ----------------------------------
-            if (!_thirdPersonViewActive) _mobileMapTopScrim(context, top),
+            if (!_thirdPersonViewActive && activeRide != null)
+              _mobileMapTopScrim(context, top),
 
-            if (!immersiveNavigation)
+            if (activeRide == null && !_thirdPersonViewActive) ...[
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                child: _interceptMapPointers(
+                  _buildRiderIdleHeader(context, top: top),
+                ),
+              ),
+              Positioned(
+                left: 16,
+                right: 16,
+                top: top + 76,
+                child: IgnorePointer(
+                  child: Center(child: _buildRiderMapAreaBadge(context)),
+                ),
+              ),
+            ] else if (!immersiveNavigation) ...[
               Positioned(
                 left: menuLeft,
                 top: top + 12,
-                child: _interceptMapPointers(_riderMenuButton()),
+                child: _interceptMapPointers(_riderMenuButton(size: 50)),
               ),
-
-            if (!_online && activeRide == null && !_thirdPersonViewActive)
-              Positioned(
-                right: menuLeft,
-                top: top + 16,
-                child: _interceptMapPointers(
-                  Material(
-                    color: _kStateVehicle,
-                    borderRadius: BorderRadius.circular(999),
-                    elevation: 3,
-                    child: InkWell(
-                      key: const ValueKey('rider-map-go-online-button'),
-                      onTap: _busy
-                          ? null
-                          : () {
-                              _permissionPromptUsed = false;
-                              unawaited(_changeAvailability());
-                            },
-                      borderRadius: BorderRadius.circular(999),
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 10,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.power_settings_new_rounded,
-                              size: 17,
-                              color: Colors.white,
-                            ),
-                            SizedBox(width: 6),
-                            Text(
-                              'Online',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            ],
 
             // ---- Top-center: status pill -----------------------------------
             // The navigation card owns the top band in the third-person view,
@@ -452,7 +450,7 @@ extension _RiderDashboardView on _RoleHomeState {
             Positioned(
               left: 14,
               right: 14,
-              top: top + (_thirdPersonViewActive ? 182 : 156),
+              top: top + (_thirdPersonViewActive ? 182 : 122),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -481,24 +479,9 @@ extension _RiderDashboardView on _RoleHomeState {
             if (activeRide == null &&
                 _finishedRide == null &&
                 !_thirdPersonViewActive)
-              Positioned(
-                left: 12,
-                right: 12,
-                bottom: MediaQuery.of(context).padding.bottom + 16,
-                child: Center(
-                  child: ConstrainedBox(
-                    key: const ValueKey('rider-ride-progress'),
-                    constraints: BoxConstraints(
-                      maxWidth: constraints.maxWidth < 360
-                          ? constraints.maxWidth - 48
-                          : 260,
-                    ),
-                    child: _MobileProgressBar(
-                      horizontal: true,
-                      compact: true,
-                      steps: _riderProgressSteps,
-                    ),
-                  ),
+              Positioned.fill(
+                child: _interceptMapPointers(
+                  _buildRiderIdleDashboardSheet(context),
                 ),
               ),
 

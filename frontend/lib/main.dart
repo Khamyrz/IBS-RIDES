@@ -116,35 +116,35 @@ class _Pal extends ThemeExtension<_Pal> {
   final Color mapPill;
 
   static const _Pal light = _Pal(
-    surface: Color(0xFFE7ECF3),
-    raised: Color(0xFFF3F7FC),
-    ink: Color(0xFF161D26),
-    muted: Color(0xFF5C6877),
+    surface: Color(0xFFEEF2F7),
+    raised: Color(0xFFFFFFFF),
+    ink: Color(0xFF0F172A),
+    muted: Color(0xFF64748B),
     accent: Color(0xFF1D63D8),
     onAccent: Color(0xFFFFFFFF),
-    hi: Color(0xE0FFFFFF),
-    lo: Color(0x2E1B2A3D),
+    hi: Color(0xEBFFFFFF),
+    lo: Color(0x260F172A),
     map: Color(0xFFD8E0EA),
-    recess: Color(0xFFD8E0EA),
-    mapInk: Color(0xFF2B333D),
-    mapPill: Color(0xE6FFFFFF),
+    recess: Color(0xFFE2E8F0),
+    mapInk: Color(0xFF1E293B),
+    mapPill: Color(0xF0FFFFFF),
   );
 
   static const _Pal dark = _Pal(
-    surface: Color(0xFF1C2128),
-    raised: Color(0xFF262D36),
-    ink: Color(0xFFE8EEF6),
-    muted: Color(0xFF8D99A9),
+    surface: Color(0xFF131921),
+    raised: Color(0xFF1D2530),
+    ink: Color(0xFFF1F5F9),
+    muted: Color(0xFF94A3B8),
     accent: Color(0xFF5C9DFF),
-    onAccent: Color(0xFF0C1219),
-    hi: Color(0x17FFFFFF),
-    lo: Color(0x8C000000),
+    onAccent: Color(0xFF0B111A),
+    hi: Color(0x1CFFFFFF),
+    lo: Color(0x99000000),
     // The land the tinted dark tiles render at, so the map void, the top scrim
     // and the sheet handle all disappear into the basemap instead of framing it.
     map: Color(0xFF161C24),
-    recess: Color(0xFF12161C),
-    mapInk: Color(0xFFD6E0EC),
-    mapPill: Color(0xE60B1016),
+    recess: Color(0xFF0E131A),
+    mapInk: Color(0xFFE2E8F0),
+    mapPill: Color(0xEB0D131B),
   );
 
   static _Pal of(BuildContext context) => Theme.of(context).extension<_Pal>()!;
@@ -591,14 +591,15 @@ const ShapeBorder _kModalSheetShape = RoundedRectangleBorder(
   borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
 );
 
-// Login surfaces: white card on the blue-grey brand backdrop. The sign-in page
-// is drawn before a theme preference has been read, so it keeps one look in
-// both modes and uses these fixed roles rather than [_Pal].
+// Login surfaces: crisp light hero canvas over a pure white bottom sheet,
+// following a unified monochrome black-and-white palette for both Passenger
+// and Rider.
 const _kLoginSurface = Color(0xFFFFFFFF);
-const _kLoginMuted = Color(0xFF63707F);
-const _kLoginInk = Color(0xFF16202B);
-const _kLoginOnDark = Color(0xFFE9EFF7);
-const _kLoginMutedOnDark = Color(0xFF93A2B4);
+const _kLoginMuted = Color(0xFF6B7280);
+const _kLoginInk = Color(0xFF111317);
+const _kLoginAccent = Color(0xFF111317);
+const _kLoginBackdrop = Color(0xFFF3F4F6);
+const _kLoginBorder = Color(0xFFE5E7EB);
 
 // The commuter booking sheet starts hidden; the rider dashboard opens at peek.
 // A swipe up from the bottom edge brings a hidden panel in. The peek is measured
@@ -795,44 +796,47 @@ ThemeData appThemeFor(Brightness brightness) {
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor: brightness == Brightness.dark
-        ? pal.surface
-        : const Color(0xFFF2F5F9),
+    scaffoldBackgroundColor: dark ? pal.surface : const Color(0xFFF4F7FB),
     splashFactory: InkRipple.splashFactory,
     extensions: [pal],
     inputDecorationTheme: InputDecorationTheme(
       border: OutlineInputBorder(
         borderRadius: const BorderRadius.all(Radius.circular(16)),
-        borderSide: BorderSide(color: pal.muted.withValues(alpha: 0.45)),
+        borderSide: BorderSide(color: pal.muted.withValues(alpha: 0.35)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: const BorderRadius.all(Radius.circular(16)),
-        borderSide: BorderSide(color: pal.muted.withValues(alpha: 0.32)),
+        borderSide: BorderSide(color: pal.ink.withValues(alpha: dark ? 0.14 : 0.11)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: const BorderRadius.all(Radius.circular(16)),
         borderSide: BorderSide(color: pal.accent, width: 1.8),
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-      labelStyle: TextStyle(letterSpacing: 0.3, color: pal.muted),
-      hintStyle: TextStyle(color: pal.muted),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      labelStyle: TextStyle(
+        letterSpacing: 0.2,
+        fontWeight: FontWeight.w500,
+        color: pal.muted,
+      ),
+      hintStyle: TextStyle(color: pal.muted.withValues(alpha: 0.85)),
       iconColor: pal.muted,
       filled: true,
-      fillColor: pal.surface.withValues(
-        alpha: brightness == Brightness.dark ? 0.6 : 0.5,
-      ),
+      fillColor: dark
+          ? pal.recess.withValues(alpha: 0.72)
+          : pal.surface.withValues(alpha: 0.65),
     ),
     cardTheme: CardThemeData(
       color: pal.raised,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       margin: EdgeInsets.zero,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(20)),
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
+        side: BorderSide(color: pal.ink.withValues(alpha: dark ? 0.10 : 0.07)),
       ),
     ),
     dividerTheme: DividerThemeData(
-      color: pal.muted.withValues(alpha: 0.3),
+      color: pal.ink.withValues(alpha: dark ? 0.10 : 0.08),
       thickness: 1,
       space: 1,
     ),
@@ -846,8 +850,9 @@ ThemeData appThemeFor(Brightness brightness) {
     dialogTheme: DialogThemeData(
       backgroundColor: pal.raised,
       surfaceTintColor: Colors.transparent,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(26)),
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(Radius.circular(26)),
+        side: BorderSide(color: pal.ink.withValues(alpha: dark ? 0.12 : 0.06)),
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
@@ -857,33 +862,66 @@ ThemeData appThemeFor(Brightness brightness) {
       shape: _kModalSheetShape,
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: pal.ink,
-      contentTextStyle: TextStyle(color: pal.surface, fontSize: 13.5),
+      backgroundColor: dark ? pal.raised : pal.ink,
+      contentTextStyle: TextStyle(
+        color: dark ? pal.ink : const Color(0xFFF8FAFC),
+        fontSize: 13.5,
+        fontWeight: FontWeight.w600,
+      ),
       behavior: SnackBarBehavior.floating,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(14)),
+      elevation: 6,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
+        side: dark
+            ? BorderSide(color: pal.ink.withValues(alpha: 0.14))
+            : BorderSide.none,
+      ),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+        side: WidgetStatePropertyAll(
+          BorderSide(color: pal.ink.withValues(alpha: dark ? 0.16 : 0.12)),
+        ),
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return pal.accent.withValues(alpha: dark ? 0.22 : 0.12);
+          }
+          return Colors.transparent;
+        }),
+        foregroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return pal.accent;
+          }
+          return pal.muted;
+        }),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+        ),
       ),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
       color: pal.accent,
-      linearTrackColor: pal.muted.withValues(alpha: 0.25),
-      circularTrackColor: pal.muted.withValues(alpha: 0.25),
+      linearTrackColor: pal.muted.withValues(alpha: 0.22),
+      circularTrackColor: pal.muted.withValues(alpha: 0.22),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: pal.accent,
         foregroundColor: pal.onAccent,
-        disabledBackgroundColor: pal.muted.withValues(alpha: 0.35),
-        disabledForegroundColor: pal.surface,
+        disabledBackgroundColor: pal.muted.withValues(alpha: 0.28),
+        disabledForegroundColor: pal.muted,
         shape: _kBtnShape,
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
-        minimumSize: const Size(0, 50),
+        minimumSize: const Size(0, 52),
         elevation: 0,
         shadowColor: pal.lo,
         textStyle: const TextStyle(
           fontWeight: FontWeight.w700,
           fontSize: 15,
-          letterSpacing: 0.2,
+          letterSpacing: 0.1,
         ),
       ),
     ),
@@ -893,27 +931,27 @@ ThemeData appThemeFor(Brightness brightness) {
         foregroundColor: pal.ink,
         shape: _kBtnShape,
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
-        minimumSize: const Size(0, 50),
-        elevation: 3,
+        minimumSize: const Size(0, 52),
+        elevation: 2,
         shadowColor: pal.lo,
         textStyle: const TextStyle(
           fontWeight: FontWeight.w700,
           fontSize: 15,
-          letterSpacing: 0.2,
+          letterSpacing: 0.1,
         ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: pal.ink,
-        side: BorderSide(color: pal.muted.withValues(alpha: 0.55)),
+        side: BorderSide(color: pal.ink.withValues(alpha: dark ? 0.18 : 0.15)),
         shape: _kBtnShape,
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
-        minimumSize: const Size(0, 50),
+        minimumSize: const Size(0, 52),
         textStyle: const TextStyle(
           fontWeight: FontWeight.w600,
           fontSize: 15,
-          letterSpacing: 0.2,
+          letterSpacing: 0.1,
         ),
       ),
     ),
@@ -925,7 +963,7 @@ ThemeData appThemeFor(Brightness brightness) {
         textStyle: const TextStyle(
           fontWeight: FontWeight.w700,
           fontSize: 14,
-          letterSpacing: 0.2,
+          letterSpacing: 0.1,
         ),
       ),
     ),
@@ -937,11 +975,13 @@ ThemeData appThemeFor(Brightness brightness) {
       foregroundColor: pal.ink,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
+      scrolledUnderElevation: 0,
       centerTitle: false,
       titleTextStyle: TextStyle(
         color: pal.ink,
         fontSize: 20,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.3,
       ),
     ),
   );
@@ -957,7 +997,7 @@ final ThemeData _kAppDarkTheme = appThemeFor(Brightness.dark);
 /// Built once, because the form redraws on every keystroke.
 final ThemeData _kLoginTheme = _kAppTheme.copyWith(
   colorScheme: _kAppTheme.colorScheme.copyWith(
-    primary: _kBrandSeed,
+    primary: _kLoginAccent,
     onPrimary: Colors.white,
     surface: _kLoginSurface,
     onSurface: _kLoginInk,
@@ -968,49 +1008,6 @@ final ThemeData _kLoginTheme = _kAppTheme.copyWith(
     bodyColor: _kLoginInk,
     displayColor: _kLoginInk,
   ),
-);
-
-/// Gradient, orbs and the faint route line, assembled once. Reusing the same
-/// widget instance keeps the heavy paint work out of every sign-in rebuild.
-/// The sign-in page is drawn before a theme preference has been read, so it
-/// keeps one dark-grey identity in both modes rather than following [_Pal].
-final Widget _kLoginBackdrop = Stack(
-  children: [
-    const Positioned.fill(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF242E3B), Color(0xFF1A222D), Color(0xFF111721)],
-            stops: [0, 0.55, 1],
-          ),
-        ),
-      ),
-    ),
-    Positioned(
-      top: -150,
-      right: -110,
-      child: _LoginBackdropOrb(
-        size: 360,
-        color: _kBrandSeed.withValues(alpha: 0.38),
-      ),
-    ),
-    Positioned(
-      bottom: -170,
-      left: -130,
-      child: _LoginBackdropOrb(
-        size: 380,
-        color: const Color(0xFF4FA3E3).withValues(alpha: 0.28),
-      ),
-    ),
-    const Positioned.fill(
-      child: IgnorePointer(child: CustomPaint(painter: _LoginRoutePainter())),
-    ),
-    const Positioned.fill(
-      child: IgnorePointer(child: CustomPaint(painter: _LoginWavePainter())),
-    ),
-  ],
 );
 
 class _RoleSwitchBanner extends StatefulWidget {
@@ -1698,9 +1695,9 @@ class _IbsRidesAppState extends State<IbsRidesApp> {
   Future<void> _handleAccountRoleChanged(Map<String, dynamic> user) async {
     final session = _session;
     if (session == null || !mounted) return;
+    final previousRole = session.user['role'];
+    final nextRole = user['role'];
     setState(() {
-      final previousRole = session.user['role'];
-      final nextRole = user['role'];
       _session = RideSession(token: session.token, user: user);
       if (previousRole != nextRole) {
         _roleSwitchNotice = switch (nextRole) {
@@ -1711,7 +1708,7 @@ class _IbsRidesAppState extends State<IbsRidesApp> {
         _roleSwitchNoticeGeneration++;
       }
     });
-    await _applyDashboardCustomization(nextRole);
+    await _applyDashboardCustomization('${nextRole ?? ''}');
   }
 
   void _openRiderRegistration(Map<String, dynamic> user) {
@@ -2044,22 +2041,16 @@ class _LoginPageState extends State<LoginPage> {
   /// Held as final widget instances: rebuilding a Lottie loader re-parses its
   /// composition, and these never change. They loop, so nothing sits frozen
   /// mid-gesture during login.
-  late final Widget _commuterMascot = _loginMascot('assets/commuter.lottie');
-  late final Widget _riderMascot = _loginMascot('assets/rider.lottie');
-
-  /// The same two compositions at band size, for the space the mock-up fills
-  /// with artwork. They key off the asset so the switch between them cross-
-  /// fades instead of snapping.
   late final Widget _commuterHero = _loginMascot(
     'assets/commuter.lottie',
-    width: 172,
-    height: 132,
+    width: 240,
+    height: 196,
     key: const ValueKey('hero-commuter'),
   );
   late final Widget _riderHero = _loginMascot(
     'assets/rider.lottie',
-    width: 172,
-    height: 132,
+    width: 240,
+    height: 196,
     key: const ValueKey('hero-rider'),
   );
 
@@ -2067,8 +2058,8 @@ class _LoginPageState extends State<LoginPage> {
   /// mascot repaints the whole sign-in page sixty times a second.
   Widget _loginMascot(
     String asset, {
-    double width = 64,
-    double height = 50,
+    double width = 220,
+    double height = 180,
     Key? key,
   }) => RepaintBoundary(
     child: Lottie.asset(
@@ -2094,6 +2085,12 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
+  bool get _activeIsRider => (_selectedRole ?? _pickedRole) == 'CLP';
+
+  Color get _activeAccent => _kLoginAccent;
+
+  Color get _activeBackdrop => _kLoginBackdrop;
+
   Future<void> _signIn() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() {
@@ -2116,7 +2113,7 @@ class _LoginPageState extends State<LoginPage> {
           widget.api.clearSession();
         }
         throw ApiException(
-          'This account is not registered as a ${_selectedRole == 'CLP' ? 'Rider' : 'Commuter'}. Choose the correct account type and try again.',
+          'This account is not registered as a ${_selectedRole == 'CLP' ? 'Rider' : 'Passenger'}. Choose the correct account type and try again.',
         );
       }
       await widget.onAuthenticated(session);
@@ -2125,7 +2122,8 @@ class _LoginPageState extends State<LoginPage> {
     } on PlatformException {
       if (mounted) {
         setState(
-          () => _error = 'Secure session storage is unavailable. Sign-in could not be saved.',
+          () => _error =
+              'Secure session storage is unavailable. Sign-in could not be saved.',
         );
       }
     } on TimeoutException {
@@ -2137,273 +2135,358 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = _kLoginTheme;
+    final isRider = _activeIsRider;
+    final accent = _activeAccent;
+    final theme = _kLoginTheme.copyWith(
+      colorScheme: _kLoginTheme.colorScheme.copyWith(primary: accent),
+    );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Stack(
-          children: [
-            // A single canonical widget instance: Flutter compares by identity,
-            // so the whole backdrop is skipped on every login rebuild.
-            Positioned.fill(child: RepaintBoundary(child: _kLoginBackdrop)),
-            SafeArea(
-              key: const ValueKey('login-content'),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final compact = constraints.maxHeight < 700;
-                  final side = constraints.maxWidth < 480 ? 14.0 : 28.0;
-                  return Column(
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          side,
-                          compact ? 10 : 18,
-                          side,
-                          0,
-                        ),
-                        child: _RiseFade(
-                          slide: 8,
-                          duration: const Duration(milliseconds: 320),
-                          child: _buildBrandHeader(compact: compact),
-                        ),
-                      ),
-                      // The panel hugs the foot of the screen while the brand,
-                      // orbs and wave keep the band above it. Reversing the
-                      // scroll view is what pins it there. On a short screen the
-                      // sheet can be taller than the band, and a reversed view
-                      // would then open on the sheet's bottom, so there it keeps
-                      // the plain top-anchored reading order instead.
-                      Expanded(
-                        child: SingleChildScrollView(
-                          reverse: !compact,
-                          padding: EdgeInsets.fromLTRB(
-                            side,
-                            12,
-                            side,
-                            compact ? 8 : 14,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _buildHero(compact: compact),
-                              ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 440,
-                                ),
-                                child: _buildLoginSurface(
-                                  theme: theme,
-                                  compact: compact,
-                                  child: AnimatedSize(
-                                    duration: const Duration(milliseconds: 240),
-                                    curve: Curves.easeOutCubic,
-                                    alignment: Alignment.topCenter,
-                                    child: _RiseFade(
-                                      key: ValueKey(_selectedRole),
-                                      child: _selectedRole == null
-                                          ? _buildRoleSelection(theme)
-                                          : _buildSignInForm(
-                                              theme,
-                                              isRider: _selectedRole == 'CLP',
-                                            ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
+        backgroundColor: _kLoginSurface,
+        body: AnimatedContainer(
+          duration: const Duration(milliseconds: 360),
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [_activeBackdrop, _activeBackdrop, _kLoginSurface],
+              stops: const [0.0, 0.54, 0.72],
             ),
-          ],
+          ),
+          child: SafeArea(
+            key: const ValueKey('login-content'),
+            bottom: false,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final compact = constraints.maxHeight < 700;
+                final wide = constraints.maxWidth >= 520;
+                final horizontalPad = wide ? 24.0 : 0.0;
+                final sheetContent = _buildLoginSurface(
+                  theme: theme,
+                  compact: compact,
+                  wide: wide,
+                  child: AnimatedSize(
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: _RiseFade(
+                      key: ValueKey(_selectedRole),
+                      child: _selectedRole == null
+                          ? _buildRoleSelection(theme, compact: compact)
+                          : _buildSignInForm(
+                              theme,
+                              isRider: isRider,
+                              accent: accent,
+                            ),
+                    ),
+                  ),
+                );
+
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 460),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            22,
+                            compact ? 8 : 14,
+                            22,
+                            0,
+                          ),
+                          child: _RiseFade(
+                            slide: 6,
+                            duration: const Duration(milliseconds: 300),
+                            child: _buildBrandHeader(
+                              compact: compact,
+                              accent: accent,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            reverse: !compact && _selectedRole == null,
+                            padding: EdgeInsets.fromLTRB(
+                              horizontalPad,
+                              compact ? 4 : 8,
+                              horizontalPad,
+                              wide ? 20 : 0,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _buildHero(
+                                  compact: compact || _selectedRole != null,
+                                  isRider: isRider,
+                                ),
+                                sheetContent,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
         ),
       ),
     );
   }
 
-  /// The band between the brand and the sheet, standing where the mock-up puts
-  /// its artwork. It shows the Lottie the app already ships for whichever role
-  /// is in play and rests on the sheet's top edge, so the two read as one
-  /// panel instead of a card under an empty screen.
-  Widget _buildHero({required bool compact}) {
-    final role = _selectedRole ?? _pickedRole;
+  /// Centered hero artwork resting directly above the white sheet, smoothly
+  /// cross-fading and scaling as the user toggles between Commuter and Rider.
+  Widget _buildHero({required bool compact, required bool isRider}) {
+    final heroHeight = compact ? 132.0 : 216.0;
     return SizedBox(
-      height: compact ? 88 : 132,
+      height: heroHeight,
       width: double.infinity,
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 260),
-        switchInCurve: Curves.easeOut,
-        child: role == 'CLP' ? _riderHero : _commuterHero,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            bottom: compact ? 8 : 14,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 340),
+              curve: Curves.easeOutCubic,
+              width: compact ? 150 : 210,
+              height: compact ? 20 : 26,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                boxShadow: [
+                  BoxShadow(
+                    color: _kLoginInk.withValues(alpha: 0.10),
+                    blurRadius: 22,
+                    spreadRadius: 2,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: compact ? 4 : 10,
+            ),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 320),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: ScaleTransition(
+                  scale: Tween<double>(begin: 0.93, end: 1.0).animate(
+                    animation,
+                  ),
+                  child: child,
+                ),
+              ),
+              child: FittedBox(
+                key: ValueKey(isRider ? 'hero-rider-box' : 'hero-commuter-box'),
+                fit: BoxFit.contain,
+                child: isRider ? _riderHero : _commuterHero,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildBrandHeader({required bool compact}) {
-    final mark = compact ? 44.0 : 54.0;
+  Widget _buildBrandHeader({required bool compact, required Color accent}) {
+    final mark = compact ? 30.0 : 34.0;
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Container(
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
           width: mark,
           height: mark,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF4FA3E3), Color(0xFF1B4CB4)],
-            ),
-            borderRadius: BorderRadius.circular(mark * 0.3),
+            color: accent,
+            borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(
             Icons.route_rounded,
             color: Colors.white,
-            size: mark * 0.5,
+            size: mark * 0.56,
           ),
         ),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'IBS-RIDES',
-                style: TextStyle(
-                  color: _kLoginOnDark,
-                  fontSize: compact ? 21 : 24,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 2.6,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                'Every journey starts here.',
-                style: TextStyle(
-                  color: _kLoginMutedOnDark.withValues(alpha: 0.95),
-                  fontSize: compact ? 11 : 12.5,
-                  letterSpacing: 0.3,
-                ),
-              ),
-            ],
+        const SizedBox(width: 9),
+        Text(
+          'IBS-RIDES',
+          style: TextStyle(
+            color: _kLoginInk,
+            fontSize: compact ? 18.5 : 21,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -0.5,
+            height: 1.05,
           ),
         ),
       ],
     );
   }
 
-  /// The white panel the flow lives in. It is a bottom sheet rather than a
-  /// centred card, so its shadow falls upward onto the hero band.
+  /// Pure white rounded bottom sheet mirroring the Login.mp4 welcome card.
   Widget _buildLoginSurface({
     required ThemeData theme,
     required bool compact,
+    required bool wide,
     required Widget child,
   }) {
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFFFFDF9), _kLoginSurface],
+        color: _kLoginSurface,
+        borderRadius: wide
+            ? BorderRadius.circular(30)
+            : const BorderRadius.vertical(top: Radius.circular(30)),
+        border: Border.all(
+          color: _kLoginBorder.withValues(alpha: wide ? 0.9 : 0.65),
         ),
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(30),
-          bottom: Radius.circular(24),
-        ),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.65)),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x4D000000),
-            blurRadius: 30,
-            offset: Offset(0, -10),
+            color: Color(0x140F172A),
+            blurRadius: 28,
+            offset: Offset(0, -6),
           ),
         ],
       ),
       child: Theme(
         data: theme,
-        child: Padding(
-          padding: EdgeInsets.all(compact ? 18 : 24),
-          child: Form(
-            key: _formKey,
-            child: AutofillGroup(child: child),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              compact ? 18 : 22,
+              compact ? 16 : 20,
+              compact ? 18 : 22,
+              compact ? 16 : 22,
+            ),
+            child: Form(
+              key: _formKey,
+              child: AutofillGroup(child: child),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildRoleSelection(ThemeData theme) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(
-        'Choose your account',
-        style: theme.textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.2,
+  Widget _buildRoleSelection(ThemeData theme, {required bool compact}) {
+    final isRider = _pickedRole == 'CLP';
+    const accent = _kLoginAccent;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _LoginRoleSwitcher(
+          isRider: isRider,
+          onChanged: (riderSelected) => setState(() {
+            _pickedRole = riderSelected ? 'CLP' : 'CLB';
+            _error = null;
+          }),
         ),
-      ),
-      const SizedBox(height: 4),
-      Text(
-        'Continue as a Commuter or Rider.',
-        style: theme.textTheme.bodySmall?.copyWith(color: _kLoginMuted),
-      ),
-      const SizedBox(height: 14),
-      const _LoginSteps(current: 0),
-      const SizedBox(height: 16),
-      _AccountTypeButton(
-        leading: _commuterMascot,
-        title: 'Commuter',
-        subtitle: 'Find a ride and track your trip.',
-        selected: _pickedRole == 'CLB',
-        onPressed: () => setState(() {
-          _pickedRole = 'CLB';
-          _error = null;
-        }),
-      ),
-      const SizedBox(height: 12),
-      _AccountTypeButton(
-        leading: _riderMascot,
-        title: 'Rider',
-        subtitle: 'Manage ride requests and availability.',
-        selected: _pickedRole == 'CLP',
-        onPressed: () => setState(() {
-          _pickedRole = 'CLP';
-          _error = null;
-        }),
-      ),
-      const SizedBox(height: 22),
-      FilledButton(
-        onPressed: _busy ? null : _openSignIn,
-        style: FilledButton.styleFrom(
-          backgroundColor: _kBrandSeed,
-          disabledBackgroundColor: _kBrandSeed.withValues(alpha: 0.35),
-          foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(54),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(27),
+        SizedBox(height: compact ? 12 : 16),
+        _LoginPerkCard(isRider: isRider, compact: compact),
+        SizedBox(height: compact ? 14 : 18),
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+          height: compact ? 48 : 52,
+          decoration: BoxDecoration(
+            color: _busy ? accent.withValues(alpha: 0.45) : accent,
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: [
+              BoxShadow(
+                color: accent.withValues(alpha: 0.22),
+                blurRadius: 14,
+                offset: const Offset(0, 5),
+              ),
+            ],
           ),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.3,
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: _busy ? null : _openSignIn,
+              child: const Center(
+                child: Text(
+                  'Continue',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.1,
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
-        child: const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('Continue'),
-            SizedBox(width: 8),
-            Icon(Icons.arrow_forward_rounded, size: 19),
-          ],
+      ],
+    );
+  }
+
+  Widget _buildAcOutlinedButton({double height = 52}) => OutlinedButton(
+    onPressed: () {},
+    style: OutlinedButton.styleFrom(
+      backgroundColor: _kLoginSurface,
+      foregroundColor: _kLoginInk,
+      minimumSize: Size.fromHeight(height),
+      side: const BorderSide(color: _kLoginBorder, width: 1.2),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Text.rich(
+          TextSpan(
+            style: TextStyle(
+              fontFamily: 'serif',
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -1.3,
+            ),
+            children: [
+              TextSpan(
+                text: 'A',
+                style: TextStyle(color: _kLoginInk),
+              ),
+              TextSpan(
+                text: '&',
+                style: TextStyle(color: Color(0xFFD97706)),
+              ),
+              TextSpan(
+                text: 'C',
+                style: TextStyle(color: Color(0xFF15803D)),
+              ),
+            ],
+          ),
+          semanticsLabel: 'A and C',
         ),
-      ),
-      const SizedBox(height: 14),
-      const SizedBox(height: 16),
-      _secureCaption(),
-    ],
+        const SizedBox(width: 9),
+        const Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              'Continue with A&C',
+              style: TextStyle(
+                color: _kLoginInk,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 
   void _openSignIn() => setState(() {
@@ -2411,63 +2494,58 @@ class _LoginPageState extends State<LoginPage> {
     _error = null;
   });
 
-  /// The lock line that used to sit under the panel; it belongs to the sheet
-  /// now that the sheet is the thing touching the bottom of the screen.
-  Widget _secureCaption() => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      Icon(Icons.lock_outline, size: 14, color: _kLoginMutedOnDark),
-      const SizedBox(width: 6),
-      Text(
-        'Secure sign-in',
-        style: TextStyle(
-          color: _kLoginMutedOnDark,
-          fontSize: 12,
-          letterSpacing: 0.4,
-        ),
-      ),
-    ],
-  );
-
-  Widget _buildSignInForm(ThemeData theme, {required bool isRider}) {
+  Widget _buildSignInForm(
+    ThemeData theme, {
+    required bool isRider,
+    required Color accent,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: _kBrandSeed.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(14),
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: _kLoginInk,
+                minimumSize: const Size(0, 38),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                visualDensity: VisualDensity.compact,
               ),
-              child: Icon(
-                isRider
-                    ? Icons.two_wheeler_outlined
-                    : Icons.person_pin_circle_outlined,
-                color: _kBrandSeed,
-              ),
+              onPressed: _busy
+                  ? null
+                  : () => setState(() {
+                      _pickedRole = _selectedRole ?? _pickedRole;
+                      _selectedRole = null;
+                      _usePinLogin = false;
+                      _error = null;
+                    }),
+              icon: const Icon(Icons.arrow_back_rounded, size: 18),
+              label: const Text('Change account type'),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            const Spacer(),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    'Sign in as ${isRider ? 'Rider' : 'Commuter'}.',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
+                  Icon(
                     isRider
-                        ? 'Manage requests, trips, and availability.'
-                        : 'Find a ride and follow your trip.',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: _kLoginMuted,
+                        ? Icons.two_wheeler_rounded
+                        : Icons.directions_car_filled_rounded,
+                    size: 14,
+                    color: accent,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    isRider ? 'Rider' : 'Passenger',
+                    style: TextStyle(
+                      color: accent,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -2475,41 +2553,62 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ],
         ),
-        const SizedBox(height: 14),
-        const _LoginSteps(current: 1),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            style: TextButton.styleFrom(
-              foregroundColor: _kBrandSeed,
-              minimumSize: const Size(0, 44),
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              visualDensity: VisualDensity.compact,
-            ),
-            onPressed: _busy
-                ? null
-                : () => setState(() {
-                    _pickedRole = _selectedRole ?? _pickedRole;
-                    _selectedRole = null;
-                    _usePinLogin = false;
-                    _error = null;
-                  }),
-            icon: const Icon(Icons.arrow_back_rounded, size: 18),
-            label: const Text('Change account type'),
+        const SizedBox(height: 10),
+        _LoginSteps(current: 1, accent: accent),
+        const SizedBox(height: 16),
+        Text(
+          'Sign in as ${isRider ? 'Rider' : 'Passenger'}.',
+          style: theme.textTheme.headlineSmall?.copyWith(
+            color: _kLoginInk,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
+        Text(
+          isRider
+              ? 'Manage requests, trips, and availability.'
+              : 'Find a ride and follow your trip.',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: _kLoginMuted,
+            fontSize: 13,
+          ),
+        ),
+        const SizedBox(height: 16),
         if (_selectedRole == 'CLP' || _selectedRole == 'CLB') ...[
           SegmentedButton<bool>(
+            style: ButtonStyle(
+              shape: WidgetStatePropertyAll(
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              side: const WidgetStatePropertyAll(
+                BorderSide(color: _kLoginBorder),
+              ),
+              backgroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
+                  return accent;
+                }
+                return const Color(0xFFF7F8FA);
+              }),
+              foregroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
+                  return Colors.white;
+                }
+                return _kLoginMuted;
+              }),
+              textStyle: const WidgetStatePropertyAll(
+                TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+              ),
+            ),
             segments: const [
               ButtonSegment<bool>(
                 value: false,
-                icon: Icon(Icons.email_outlined),
+                icon: Icon(Icons.email_outlined, size: 17),
                 label: Text('Email'),
               ),
               ButtonSegment<bool>(
                 value: true,
-                icon: Icon(Icons.badge_outlined),
+                icon: Icon(Icons.badge_outlined, size: 17),
                 label: Text('Account ID'),
               ),
             ],
@@ -2523,7 +2622,7 @@ class _LoginPageState extends State<LoginPage> {
                     _error = null;
                   }),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
         ],
         TextFormField(
           controller: _email,
@@ -2535,14 +2634,18 @@ class _LoginPageState extends State<LoginPage> {
           enableSuggestions: false,
           maxLength: _usePinLogin ? 20 : null,
           decoration: _loginInputDecoration(
-            theme: theme,
+            accent: accent,
             label: _usePinLogin ? 'Account ID' : 'Email address',
             hint: _usePinLogin ? '0001' : 'you@example.com',
             icon: _usePinLogin ? Icons.badge_outlined : Icons.email_outlined,
           ).copyWith(counterText: ''),
           autofillHints: _usePinLogin ? null : const [AutofillHints.username],
           textInputAction: TextInputAction.next,
-          style: theme.textTheme.bodyLarge?.copyWith(letterSpacing: 0.3),
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: _kLoginInk,
+            letterSpacing: 0.2,
+            fontWeight: FontWeight.w500,
+          ),
           validator: (value) {
             final identifier = value?.trim() ?? '';
             if (_usePinLogin) {
@@ -2555,7 +2658,7 @@ class _LoginPageState extends State<LoginPage> {
                 : 'Enter a valid email address.';
           },
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         TextFormField(
           controller: _password,
           obscureText: !_showPassword,
@@ -2568,10 +2671,14 @@ class _LoginPageState extends State<LoginPage> {
           autofillHints: _usePinLogin ? null : const [AutofillHints.password],
           textInputAction: TextInputAction.done,
           onFieldSubmitted: (_) => _signIn(),
-          style: theme.textTheme.bodyLarge?.copyWith(letterSpacing: 0.3),
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: _kLoginInk,
+            letterSpacing: 0.2,
+            fontWeight: FontWeight.w500,
+          ),
           decoration:
               _loginInputDecoration(
-                theme: theme,
+                accent: accent,
                 label: _usePinLogin ? 'Login PIN' : 'Password',
                 icon: _usePinLogin ? Icons.pin_outlined : Icons.lock_outline,
               ).copyWith(
@@ -2584,6 +2691,7 @@ class _LoginPageState extends State<LoginPage> {
                     _showPassword
                         ? Icons.visibility_off_outlined
                         : Icons.visibility_outlined,
+                    color: _kLoginMuted,
                   ),
                 ),
               ),
@@ -2598,7 +2706,7 @@ class _LoginPageState extends State<LoginPage> {
           },
         ),
         if (_error != null) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           _RiseFade(
             key: ValueKey('error-$_error'),
             slide: 6,
@@ -2606,21 +2714,20 @@ class _LoginPageState extends State<LoginPage> {
             child: _ErrorMessage(_error!),
           ),
         ],
-        const SizedBox(height: 20),
+        const SizedBox(height: 18),
         FilledButton(
           onPressed: _busy ? null : _signIn,
           style: FilledButton.styleFrom(
-            backgroundColor: _kBrandSeed,
+            backgroundColor: accent,
             foregroundColor: Colors.white,
-            disabledBackgroundColor: _kBrandSeed.withValues(alpha: 0.5),
-            minimumSize: const Size.fromHeight(54),
+            disabledBackgroundColor: accent.withValues(alpha: 0.45),
+            minimumSize: const Size.fromHeight(52),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(27),
+              borderRadius: BorderRadius.circular(14),
             ),
             textStyle: const TextStyle(
-              fontSize: 16,
+              fontSize: 15.5,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.3,
             ),
           ),
           child: AnimatedSwitcher(
@@ -2631,103 +2738,49 @@ class _LoginPageState extends State<LoginPage> {
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(
-                      strokeWidth: 2,
+                      strokeWidth: 2.2,
                       color: Colors.white,
                     ),
                   )
                 : const Text('Sign in', key: ValueKey('idle')),
           ),
         ),
-        const SizedBox(height: 14),
-        const _LoginOrDivider(),
-        const SizedBox(height: 14),
-        FilledButton(
-          onPressed: () {},
-          style: FilledButton.styleFrom(
-            backgroundColor: _kBrandSeed,
-            foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(54),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(27),
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text.rich(
-                TextSpan(
-                  style: const TextStyle(
-                    fontFamily: 'serif',
-                    fontSize: 23,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -1.5,
-                  ),
-                  children: [
-                    TextSpan(
-                      text: 'A',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.94),
-                      ),
-                    ),
-                    const TextSpan(
-                      text: '&',
-                      style: TextStyle(color: Color(0xFFFFD5AC)),
-                    ),
-                    const TextSpan(
-                      text: 'C',
-                      style: TextStyle(color: Color(0xFFBDECCB)),
-                    ),
-                  ],
-                ),
-                semanticsLabel: 'A and C',
-              ),
-              const SizedBox(width: 8),
-              const Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    'Continue with A&C',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          'Rider and Commuter accounts must be approved by NAV before sign-in.',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(color: _kLoginMuted),
-        ),
-        const SizedBox(height: 6),
-        _secureCaption(),
+        if (!isRider) ...[
+          const SizedBox(height: 12),
+          const _LoginOrDivider(),
+          const SizedBox(height: 12),
+          _buildAcOutlinedButton(height: 50),
+        ],
       ],
     );
   }
 
   InputDecoration _loginInputDecoration({
-    required ThemeData theme,
+    required Color accent,
     required String label,
     String? hint,
     required IconData icon,
   }) => InputDecoration(
     labelText: label,
     hintText: hint,
-    prefixIcon: Icon(icon, color: _kLoginMuted),
+    prefixIcon: Icon(icon, color: _kLoginMuted, size: 19),
     filled: true,
-    fillColor: const Color(0xFFFFFEFC),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+    fillColor: const Color(0xFFF7F8FA),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16),
-      borderSide: BorderSide(color: theme.colorScheme.outlineVariant),
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: _kLoginBorder),
     ),
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16),
-      borderSide: BorderSide(color: _kBrandSeed, width: 1.8),
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: accent, width: 1.7),
     ),
-    labelStyle: const TextStyle(color: _kLoginMuted, fontSize: 14),
+    labelStyle: const TextStyle(
+      color: _kLoginMuted,
+      fontSize: 14,
+      fontWeight: FontWeight.w500,
+    ),
   );
 }
 
@@ -2761,12 +2814,264 @@ class _RiseFade extends StatelessWidget {
   );
 }
 
+/// Sliding two-tab role switcher modeled after Login.mp4 (00:05–00:09):
+/// dark charcoal pill for Commuter, rich green pill for Rider.
+class _LoginRoleSwitcher extends StatelessWidget {
+  const _LoginRoleSwitcher({
+    required this.isRider,
+    required this.onChanged,
+  });
+
+  final bool isRider;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    const activeColor = _kLoginAccent;
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF3F4F6),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final halfWidth = constraints.maxWidth / 2;
+          return Stack(
+            children: [
+              AnimatedAlign(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                alignment:
+                    isRider ? Alignment.centerRight : Alignment.centerLeft,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
+                  width: halfWidth,
+                  height: double.infinity,
+                  decoration: BoxDecoration(
+                    color: activeColor,
+                    borderRadius: BorderRadius.circular(11),
+                    boxShadow: [
+                      BoxShadow(
+                        color: activeColor.withValues(alpha: 0.24),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: _roleSegment(
+                      label: 'Passenger',
+                      icon: Icons.directions_car_filled_rounded,
+                      selected: !isRider,
+                      onTap: () => onChanged(false),
+                    ),
+                  ),
+                  Expanded(
+                    child: _roleSegment(
+                      label: 'Rider',
+                      icon: Icons.two_wheeler_rounded,
+                      selected: isRider,
+                      onTap: () => onChanged(true),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _roleSegment({
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: onTap,
+    child: Center(
+      child: AnimatedDefaultTextStyle(
+        duration: const Duration(milliseconds: 220),
+        style: TextStyle(
+          color: selected ? Colors.white : _kLoginMuted,
+          fontSize: 13.5,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: selected ? Colors.white : _kLoginMuted,
+            ),
+            const SizedBox(width: 7),
+            Text(label),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Role highlights card directly beneath the switcher, matching the 3-column
+/// perk card shown in Login.mp4 (00:05–00:09).
+class _LoginPerkCard extends StatelessWidget {
+  const _LoginPerkCard({required this.isRider, required this.compact});
+
+  final bool isRider;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final headline = isRider
+        ? 'Drive on your own time'
+        : 'Book a ride in a few taps';
+    final perks = isRider
+        ? const [
+            (
+              icon: Icons.schedule_rounded,
+              tint: _kLoginInk,
+              bg: Color(0xFFF3F4F6),
+              label: 'Your hours',
+            ),
+            (
+              icon: Icons.near_me_rounded,
+              tint: _kLoginInk,
+              bg: Color(0xFFF3F4F6),
+              label: 'Nearby trips',
+            ),
+            (
+              icon: Icons.bolt_rounded,
+              tint: _kLoginInk,
+              bg: Color(0xFFF3F4F6),
+              label: 'Fast requests',
+            ),
+          ]
+        : const [
+            (
+              icon: Icons.directions_car_filled_rounded,
+              tint: _kLoginInk,
+              bg: Color(0xFFF3F4F6),
+              label: 'Fast pickup',
+            ),
+            (
+              icon: Icons.my_location_rounded,
+              tint: _kLoginInk,
+              bg: Color(0xFFF3F4F6),
+              label: 'Live tracking',
+            ),
+            (
+              icon: Icons.account_balance_wallet_outlined,
+              tint: _kLoginInk,
+              bg: Color(0xFFF3F4F6),
+              label: 'Load & points',
+            ),
+          ];
+
+    return Container(
+      padding: EdgeInsets.all(compact ? 12 : 15),
+      decoration: BoxDecoration(
+        color: _kLoginSurface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _kLoginBorder),
+      ),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 240),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        child: Column(
+          key: ValueKey(isRider ? 'perks-rider' : 'perks-commuter'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              headline,
+              style: TextStyle(
+                color: _kLoginInk,
+                fontSize: compact ? 13.5 : 14.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
+              ),
+            ),
+            SizedBox(height: compact ? 10 : 12),
+            Row(
+              children: [
+                for (var i = 0; i < perks.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: compact ? 8 : 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFAFAFB),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: _kLoginBorder.withValues(alpha: 0.75),
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: compact ? 32 : 36,
+                            height: compact ? 32 : 36,
+                            decoration: BoxDecoration(
+                              color: perks[i].bg,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(
+                              perks[i].icon,
+                              size: compact ? 18 : 19,
+                              color: perks[i].tint,
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          Text(
+                            perks[i].label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: _kLoginInk,
+                              fontSize: compact ? 10.5 : 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// The two dashes under the heading. They track which step the sheet is on
 /// rather than paging, so they say where in the flow you are.
 class _LoginSteps extends StatelessWidget {
-  const _LoginSteps({required this.current});
+  const _LoginSteps({
+    required this.current,
+    this.accent = _kLoginAccent,
+  });
 
   final int current;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -2779,7 +3084,7 @@ class _LoginSteps extends StatelessWidget {
           height: 4,
           margin: EdgeInsets.only(right: step == 0 ? 6 : 0),
           decoration: BoxDecoration(
-            color: step == current ? _kBrandSeed : const Color(0xFFD9E2EE),
+            color: step == current ? accent : const Color(0xFFE5E7EB),
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -2794,7 +3099,7 @@ class _LoginOrDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Expanded(child: Container(height: 1, color: const Color(0xFFE2E8F1))),
+      Expanded(child: Container(height: 1, color: _kLoginBorder)),
       const Padding(
         padding: EdgeInsets.symmetric(horizontal: 10),
         child: Text(
@@ -2806,263 +3111,9 @@ class _LoginOrDivider extends StatelessWidget {
           ),
         ),
       ),
-      Expanded(child: Container(height: 1, color: const Color(0xFFE2E8F1))),
+      Expanded(child: Container(height: 1, color: _kLoginBorder)),
     ],
   );
-}
-
-class _LoginBackdropOrb extends StatelessWidget {
-  const _LoginBackdropOrb({required this.size, required this.color});
-
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
-      ),
-    ),
-  );
-}
-
-// Faint dashed route behind the login panel, echoing the map-first UI.
-class _LoginRoutePainter extends CustomPainter {
-  const _LoginRoutePainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    final route = ui.Path()
-      ..moveTo(size.width * 0.05, size.height * 0.84)
-      ..cubicTo(
-        size.width * 0.32,
-        size.height * 0.68,
-        size.width * 0.55,
-        size.height * 0.96,
-        size.width * 0.78,
-        size.height * 0.72,
-      )
-      ..cubicTo(
-        size.width * 0.9,
-        size.height * 0.6,
-        size.width * 0.92,
-        size.height * 0.42,
-        size.width * 0.98,
-        size.height * 0.32,
-      );
-    final stroke = Paint()
-      ..color = const Color(0x1AFFFFFF)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    for (final metric in route.computeMetrics()) {
-      var distance = 0.0;
-      while (distance < metric.length) {
-        final end = (distance + 6).clamp(0.0, metric.length);
-        canvas.drawPath(metric.extractPath(distance, end), stroke);
-        distance = end + 7;
-      }
-    }
-    final dot = Paint()..color = const Color(0x2EFFFFFF);
-    canvas.drawCircle(Offset(size.width * 0.05, size.height * 0.84), 4, dot);
-    canvas.drawCircle(Offset(size.width * 0.98, size.height * 0.32), 4, dot);
-    canvas.drawCircle(Offset(size.width * 0.78, size.height * 0.72), 3, dot);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Two swells of brand blue along the foot of the screen, behind the sheet.
-/// Static, so it belongs to the canonical backdrop and paints once.
-class _LoginWavePainter extends CustomPainter {
-  const _LoginWavePainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    void swell(double from, double drop, Color color) {
-      final crest = size.height * from;
-      final wave = ui.Path()
-        ..moveTo(0, crest)
-        ..cubicTo(
-          size.width * 0.3,
-          crest + size.height * drop,
-          size.width * 0.62,
-          crest - size.height * drop * 0.8,
-          size.width,
-          crest - size.height * 0.02,
-        )
-        ..lineTo(size.width, size.height)
-        ..lineTo(0, size.height)
-        ..close();
-      canvas.drawPath(wave, Paint()..color = color);
-    }
-
-    swell(0.9, 0.05, _kBrandSeed.withValues(alpha: 0.18));
-    swell(0.94, 0.035, _kBrandSeed.withValues(alpha: 0.26));
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _AccountTypeButton extends StatefulWidget {
-  const _AccountTypeButton({
-    required this.leading,
-    required this.title,
-    required this.subtitle,
-    required this.selected,
-    required this.onPressed,
-  });
-
-  final Widget leading;
-  final String title;
-  final String subtitle;
-
-  /// The chosen state from the mock-up: tint, border and a check on the corner,
-  /// so the pair reads as a selector the sheet then acts on rather than two
-  /// buttons that each sign you in.
-  final bool selected;
-  final VoidCallback onPressed;
-
-  @override
-  State<_AccountTypeButton> createState() => _AccountTypeButtonState();
-}
-
-class _AccountTypeButtonState extends State<_AccountTypeButton> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: widget.onPressed,
-        // Pressing shrinks the card rather than only splashing, which is the
-        // touch feedback a phone expects.
-        onHighlightChanged: (highlighted) {
-          if (highlighted == _pressed) return;
-          setState(() => _pressed = highlighted);
-        },
-        child: AnimatedScale(
-          scale: _pressed ? 0.97 : 1,
-          duration: const Duration(milliseconds: 130),
-          curve: Curves.easeOut,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final narrow = constraints.maxWidth < 300;
-              final disc = narrow ? 54.0 : 64.0;
-              return Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOut,
-                    padding: EdgeInsets.all(narrow ? 10 : 12),
-                    decoration: BoxDecoration(
-                      color: widget.selected
-                          ? _kBrandSeed.withValues(alpha: 0.07)
-                          : Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: widget.selected
-                            ? _kBrandSeed
-                            : _pressed
-                            ? _kBrandSeed.withValues(alpha: 0.45)
-                            : const Color(0xFFD9E2EE),
-                        width: widget.selected ? 1.8 : 1,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: disc,
-                          height: disc,
-                          decoration: BoxDecoration(
-                            color: _kBrandSeed.withValues(alpha: 0.1),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: FittedBox(
-                              fit: BoxFit.contain,
-                              child: widget.leading,
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: narrow ? 10 : 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                widget.title,
-                                style: TextStyle(
-                                  color: _kLoginInk,
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                widget.subtitle,
-                                style: TextStyle(
-                                  color: _kLoginMuted,
-                                  fontSize: narrow ? 12 : 12.5,
-                                  height: 1.25,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          size: 24,
-                          color: _kLoginMuted,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    top: -9,
-                    right: -9,
-                    child: IgnorePointer(
-                      child: AnimatedScale(
-                        scale: widget.selected ? 1 : 0,
-                        duration: const Duration(milliseconds: 180),
-                        curve: Curves.easeOutBack,
-                        child: Container(
-                          width: 26,
-                          height: 26,
-                          decoration: BoxDecoration(
-                            color: _kBrandSeed,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
-                          ),
-                          child: const Icon(
-                            Icons.check_rounded,
-                            size: 15,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class RoleHome extends StatefulWidget {
@@ -7089,7 +7140,7 @@ class _RoleHomeState extends State<RoleHome>
       }
     } on TimeoutException {
       if (mounted && _activeRides.isEmpty) {
-        setState(() => _error = 'Nearby commuter search timed out.');
+        setState(() => _error = 'Nearby passenger search timed out.');
       }
     }
   }
@@ -8066,7 +8117,7 @@ class _RoleHomeState extends State<RoleHome>
             barrierDismissible: false,
             barrierColor: Colors.black.withValues(alpha: 0.58),
             builder: (_) => _ScheduledRideConfirmationDialog(
-              riderName: commuterName.isEmpty ? 'Commuter' : commuterName,
+              riderName: commuterName.isEmpty ? 'Passenger' : commuterName,
               pickupLabel: pickupLabel,
               destinationLabel: destinationLabel,
               pickupTime: scheduledPickup!,
@@ -8588,7 +8639,7 @@ class _RoleHomeState extends State<RoleHome>
         : details['commuter_first_name'];
     final name = first is String ? first.trim() : '';
     if (name.isNotEmpty) return 'Chat with $name';
-    return _role == 'CLB' ? 'Chat with your Rider' : 'Chat with your Commuter';
+    return _role == 'CLB' ? 'Chat with your Rider' : 'Chat with your Passenger';
   }
 
   void _setMapChatPanel(bool open) {
@@ -9049,7 +9100,7 @@ class _RoleHomeState extends State<RoleHome>
           child: Padding(
             padding: EdgeInsets.all(24),
             child: Text(
-              'This application is for CLP Riders and CLB Commuters. '
+              'This application is for CLP Riders and CLB Passengers. '
               'Use the web administration portal for your account role.',
               textAlign: TextAlign.center,
             ),
@@ -9242,40 +9293,119 @@ class _RoleHomeState extends State<RoleHome>
     final unread = _notifications
         .where((message) => message['read_at'] == null)
         .length;
+    final initial = _displayName.isEmpty
+        ? (_role == 'CLP' ? 'R' : 'C')
+        : _displayName.characters.first.toUpperCase();
     return Drawer(
       backgroundColor: _surfaceOf(context),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.horizontal(right: Radius.circular(28)),
+      ),
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'INBOX',
-                style: TextStyle(
-                  color: _mutedOf(context),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                _displayName.isEmpty
-                    ? 'Conversations, alerts and trips.'
-                    : 'Conversations, alerts and trips, $_displayName.',
-                style: TextStyle(
-                  color: _inkOf(context),
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
+              _IoCard(
+                radius: 20,
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                _accentOf(context),
+                                Color.lerp(
+                                  _accentOf(context),
+                                  Colors.black,
+                                  0.18,
+                                )!,
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(13),
+                            boxShadow: [
+                              BoxShadow(
+                                color: _accentOf(context).withValues(
+                                  alpha: 0.28,
+                                ),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            initial,
+                            style: TextStyle(
+                              color: _onAccentOf(context),
+                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 11),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'INBOX',
+                                style: TextStyle(
+                                  color: _accentOf(context),
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 1.2,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _displayName.isEmpty
+                                    ? 'IBS-RIDES'
+                                    : _displayName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: _inkOf(context),
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      _displayName.isEmpty
+                          ? 'Conversations, alerts and trips.'
+                          : 'Conversations, alerts and trips, $_displayName.',
+                      style: TextStyle(
+                        color: _mutedOf(context),
+                        fontSize: 12.5,
+                        height: 1.35,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),
               _DrawerKey(
                 icon: Icons.chat_bubble_outline,
                 label: 'Messages',
-                caption: 'Negotiate with nearby Riders and Commuters.',
+                caption: 'Negotiate with nearby Riders and Passengers.',
                 badge: _activeRides.isEmpty ? 0 : _unreadMessageCount,
                 selected: _navIndex == _kNavMessages,
                 onTap: () => _openDrawerTab(_kNavMessages),
@@ -9300,10 +9430,25 @@ class _RoleHomeState extends State<RoleHome>
                 onTap: () => _openDrawerTab(_kNavHistory),
               ),
               const Spacer(),
-              Text(
-                'Swipe from the left edge to open this panel again.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: _mutedOf(context), fontSize: 11.5),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: _raisedOf(context).withValues(alpha: 0.65),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: _hairlineOf(context)),
+                ),
+                child: Text(
+                  'Swipe from the left edge to open this panel again.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _mutedOf(context),
+                    fontSize: 11.5,
+                    height: 1.3,
+                  ),
+                ),
               ),
             ],
           ),
@@ -9326,10 +9471,10 @@ class _RoleHomeState extends State<RoleHome>
     final firstName = commuter['commuter_first_name'] is String
         ? (commuter['commuter_first_name'] as String).trim()
         : '';
-    final name = firstName.isEmpty ? 'Commuter' : firstName;
+    final name = firstName.isEmpty ? 'Passenger' : firstName;
     final photo = _photoUrl(commuter['commuter_photo_path']);
     return Tooltip(
-      message: 'View commuter details',
+      message: 'View passenger details',
       child: Semantics(
         button: true,
         label: 'View $name’s details',
@@ -9366,7 +9511,7 @@ class _RoleHomeState extends State<RoleHome>
     final rawName = commuter['commuter_first_name'] ?? commuter['first_name'];
     final name = rawName is String && rawName.trim().isNotEmpty
         ? rawName.trim()
-        : 'Commuter';
+        : 'Passenger';
     final commuterId = _intValue(
       commuter['commuter_user_id'] ??
           commuter['commuter_id'] ??
@@ -9375,7 +9520,7 @@ class _RoleHomeState extends State<RoleHome>
     final requestId = _intValue(commuter['request_id']);
     final rideId = _intValue(commuter['id']);
     final reference = rideStatus == 'Nearby'
-        ? 'Nearby Commuter'
+        ? 'Nearby Passenger'
         : requestId > 0
         ? 'Request #$requestId'
         : rideId > 0
@@ -9469,7 +9614,7 @@ class _RoleHomeState extends State<RoleHome>
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Close commuter details',
+                    tooltip: 'Close passenger details',
                     onPressed: () => Navigator.of(sheetContext).pop(),
                     icon: Icon(
                       Icons.close_rounded,
@@ -9798,7 +9943,7 @@ class _RoleHomeState extends State<RoleHome>
                 label: Text(
                   status == 'Arriving'
                       ? 'Close pickup sent'
-                      : 'Tell the Commuter I am close',
+                      : 'Tell the Passenger I am close',
                 ),
               ),
             ],
@@ -9854,7 +9999,7 @@ class _RoleHomeState extends State<RoleHome>
         commuter['commuter_first_name'] is String &&
             (commuter['commuter_first_name'] as String).trim().isNotEmpty
         ? (commuter['commuter_first_name'] as String).trim()
-        : 'Commuter';
+        : 'Passenger';
     final vehicleParts =
         [
               commuter['vehicle_type'],
@@ -10058,7 +10203,7 @@ class _RoleHomeState extends State<RoleHome>
                 label: Text(
                   status == 'Arriving'
                       ? 'Close pickup sent'
-                      : 'Tell the Commuter I am close',
+                      : 'Tell the Passenger I am close',
                 ),
               ),
             ],
@@ -10123,7 +10268,7 @@ class _RoleHomeState extends State<RoleHome>
         details['commuter_first_name'] is String &&
             (details['commuter_first_name'] as String).trim().isNotEmpty
         ? (details['commuter_first_name'] as String).trim()
-        : 'Commuter';
+        : 'Passenger';
     final vehicleSummary =
         [
               details['vehicle_type'],
@@ -10353,7 +10498,7 @@ class _RoleHomeState extends State<RoleHome>
                     label: Text(
                       ride['status'] == 'Arriving'
                           ? 'Close pickup sent'
-                          : 'Tell the Commuter I am close',
+                          : 'Tell the Passenger I am close',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.w800),
@@ -10785,7 +10930,7 @@ class _RoleHomeState extends State<RoleHome>
         title: const Text('Cancel this ride?'),
         content: Text(
           pickedUp
-              ? 'The Commuter is already on board. Cancel only if a conflict makes the trip impossible.'
+              ? 'The Passenger is already on board. Cancel only if a conflict makes the trip impossible.'
               : 'The ride will be cancelled for both of you.',
         ),
         actions: [
@@ -11191,7 +11336,7 @@ class _RoleHomeState extends State<RoleHome>
     String? label,
     Offset spread = Offset.zero,
     Key? semanticKey,
-    String semanticLabel = 'Commuter pickup profile marker',
+    String semanticLabel = 'Passenger pickup profile marker',
   }) {
     Widget spreadWidget(Widget child) {
       if (semanticKey != null) {
@@ -12236,21 +12381,32 @@ class _IoCardState extends State<_IoCard> {
   Widget build(BuildContext context) {
     final rounded = BorderRadius.circular(widget.radius);
     final base = widget.fill ?? _raisedOf(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final content = widget.padding == null
         ? widget.child
         : Padding(padding: widget.padding!, child: widget.child);
     final tappable = widget.onTap != null;
+    final elevatedSurface = widget.fill == null || widget.fill == _raisedOf(context);
     return AnimatedContainer(
       duration: _kNeumorphMotion,
       curve: Curves.easeOut,
       decoration: BoxDecoration(
         color: Color.lerp(
-          Color.lerp(base, _inkOf(context), _hovered && !_held ? 0.04 : 0.0)!,
+          Color.lerp(base, _inkOf(context), _hovered && !_held ? 0.035 : 0.0)!,
           _inkOf(context),
-          _held ? 0.08 : 0.0,
+          _held ? 0.075 : 0.0,
         ),
         borderRadius: rounded,
         border: Border.all(color: widget.edge ?? _hairlineOf(context)),
+        boxShadow: elevatedSurface && !isDark
+            ? [
+                BoxShadow(
+                  color: _loOf(context).withValues(alpha: _held ? 0.03 : 0.06),
+                  blurRadius: _held ? 4 : 12,
+                  offset: Offset(0, _held ? 1 : 4),
+                ),
+              ]
+            : null,
       ),
       child: Material(
         type: MaterialType.canvas,
@@ -12314,7 +12470,10 @@ class _IoKey extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: solid ? color : _tintOf(context, color),
-        borderRadius: BorderRadius.circular(size * 0.28),
+        borderRadius: BorderRadius.circular(size * 0.3),
+        border: solid
+            ? null
+            : Border.all(color: color.withValues(alpha: 0.16), width: 0.8),
       ),
       child: Center(
         child: Icon(
@@ -12336,10 +12495,11 @@ class _IoPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
     decoration: BoxDecoration(
       color: _tintOf(context, tone),
-      borderRadius: BorderRadius.circular(11),
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(color: tone.withValues(alpha: 0.22), width: 0.8),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -12347,7 +12507,16 @@ class _IoPill extends StatelessWidget {
         Container(
           width: 6,
           height: 6,
-          decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+          decoration: BoxDecoration(
+            color: tone,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: tone.withValues(alpha: 0.45),
+                blurRadius: 4,
+              ),
+            ],
+          ),
         ),
         const SizedBox(width: 6),
         Text(
@@ -12356,6 +12525,7 @@ class _IoPill extends StatelessWidget {
             color: tone,
             fontSize: 11,
             fontWeight: FontWeight.w700,
+            letterSpacing: 0.1,
           ),
         ),
       ],
@@ -12406,21 +12576,32 @@ class _MobileSheetGrabberState extends State<_MobileSheetGrabber> {
         padding: const EdgeInsets.fromLTRB(44, 6, 44, 4),
         child: Container(
           decoration: BoxDecoration(
-            color: _surfaceOf(context).withValues(alpha: 0.94),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: _loOf(context).withValues(alpha: 0.55)),
+            color: _raisedOf(context).withValues(alpha: 0.96),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: _hairlineOf(context)),
+            boxShadow: [
+              BoxShadow(
+                color: _loOf(context).withValues(alpha: 0.2),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-          padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+          padding: const EdgeInsets.fromLTRB(18, 2, 18, 6),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.keyboard_arrow_up, size: 17, color: _mutedOf(context)),
+              Icon(
+                Icons.keyboard_arrow_up_rounded,
+                size: 17,
+                color: _accentOf(context),
+              ),
               Container(
-                width: 42,
+                width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: _mutedOf(context).withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(2),
+                  color: _mutedOf(context).withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(999),
                 ),
               ),
             ],
@@ -12969,47 +13150,61 @@ class _MobilePrimaryAction extends StatelessWidget {
     final actionForeground = tone == null
         ? _onAccentOf(context)
         : _contrastInkFor(actionTone);
-    return _IoCard(
-      radius: 14,
-      fill: enabled ? actionTone : _tintOf(context, _mutedOf(context)),
-      edge: enabled ? Colors.transparent : _hairlineOf(context),
-      onTap: enabled ? onPressed : null,
-      child: SizedBox(
-        key: actionKey,
-        height: actionHeight ?? (compact ? 36 : 50),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (busy)
-              const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.4,
-                  color: Colors.white,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: enabled
+            ? [
+                BoxShadow(
+                  color: actionTone.withValues(alpha: 0.28),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5),
                 ),
-              )
-            else
-              Icon(
-                icon,
-                size: compact ? 17 : 24,
-                color: enabled ? actionForeground : _mutedOf(context),
-              ),
-            SizedBox(width: compact ? 7 : 10),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: compact ? 13 : 16,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.2,
+              ]
+            : null,
+      ),
+      child: _IoCard(
+        radius: 15,
+        fill: enabled ? actionTone : _tintOf(context, _mutedOf(context)),
+        edge: enabled ? Colors.transparent : _hairlineOf(context),
+        onTap: enabled ? onPressed : null,
+        child: SizedBox(
+          key: actionKey,
+          height: actionHeight ?? (compact ? 36 : 52),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (busy)
+                SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.4,
+                    color: actionForeground,
+                  ),
+                )
+              else
+                Icon(
+                  icon,
+                  size: compact ? 17 : 22,
                   color: enabled ? actionForeground : _mutedOf(context),
                 ),
+              SizedBox(width: compact ? 7 : 10),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: compact ? 13 : 15.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.1,
+                    color: enabled ? actionForeground : _mutedOf(context),
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -13056,9 +13251,10 @@ class _PointsNoticeDialog extends StatelessWidget {
         decoration: BoxDecoration(
           color: _raisedOf(context),
           borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: _hairlineOf(context)),
           boxShadow: [
             BoxShadow(
-              color: _loOf(context).withValues(alpha: 0.5),
+              color: _loOf(context).withValues(alpha: 0.45),
               blurRadius: 32,
               offset: const Offset(0, 16),
             ),
@@ -13115,10 +13311,11 @@ class _PointsNoticeDialog extends StatelessWidget {
             const SizedBox(height: 16),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
-                color: _loOf(context).withValues(alpha: 0.35),
+                color: _surfaceOf(context),
                 borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: _hairlineOf(context)),
               ),
               child: Row(
                 children: [
@@ -13136,7 +13333,7 @@ class _PointsNoticeDialog extends StatelessWidget {
                     '$balance pts',
                     style: TextStyle(
                       color: owing ? _kStateAlert : _accentOf(context),
-                      fontSize: 15,
+                      fontSize: 16,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -13245,9 +13442,10 @@ class _ScheduledRideReminderDialogState
         decoration: BoxDecoration(
           color: _raisedOf(context),
           borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: _hairlineOf(context)),
           boxShadow: [
             BoxShadow(
-              color: _loOf(context).withValues(alpha: 0.5),
+              color: _loOf(context).withValues(alpha: 0.45),
               blurRadius: 32,
               offset: const Offset(0, 16),
             ),
@@ -13398,9 +13596,10 @@ class _ScheduledRideConfirmationDialog extends StatelessWidget {
         decoration: BoxDecoration(
           color: _raisedOf(context),
           borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: _hairlineOf(context)),
           boxShadow: [
             BoxShadow(
-              color: _loOf(context).withValues(alpha: 0.5),
+              color: _loOf(context).withValues(alpha: 0.45),
               blurRadius: 32,
               offset: const Offset(0, 16),
             ),
@@ -14223,24 +14422,28 @@ class _MobileNavBar extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: _raisedOf(context),
-            borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: _hairlineOf(context)),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : _hairlineOf(context),
+            ),
             boxShadow: [
               BoxShadow(
-                color: _loOf(context).withValues(alpha: 0.18),
-                blurRadius: 16,
-                offset: const Offset(0, 5),
+                color: _loOf(context).withValues(alpha: 0.22),
+                blurRadius: 22,
+                offset: const Offset(0, 8),
               ),
             ],
           ),
           child: SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
               child: SizedBox(
                 height: 48,
                 child: Row(
@@ -14292,6 +14495,7 @@ class _MobileNavItem extends StatelessWidget {
     final accessibleLabel = badgeCount == 0
         ? label
         : '$label, $badgeCount unread message${badgeCount == 1 ? '' : 's'}';
+    final accent = _accentOf(context);
     return Semantics(
       button: true,
       selected: selected,
@@ -14303,13 +14507,22 @@ class _MobileNavItem extends StatelessWidget {
           onTap: onTap,
           child: Center(
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
+              duration: const Duration(milliseconds: 200),
               curve: Curves.easeOutCubic,
               height: 42,
               padding: EdgeInsets.symmetric(horizontal: selected ? 14 : 0),
               decoration: BoxDecoration(
-                color: selected ? _accentOf(context) : _surfaceOf(context),
+                color: selected ? accent : Colors.transparent,
                 borderRadius: BorderRadius.circular(22),
+                boxShadow: selected
+                    ? [
+                        BoxShadow(
+                          color: accent.withValues(alpha: 0.30),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ]
+                    : null,
               ),
               child: Stack(
                 clipBehavior: Clip.none,
@@ -14333,7 +14546,8 @@ class _MobileNavItem extends StatelessWidget {
                                 style: TextStyle(
                                   color: _onAccentOf(context),
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.1,
                                 ),
                               ),
                             ),
@@ -14341,12 +14555,12 @@ class _MobileNavItem extends StatelessWidget {
                         )
                       : SizedBox(
                           width: 42,
-                          child: Icon(icon, size: 20, color: _mutedOf(context)),
+                          child: Icon(icon, size: 21, color: _mutedOf(context)),
                         ),
                   if (badgeCount > 0)
                     Positioned(
-                      top: -5,
-                      right: -7,
+                      top: selected ? -5 : 2,
+                      right: selected ? -7 : 3,
                       child: _CountFlag(count: badgeCount, tone: _kStateAlert),
                     ),
                 ],
@@ -14359,8 +14573,8 @@ class _MobileNavItem extends StatelessWidget {
   }
 }
 
-/// One destination inside the left-edge panel: the same moulded key as the rest
-/// of the app, carrying the count that used to ride on the bottom bar.
+/// One destination inside the left-edge panel: clean card styling carrying
+/// the count that used to ride on the bottom bar.
 class _DrawerKey extends StatelessWidget {
   const _DrawerKey({
     required this.icon,
@@ -14380,29 +14594,20 @@ class _DrawerKey extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _NeuSurface(
-      radius: 20,
-      depth: selected ? 3 : 6,
-      pressed: selected,
+    final accent = _accentOf(context);
+    return _IoCard(
+      radius: 18,
+      fill: selected ? _tintOf(context, accent) : _raisedOf(context),
+      edge: selected ? accent.withValues(alpha: 0.45) : _hairlineOf(context),
       onTap: onTap,
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       child: Row(
         children: [
-          SizedBox(
-            width: 40,
-            height: 40,
-            child: _NeuSurface(
-              radius: 20,
-              depth: 3,
-              pressed: selected,
-              child: Center(
-                child: Icon(
-                  icon,
-                  size: 20,
-                  color: selected ? _accentOf(context) : _mutedOf(context),
-                ),
-              ),
-            ),
+          _IoKey(
+            icon: icon,
+            size: 38,
+            solid: selected,
+            tone: selected ? accent : _mutedOf(context),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -14414,9 +14619,9 @@ class _DrawerKey extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: _inkOf(context),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
+                    color: selected ? accent : _inkOf(context),
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -14424,7 +14629,11 @@ class _DrawerKey extends StatelessWidget {
                   caption,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: _mutedOf(context), fontSize: 11.5),
+                  style: TextStyle(
+                    color: _mutedOf(context),
+                    fontSize: 11.5,
+                    height: 1.3,
+                  ),
                 ),
               ],
             ),
@@ -14432,13 +14641,11 @@ class _DrawerKey extends StatelessWidget {
           if (badge > 0) ...[
             const SizedBox(width: 8),
             Container(
-              // A Text box is a full line tall by default, which is what would
-              // have made this bubble read as a fat pill.
               constraints: const BoxConstraints(minWidth: 22),
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
               decoration: BoxDecoration(
-                color: _accentOf(context),
-                borderRadius: BorderRadius.circular(9),
+                color: accent,
+                borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
                 badge > 9 ? '9+' : '$badge',
@@ -14451,6 +14658,9 @@ class _DrawerKey extends StatelessWidget {
                 ),
               ),
             ),
+          ] else ...[
+            const SizedBox(width: 4),
+            _ioChevron(context, tone: selected ? accent : null),
           ],
         ],
       ),
@@ -14490,56 +14700,141 @@ class _NotificationsPageState extends State<_NotificationsPage> {
     });
   }
 
+  Color _notificationTone(BuildContext context, String? type) => switch (type) {
+    'ride.accepted' => _kStateVehicle,
+    'ride.cancelled' || 'ride.rejected' => _kStateAlert,
+    'ride.requested' => _accentOf(context),
+    _ => _accentOf(context),
+  };
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Notifications')),
       body: _messages.isEmpty
-          ? const Center(child: Text('Nothing new yet.'))
-          : ListView.builder(
-              padding: const EdgeInsets.all(12),
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 68,
+                      height: 68,
+                      decoration: BoxDecoration(
+                        color: _tintOf(context, _accentOf(context)),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: _accentOf(context).withValues(alpha: 0.18),
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.notifications_none_rounded,
+                        size: 30,
+                        color: _accentOf(context),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'Nothing new yet.',
+                      style: TextStyle(
+                        color: _inkOf(context),
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      'Ride updates and account alerts will appear here.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: _mutedOf(context),
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
               itemCount: _messages.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (context, index) {
                 final message = _messages[index];
                 final unread = message['read_at'] == null;
-                return Card(
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                    side: BorderSide(
-                      color: unread
-                          ? _accentOf(context).withValues(alpha: 0.6)
-                          : Colors.transparent,
-                    ),
-                  ),
-                  child: ListTile(
-                    leading: Icon(
-                      _notificationIcon(message['type'] as String?),
-                      color: _accentOf(context),
-                    ),
-                    title: Text(
-                      message['title'] as String? ?? 'Notification',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(message['message'] as String? ?? ''),
-                        if (message['created_at'] is String) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            message['created_at'] as String,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: _mutedOf(context),
+                final type = message['type'] as String?;
+                final tone = _notificationTone(context, type);
+                return _IoCard(
+                  radius: 18,
+                  edge: unread
+                      ? tone.withValues(alpha: 0.45)
+                      : _hairlineOf(context),
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _IoKey(
+                        icon: _notificationIcon(type),
+                        tone: tone,
+                        size: 40,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    message['title'] as String? ??
+                                        'Notification',
+                                    style: TextStyle(
+                                      color: _inkOf(context),
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                                if (unread) ...[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: BoxDecoration(
+                                      color: tone,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    trailing: unread
-                        ? Icon(Icons.circle, size: 9, color: _accentOf(context))
-                        : null,
+                            const SizedBox(height: 4),
+                            Text(
+                              message['message'] as String? ?? '',
+                              style: TextStyle(
+                                color: _mutedOf(context),
+                                fontSize: 13,
+                                height: 1.38,
+                              ),
+                            ),
+                            if (message['created_at'] is String) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                message['created_at'] as String,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: _mutedOf(context)
+                                      .withValues(alpha: 0.85),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 );
               },
@@ -15126,7 +15421,7 @@ class _RingtonePickerSheetState extends State<_RingtonePickerSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
               child: Text(
-                'Rings while a Commuter\'s request is waiting for you to answer.',
+                'Rings while a Passenger\'s request is waiting for you to answer.',
                 style: TextStyle(color: theme.hintColor),
               ),
             ),
@@ -15572,25 +15867,41 @@ class _ConversationInboxPageState extends State<ConversationInboxPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.chat_bubble_outline_rounded,
-                    size: 42,
-                    color: _mutedOf(context),
+                  Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      color: _tintOf(context, _accentOf(context)),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: _accentOf(context).withValues(alpha: 0.18),
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      size: 32,
+                      color: _accentOf(context),
+                    ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   Text(
                     'No conversations yet',
                     style: TextStyle(
                       color: _inkOf(context),
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Open a nearby Rider or Commuter profile to start negotiating.',
+                    'Open a nearby Rider or Passenger profile to start negotiating.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: _mutedOf(context)),
+                    style: TextStyle(
+                      color: _mutedOf(context),
+                      fontSize: 13.5,
+                      height: 1.4,
+                    ),
                   ),
                 ],
               ),
@@ -15599,14 +15910,15 @@ class _ConversationInboxPageState extends State<ConversationInboxPage> {
         : RefreshIndicator(
             onRefresh: _loadConversations,
             child: ListView.separated(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
               itemCount: _conversations.length,
-              separatorBuilder: (context, index) => const Divider(height: 1),
+              separatorBuilder: (context, index) => const SizedBox(height: 10),
               itemBuilder: (context, index) {
                 final conversation = _conversations[index];
                 final name = conversation['partner_first_name'] is String
                     ? (conversation['partner_first_name'] as String).trim()
                     : 'User';
+                final displayName = name.isEmpty ? 'User' : name;
                 final unread = _intValue(conversation['unread']);
                 final preview =
                     conversation['last_message'] is String &&
@@ -15618,42 +15930,104 @@ class _ConversationInboxPageState extends State<ConversationInboxPage> {
                     ? 'Photo'
                     : 'Start a negotiation';
                 final photo = _photoUrl(conversation['partner_photo_path']);
-                return ListTile(
-                  key: ValueKey('conversation-${conversation['id']}'),
+                return _IoCard(
+                  radius: 18,
+                  edge: unread > 0
+                      ? _accentOf(context).withValues(alpha: 0.42)
+                      : _hairlineOf(context),
                   onTap: () => unawaited(_openConversation(conversation)),
-                  leading: CircleAvatar(
-                    backgroundImage: photo == null ? null : NetworkImage(photo),
-                    child: photo == null
-                        ? const Icon(Icons.person_outline_rounded)
-                        : null,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
                   ),
-                  title: Text(
-                    name.isEmpty ? 'User' : name,
-                    style: TextStyle(
-                      fontWeight: unread > 0
-                          ? FontWeight.w800
-                          : FontWeight.w600,
-                    ),
-                  ),
-                  subtitle: Text(
-                    preview,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  trailing: unread > 0
-                      ? CircleAvatar(
-                          radius: 12,
-                          backgroundColor: _accentOf(context),
+                  child: Row(
+                    key: ValueKey('conversation-${conversation['id']}'),
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: unread > 0
+                                ? _accentOf(context)
+                                : _hairlineOf(context),
+                            width: unread > 0 ? 1.8 : 1,
+                          ),
+                        ),
+                        child: CircleAvatar(
+                          radius: 22,
+                          backgroundColor: _tintOf(context, _accentOf(context)),
+                          backgroundImage:
+                              photo == null ? null : NetworkImage(photo),
+                          child: photo == null
+                              ? Icon(
+                                  Icons.person_outline_rounded,
+                                  color: _accentOf(context),
+                                )
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              displayName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: _inkOf(context),
+                                fontSize: 15,
+                                fontWeight: unread > 0
+                                    ? FontWeight.w800
+                                    : FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              preview,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: unread > 0
+                                    ? _inkOf(context)
+                                    : _mutedOf(context),
+                                fontSize: 13,
+                                fontWeight: unread > 0
+                                    ? FontWeight.w600
+                                    : FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      if (unread > 0)
+                        Container(
+                          constraints: const BoxConstraints(minWidth: 24),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _accentOf(context),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
                           child: Text(
                             unread > 99 ? '99+' : '$unread',
+                            textAlign: TextAlign.center,
                             style: TextStyle(
                               color: _onAccentOf(context),
-                              fontSize: 10,
+                              fontSize: 10.5,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                         )
-                      : const Icon(Icons.chevron_right_rounded),
+                      else
+                        _ioChevron(context),
+                    ],
+                  ),
                 );
               },
             ),
@@ -16068,85 +16442,131 @@ class _RideMessagesPageState extends State<RideMessagesPage> {
                         },
                       ),
               ),
-              SafeArea(
-                top: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_pendingPhoto case final pending?)
+              Container(
+                decoration: BoxDecoration(
+                  color: _raisedOf(context),
+                  border: Border(
+                    top: BorderSide(color: _hairlineOf(context)),
+                  ),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_pendingPhoto case final pending?)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 2),
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
+                            decoration: BoxDecoration(
+                              color: _surfaceOf(context),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: _hairlineOf(context)),
+                            ),
+                            child: Row(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: Image.memory(
+                                    base64Decode(pending),
+                                    height: 50,
+                                    width: 50,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    'Photo ready to send',
+                                    style: TextStyle(
+                                      color: _inkOf(context),
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Remove photo',
+                                  onPressed: () =>
+                                      setState(() => _pendingPhoto = null),
+                                  icon: const Icon(Icons.close, size: 18),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+                        padding: const EdgeInsets.fromLTRB(10, 8, 12, 10),
                         child: Row(
                           children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Image.memory(
-                                base64Decode(pending),
-                                height: 54,
-                                width: 54,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            const Expanded(
-                              child: Text(
-                                'Photo ready to send',
-                                style: TextStyle(fontSize: 12),
-                              ),
-                            ),
                             IconButton(
-                              tooltip: 'Remove photo',
-                              onPressed: () =>
-                                  setState(() => _pendingPhoto = null),
-                              icon: const Icon(Icons.close, size: 18),
+                              tooltip: 'Attach photo',
+                              onPressed: _pendingPhoto != null || _sending
+                                  ? null
+                                  : _pickPhoto,
+                              icon: Icon(
+                                Icons.add_photo_alternate_outlined,
+                                color: _mutedOf(context),
+                              ),
+                            ),
+                            Expanded(
+                              child: TextField(
+                                controller: _messageController,
+                                maxLength: 1000,
+                                minLines: 1,
+                                maxLines: 4,
+                                decoration: InputDecoration(
+                                  hintText: 'Message your ride partner',
+                                  counterText: '',
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 12,
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(22),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(22),
+                                    borderSide: BorderSide(
+                                      color: _hairlineOf(context),
+                                    ),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(22),
+                                    borderSide: BorderSide(
+                                      color: _accentOf(context),
+                                      width: 1.6,
+                                    ),
+                                  ),
+                                ),
+                                onSubmitted: (_) => _sendMessage(),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            IconButton.filled(
+                              tooltip: 'Send message',
+                              onPressed: _sending ? null : _sendMessage,
+                              style: IconButton.styleFrom(
+                                minimumSize: const Size(44, 44),
+                                shape: const CircleBorder(),
+                              ),
+                              icon: _sending
+                                  ? SizedBox(
+                                      height: 18,
+                                      width: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: _onAccentOf(context),
+                                      ),
+                                    )
+                                  : const Icon(Icons.send_rounded, size: 20),
                             ),
                           ],
                         ),
                       ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                      child: Row(
-                        children: [
-                          IconButton(
-                            tooltip: 'Attach photo',
-                            onPressed: _pendingPhoto != null || _sending
-                                ? null
-                                : _pickPhoto,
-                            icon: const Icon(
-                              Icons.add_photo_alternate_outlined,
-                            ),
-                          ),
-                          Expanded(
-                            child: TextField(
-                              controller: _messageController,
-                              maxLength: 1000,
-                              minLines: 1,
-                              maxLines: 4,
-                              decoration: const InputDecoration(
-                                hintText: 'Message your ride partner',
-                                counterText: '',
-                              ),
-                              onSubmitted: (_) => _sendMessage(),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          IconButton.filled(
-                            tooltip: 'Send message',
-                            onPressed: _sending ? null : _sendMessage,
-                            icon: _sending
-                                ? const SizedBox(
-                                    height: 18,
-                                    width: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.send),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -16227,15 +16647,23 @@ class _ChatDayDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
+    padding: const EdgeInsets.symmetric(vertical: 8),
     child: Center(
-      child: Text(
-        label.toUpperCase(),
-        style: TextStyle(
-          fontSize: 10.5,
-          letterSpacing: 0.6,
-          fontWeight: FontWeight.w800,
-          color: _mutedOf(context),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        decoration: BoxDecoration(
+          color: _raisedOf(context),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: _hairlineOf(context)),
+        ),
+        child: Text(
+          label.toUpperCase(),
+          style: TextStyle(
+            fontSize: 10,
+            letterSpacing: 0.7,
+            fontWeight: FontWeight.w800,
+            color: _mutedOf(context),
+          ),
         ),
       ),
     ),
@@ -16286,6 +16714,7 @@ class _ChatBubble extends StatelessWidget {
                 )
               : null,
           color: mine ? null : _raisedOf(context),
+          border: mine ? null : Border.all(color: _hairlineOf(context)),
           borderRadius: BorderRadius.only(
             topLeft: _kRound,
             topRight: _kRound,
@@ -17266,33 +17695,40 @@ class RiderProfilePage extends StatelessWidget {
                         const SizedBox(height: 18),
                         _tripSummary(context),
                         const SizedBox(height: 18),
-                        Row(
-                          children: [
-                            _RiderDetailStat(
-                              label: 'Trips',
-                              value: '${_intValue(details['total_rides'])}',
-                            ),
-                            Container(
-                              height: 34,
-                              width: 1,
-                              color: _hairlineOf(context),
-                            ),
-                            _RiderDetailStat(
-                              label: 'Rating',
-                              value: ratingCount == 0
-                                  ? '—'
-                                  : average.toStringAsFixed(1),
-                            ),
-                            Container(
-                              height: 34,
-                              width: 1,
-                              color: _hairlineOf(context),
-                            ),
-                            _RiderDetailStat(
-                              label: 'Ratings',
-                              value: '$ratingCount',
-                            ),
-                          ],
+                        _IoCard(
+                          radius: 20,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 14,
+                          ),
+                          child: Row(
+                            children: [
+                              _RiderDetailStat(
+                                label: 'Trips',
+                                value: '${_intValue(details['total_rides'])}',
+                              ),
+                              Container(
+                                height: 34,
+                                width: 1,
+                                color: _hairlineOf(context),
+                              ),
+                              _RiderDetailStat(
+                                label: 'Rating',
+                                value: ratingCount == 0
+                                    ? '—'
+                                    : average.toStringAsFixed(1),
+                              ),
+                              Container(
+                                height: 34,
+                                width: 1,
+                                color: _hairlineOf(context),
+                              ),
+                              _RiderDetailStat(
+                                label: 'Ratings',
+                                value: '$ratingCount',
+                              ),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 22),
                         _profileSectionTitle(context, 'About the $roleLabel'),
@@ -17453,16 +17889,15 @@ class RiderProfilePage extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         if (reviews.isEmpty)
-          _NeuSurface(
+          _IoCard(
             radius: 18,
-            depth: 3,
-            pressed: true,
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                Icon(
-                  Icons.chat_bubble_outline_rounded,
-                  color: _accentOf(context),
+                _IoKey(
+                  icon: Icons.chat_bubble_outline_rounded,
+                  tone: _accentOf(context),
+                  size: 40,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -17478,7 +17913,7 @@ class RiderProfilePage extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        'Be among the first commuters to share feedback.',
+                        'Be among the first passengers to share feedback.',
                         style: TextStyle(
                           color: _mutedOf(context),
                           fontSize: 12,
@@ -17667,46 +18102,73 @@ class RiderProfilePage extends StatelessWidget {
     ),
   );
 
-  Widget _safetyBanner(BuildContext context) => Container(
-    key: const ValueKey('rider-profile-safety'),
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: const Color(0xFFEAF4EE),
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: const Color(0xFFC9E2D2)),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Icon(Icons.shield_outlined, size: 20, color: Color(0xFF25754A)),
-        const SizedBox(width: 10),
-        const Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Ride with confidence',
-                style: TextStyle(
-                  color: Color(0xFF205E3D),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              SizedBox(height: 3),
-              Text(
-                'Check the driver and vehicle details before you start your trip.',
-                style: TextStyle(
-                  color: Color(0xFF35664A),
-                  fontSize: 12,
-                  height: 1.35,
-                ),
-              ),
-            ],
-          ),
+  Widget _safetyBanner(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      key: const ValueKey('rider-profile-safety'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: isDark
+            ? _kStateVehicle.withValues(alpha: 0.14)
+            : const Color(0xFFEAF6EF),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: isDark
+              ? _kStateVehicle.withValues(alpha: 0.32)
+              : const Color(0xFFC5E5D3),
         ),
-      ],
-    ),
-  );
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: _kStateVehicle.withValues(alpha: isDark ? 0.22 : 0.14),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Icon(
+              Icons.shield_outlined,
+              size: 19,
+              color: isDark
+                  ? const Color(0xFF6EE7B7)
+                  : const Color(0xFF1F6E43),
+            ),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Ride with confidence',
+                  style: TextStyle(
+                    color: isDark
+                        ? const Color(0xFFA7F3D0)
+                        : const Color(0xFF1A5636),
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  'Check the driver and vehicle details before you start your trip.',
+                  style: TextStyle(
+                    color: isDark
+                        ? const Color(0xFFCBD5E1)
+                        : const Color(0xFF326247),
+                    fontSize: 12,
+                    height: 1.38,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   /// A photo, or the Rider's initials over a neutral disc, with the approval
   /// tick — the endpoint only answers for Riders an AEX has approved and who are
@@ -17796,11 +18258,9 @@ class RiderProfilePage extends StatelessWidget {
   /// read as a read-out and not another key to press. Both are quoted at the
   /// city speed for this vehicle until the ride itself starts reporting
   /// movement, which is when the live ETAs on the ride card take over.
-  Widget _tripSummary(BuildContext context) => _NeuSurface(
-    radius: 22,
-    depth: 4,
-    pressed: true,
-    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+  Widget _tripSummary(BuildContext context) => _IoCard(
+    radius: 20,
+    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
     child: Column(
       children: [
         Row(
@@ -17814,13 +18274,13 @@ class RiderProfilePage extends StatelessWidget {
                 note: distanceLabel.isEmpty
                     ? 'Locating Rider'
                     : '$distanceLabel from you',
-                icon: Icons.near_me,
+                icon: Icons.near_me_rounded,
               ),
             ),
             Container(
               width: 1,
-              height: 44,
-              color: _loOf(context).withValues(alpha: 0.28),
+              height: 46,
+              color: _hairlineOf(context),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -17829,17 +18289,19 @@ class RiderProfilePage extends StatelessWidget {
                 caption: 'Drop-off in',
                 value: canChoose ? (dropoffEtaLabel ?? '—') : 'Not set',
                 note: tripDistanceLabel ?? 'After you choose one',
-                icon: Icons.flag_outlined,
+                icon: Icons.flag_rounded,
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
+        const _IoSeparator(),
+        const SizedBox(height: 10),
         Row(
           children: [
             Icon(
               Icons.place_outlined,
-              size: 16,
+              size: 17,
               color: canChoose ? _kStateAlert : _mutedOf(context),
             ),
             const SizedBox(width: 8),
@@ -17946,7 +18408,7 @@ class _RiderReviewsCarouselState extends State<_RiderReviewsCarousel> {
         review['commuter_name'] is String &&
             (review['commuter_name'] as String).trim().isNotEmpty
         ? (review['commuter_name'] as String).trim()
-        : 'Commuter';
+        : 'Passenger';
     final comment = review['comment'] is String
         ? (review['comment'] as String).trim()
         : '';
@@ -17963,18 +18425,17 @@ class _RiderReviewsCarouselState extends State<_RiderReviewsCarousel> {
           switchOutCurve: Curves.easeIn,
           child: KeyedSubtree(
             key: ValueKey('rider-review-card-$_index'),
-            child: _NeuSurface(
+            child: _IoCard(
               radius: 18,
-              depth: 3,
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(15),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
                       CircleAvatar(
-                        radius: 18,
-                        backgroundColor: _recessOf(context),
+                        radius: 19,
+                        backgroundColor: _tintOf(context, _accentOf(context)),
                         foregroundImage: photo == null
                             ? null
                             : NetworkImage(photo),
@@ -17986,13 +18447,13 @@ class _RiderReviewsCarouselState extends State<_RiderReviewsCarousel> {
                                 _initialsOf(name),
                                 style: TextStyle(
                                   color: _accentOf(context),
-                                  fontSize: 10,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.w900,
                                 ),
                               )
                             : null,
                       ),
-                      const SizedBox(width: 9),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           name,
@@ -18000,7 +18461,7 @@ class _RiderReviewsCarouselState extends State<_RiderReviewsCarousel> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: _inkOf(context),
-                            fontSize: 13,
+                            fontSize: 13.5,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -18011,11 +18472,12 @@ class _RiderReviewsCarouselState extends State<_RiderReviewsCarousel> {
                           style: TextStyle(
                             color: _mutedOf(context),
                             fontSize: 11,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 9),
                   Row(
                     children: [
                       ...List.generate(
@@ -18023,30 +18485,30 @@ class _RiderReviewsCarouselState extends State<_RiderReviewsCarousel> {
                         (index) => Icon(
                           index < rating
                               ? Icons.star_rounded
-                              : Icons.star_outline,
-                          size: 15,
+                              : Icons.star_outline_rounded,
+                          size: 16,
                           color: _kStateWaiting,
                         ),
                       ),
-                      const SizedBox(width: 5),
+                      const SizedBox(width: 6),
                       Text(
                         '$rating.0',
                         style: TextStyle(
                           color: _inkOf(context),
-                          fontSize: 11,
+                          fontSize: 11.5,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                     ],
                   ),
                   if (comment.isNotEmpty) ...[
-                    const SizedBox(height: 7),
+                    const SizedBox(height: 8),
                     Text(
                       comment,
                       style: TextStyle(
                         color: _inkOf(context),
                         fontSize: 13,
-                        height: 1.4,
+                        height: 1.45,
                       ),
                     ),
                   ],
@@ -18063,14 +18525,22 @@ class _RiderReviewsCarouselState extends State<_RiderReviewsCarousel> {
               key: const ValueKey('rider-review-previous'),
               tooltip: 'Previous review',
               onPressed: _index > 0 ? () => setState(() => _index -= 1) : null,
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 17),
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 16),
             ),
-            Text(
-              '${_index + 1} / ${widget.reviews.length}',
-              style: TextStyle(
-                color: _mutedOf(context),
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              decoration: BoxDecoration(
+                color: _raisedOf(context),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: _hairlineOf(context)),
+              ),
+              child: Text(
+                '${_index + 1} / ${widget.reviews.length}',
+                style: TextStyle(
+                  color: _mutedOf(context),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             IconButton(
@@ -18079,7 +18549,7 @@ class _RiderReviewsCarouselState extends State<_RiderReviewsCarousel> {
               onPressed: _index < widget.reviews.length - 1
                   ? () => setState(() => _index += 1)
                   : null,
-              icon: const Icon(Icons.arrow_forward_ios_rounded, size: 17),
+              icon: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
             ),
           ],
         ),
@@ -18220,15 +18690,38 @@ class _ErrorMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.errorContainer,
-        borderRadius: BorderRadius.circular(12),
+        color: scheme.errorContainer,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: scheme.error.withValues(alpha: 0.28)),
       ),
-      child: Text(
-        message,
-        style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Icon(
+              Icons.error_outline_rounded,
+              size: 18,
+              color: scheme.error,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(
+                color: scheme.onErrorContainer,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                height: 1.35,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -18548,45 +19041,86 @@ class _CommuterRequestWaitingPopupState
                   const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
+                      horizontal: 18,
+                      vertical: 12,
                     ),
                     decoration: BoxDecoration(
                       color: Theme.of(context).brightness == Brightness.dark
-                          ? const Color(0xFF1E293B)
+                          ? const Color(0xFF1A222E)
                           : Colors.white,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: Theme.of(context).brightness == Brightness.dark
-                            ? Colors.white.withValues(alpha: 0.16)
+                            ? Colors.white.withValues(alpha: 0.14)
                             : Colors.black.withValues(alpha: 0.08),
                       ),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x3D000000),
+                          blurRadius: 20,
+                          offset: Offset(0, 8),
+                        ),
+                      ],
                     ),
-                    child: Text(
-                      'Wait for the Rider to accept your Request',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? Colors.white
-                            : Colors.black,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: _accentOf(context),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Flexible(
+                          child: Text(
+                            'Wait for the Rider to accept your Request',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color:
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? Colors.white
+                                  : const Color(0xFF0F172A),
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  IconButton.filled(
-                    key: ValueKey(
-                      'commuter-waiting-cancel-${widget.requestId}',
+                  const SizedBox(height: 16),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: _kStateAlert.withValues(alpha: 0.34),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
                     ),
-                    tooltip: 'Cancel request',
-                    onPressed: widget.onCancel,
-                    style: IconButton.styleFrom(
-                      backgroundColor: Colors.white.withValues(alpha: 0.94),
-                      foregroundColor: _kStateAlert,
-                      fixedSize: const Size(54, 54),
+                    child: IconButton.filled(
+                      key: ValueKey(
+                        'commuter-waiting-cancel-${widget.requestId}',
+                      ),
+                      tooltip: 'Cancel request',
+                      onPressed: widget.onCancel,
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.white.withValues(alpha: 0.96),
+                        foregroundColor: _kStateAlert,
+                        fixedSize: const Size(56, 56),
+                        side: BorderSide(
+                          color: _kStateAlert.withValues(alpha: 0.25),
+                          width: 1.5,
+                        ),
+                      ),
+                      icon: const Icon(Icons.close_rounded, size: 28),
                     ),
-                    icon: const Icon(Icons.close_rounded, size: 28),
                   ),
                 ],
               ),
