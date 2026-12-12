@@ -24,27 +24,22 @@
     #ceo-content .button-soft, .setter-dialog .button-soft, .setter-dialog .button-quiet { border: 1px solid var(--line); background: #fff; color: var(--primary); }
     #ceo-content .button-soft:hover, .setter-dialog .button-soft:hover, .setter-dialog .button-quiet:hover { border-color: var(--primary); }
     #ceo-content .button svg { width: 16px; height: 16px; }
-    .customization-marker { display: grid; gap: 8px; margin-top: 14px; }
-    .customization-marker input { width: 100%; font-size: 12px; }
-    .customization-marker-preview { display: grid; place-items: center; width: 72px; height: 72px; border: 1px solid var(--line); border-radius: 10px; background: var(--canvas); overflow: hidden; }
-    .customization-marker-preview img { width: 100%; height: 100%; object-fit: contain; }
-    .customization-dashboard-preview { position: relative; height: 230px; margin-top: 14px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #edf1f5; }
+
+    /* Dashboard preview (used inside the customization modal) */
+    .customization-dashboard-preview { position: relative; height: 300px; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #edf1f5; transition: background .2s; }
     .customization-dashboard-preview.dark { background: #202833; color: #fff; }
     .customization-dashboard-preview-map { position: absolute; inset: 0; background-image: linear-gradient(28deg, transparent 48%, rgb(160 173 188 / 42%) 49%, rgb(160 173 188 / 42%) 51%, transparent 52%), linear-gradient(145deg, transparent 48%, rgb(160 173 188 / 28%) 49%, rgb(160 173 188 / 28%) 51%, transparent 52%); background-size: 52px 52px, 70px 70px; }
     .customization-dashboard-preview.dark .customization-dashboard-preview-map { background-image: linear-gradient(28deg, transparent 48%, rgb(101 119 139 / 36%) 49%, rgb(101 119 139 / 36%) 51%, transparent 52%), linear-gradient(145deg, transparent 48%, rgb(101 119 139 / 24%) 49%, rgb(101 119 139 / 24%) 51%, transparent 52%); }
-    .customization-dashboard-preview-bar { position: absolute; top: 10px; left: 10px; right: 10px; height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; border-radius: 8px; background: rgb(255 255 255 / 92%); color: #1b2633; font-size: 11px; font-weight: 800; box-shadow: 0 4px 12px rgb(22 53 47 / 10%); }
+    .customization-dashboard-preview-bar { position: absolute; top: 12px; left: 12px; right: 12px; height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-radius: 9px; background: rgb(255 255 255 / 92%); color: #1b2633; font-size: 11px; font-weight: 800; box-shadow: 0 4px 12px rgb(22 53 47 / 10%); }
     .customization-dashboard-preview.dark .customization-dashboard-preview-bar { background: rgb(18 24 32 / 92%); color: #fff; }
-    .customization-dashboard-preview-marker { position: absolute; left: 50%; top: 48%; width: 42px; height: 42px; transform: translate(-50%, -50%); display: grid; place-items: center; }
-    .customization-dashboard-preview-marker img { width: 42px; height: 42px; object-fit: contain; }
-    .customization-dashboard-preview-destination { position: absolute; left: 68%; top: 62%; width: 38px; height: 38px; transform: translate(-50%, -50%); display: grid; place-items: center; }
-    .customization-dashboard-preview-destination img { width: 38px; height: 38px; object-fit: contain; }
-    .customization-dashboard-preview-destination-default { width: 22px; height: 22px; border: 5px solid currentColor; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: #fff; }
+    .customization-dashboard-preview-marker { position: absolute; left: 46%; top: 44%; width: 46px; height: 46px; transform: translate(-50%, -50%); display: grid; place-items: center; }
+    .customization-dashboard-preview-marker img { width: 46px; height: 46px; object-fit: contain; }
     .customization-dashboard-preview-marker-default { width: 28px; height: 28px; border: 6px solid currentColor; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: #fff; }
-    .customization-dashboard-preview-card { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 62px; padding: 9px 10px; border-radius: 9px; background: rgb(255 255 255 / 94%); color: #1b2633; box-shadow: 0 6px 16px rgb(22 53 47 / 14%); }
+    .customization-dashboard-preview-card { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 11px 12px 12px; border-radius: 11px; background: rgb(255 255 255 / 94%); color: #1b2633; box-shadow: 0 6px 16px rgb(22 53 47 / 14%); }
     .customization-dashboard-preview.dark .customization-dashboard-preview-card { background: rgb(18 24 32 / 94%); color: #fff; }
-    .customization-dashboard-preview-card span { display: block; font-size: 9px; font-weight: 700; opacity: .65; }
-    .customization-dashboard-preview-card strong { display: block; margin: 3px 0 7px; font-size: 11px; }
-    .customization-dashboard-preview-action { height: 23px; border-radius: 6px; }
+    .customization-dashboard-preview-card span { display: block; font-size: 10px; font-weight: 700; opacity: .65; }
+    .customization-dashboard-preview-card strong { display: block; margin: 3px 0 9px; font-size: 13px; }
+    .customization-dashboard-preview-action { display: grid; place-items: center; height: 28px; border-radius: 8px; color: #fff; font-size: 11px; font-weight: 800; transition: background .2s; }
 
     /* Pull the content up: tighter page heading and less space above the cards */
     #workspace { row-gap: 10px; }
@@ -54,20 +49,23 @@
     #workspace .navigation, #workspace .module-content { margin-top: 0; padding-top: 0; }
 
     /* Setter layout */
-    .setter-stack { display: grid; gap: 16px; }
+    .setter-stack { display: grid; gap: 12px; width: 100%; max-width: 680px; margin-left: auto; }
+    .setter-card-compact .setter-card-header { flex-wrap: nowrap; gap: 24px; }
+    .setter-card-compact .setter-header-actions { flex: none; }
     .setter-card { padding: 24px; }
+    .setter-card-compact { padding: 14px 18px; }
+    .setter-card-compact .setter-card-header h3 { font-size: 16px; }
+    .setter-card-compact .setter-card-meta { margin-top: 6px; }
     .setter-card-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
-    .setter-card-compact .setter-card-header { margin: 0; padding: 0; border: 0; }
+    .setter-card-compact .setter-card-header { margin: 0; padding: 0; border: 0; align-items: center; }
     .setter-card-header h3 { margin: 0 0 4px; font-size: 18px; }
     .setter-card-header p { margin: 0; max-width: 560px; font-size: 14px; color: var(--muted); }
+    .setter-card-meta { display: inline-block; margin-top: 10px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--canvas); color: var(--muted); font-size: 12px; font-weight: 700; }
     .setter-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .commission-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-    .commission-field { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .commission-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .commission-field { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
     .commission-field-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .commission-field-heading > span { font-size: 13px; font-weight: 700; color: var(--ink); }
-    .vehicle-type-remove { display: grid; width: 28px; height: 28px; padding: 0; place-items: center; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--danger); font-size: 19px; line-height: 1; cursor: pointer; }
-    .vehicle-type-remove:hover:not(:disabled) { border-color: var(--danger); background: #fff5f5; }
-    .vehicle-type-remove:disabled { opacity: .5; cursor: wait; }
     .setter-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .setter-row-actions .button { min-width: 0 !important; min-height: 34px !important; padding: 0 12px !important; }
     .setter-row-actions .button-danger { border-color: #e4b7b7; color: var(--danger); }
@@ -77,7 +75,7 @@
     .commission-input { display: flex; align-items: stretch; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
     .commission-input:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgb(22 53 47 / 12%); }
     .commission-input b { display: grid; place-items: center; padding: 0 12px; background: var(--canvas); color: var(--muted); font-size: 12px; letter-spacing: .04em; }
-    .commission-input input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 0; outline: 0; background: transparent; font-size: 15px; font-weight: 700; text-align: right; }
+    .commission-input input, .setter-dialog .commission-input input, .setter-dialog .commission-input input:focus { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 0; outline: 0; box-shadow: none; background: transparent; font-size: 15px; font-weight: 700; text-align: right; }
     .commission-input input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
     .commission-input input[type="number"]::-webkit-outer-spin-button,
     .commission-input input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -92,7 +90,8 @@
     .setter-dialog input { height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }
     .setter-dialog input:focus { border-color: var(--primary); outline: 0; box-shadow: 0 0 0 3px rgb(22 53 47 / 12%); }
     .setter-dialog .form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
-    .setter-dialog-error { margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; background: #fff5f5; color: var(--danger); font-size: 13px; font-weight: 600; }
+    .setter-dialog-error { margin: 0 0 14px; padding: 10px 12px; border-radius: 8px; background: #fff5f5; color: var(--danger); font-size: 13px; font-weight: 600; }
+    .setter-dialog .form-actions + .setter-dialog-error { margin-top: 14px; }
     .setter-dialog-error[hidden] { display: none; }
 
     .setter-dialog-wide { width: min(860px, calc(100vw - 32px)); padding: 0; overflow: auto; }
@@ -101,19 +100,98 @@
     .setter-dialog-close { padding: 2px 10px; border: 0; background: none; color: var(--ink); font-size: 24px; line-height: 1; cursor: pointer; }
     .setter-dialog-close:hover { color: var(--primary); }
     .setter-dialog-body { padding: 20px 24px 24px; }
-    #customization-dialog { width: min(620px, calc(100vw - 32px)); }
-    .customization-preview { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0 20px; }
-    .customization-role { padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
-    .customization-role label { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
-    .customization-swatches { display: grid; grid-template-columns: repeat(6, 32px); gap: 8px; }
-    .customization-swatch { width: 32px; height: 32px; padding: 0; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
-    .customization-swatch.selected { box-shadow: 0 0 0 3px var(--ink); }
-    .customization-mode { display: flex; gap: 8px; margin-top: 12px; }
-    .customization-mode button { min-width: 0; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
-    .customization-mode button.selected { border-color: var(--primary); background: var(--primary); color: #fff; }
-    @media (max-width: 520px) { .customization-preview { grid-template-columns: 1fr; } }
+
+    /* ---------- Shared "workbench" modal (customization, commission, top-up accounts) ---------- */
+    .cz-dialog { max-height: 92vh; overflow: hidden; }
+    .cz-dialog[open] { display: flex; flex-direction: column; }
+    .cz-dialog > form { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+    .cz-dialog .setter-dialog-head { position: static; padding: 12px 18px; }
+    #customization-dialog { width: min(760px, calc(100vw - 32px)); }
+    #commission-dialog { width: min(580px, calc(100vw - 32px)); }
+    #accounts-dialog { width: min(720px, calc(100vw - 32px)); }
+    .cz-title { display: flex; align-items: center; gap: 12px; }
+    .cz-title-icon { display: grid; flex: none; width: 34px; height: 34px; place-items: center; border-radius: 11px; background: var(--primary); color: #fff; }
+    .cz-title-icon svg { width: 18px; height: 18px; }
+    .cz-title h2 { margin: 0; font-size: 18px; }
+    .cz-title p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .cz-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 18px 4px; background: var(--canvas); }
+    .cz-body > :last-child { margin-bottom: 12px; }
+    .cz-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 10px 18px; border-top: 1px solid var(--line); background: var(--surface, #fff); }
+    .cz-foot-hint { margin: 0 auto 0 0; font-size: 13px; color: var(--muted); }
+    .cz-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .cz-toolbar-text { margin: 0; max-width: 420px; font-size: 13px; color: var(--muted); }
+    .cz-notice { margin: 0 0 14px; padding: 10px 12px; border: 1px solid #cfe5d6; border-radius: 10px; background: #eef7f1; color: var(--primary-dark); font-size: 13px; font-weight: 700; }
+    .cz-notice[hidden] { display: none; }
+    .cz-panel { overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .cz-panel .table-wrap { margin: 0; }
+
+    .cz-tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .cz-tab { display: inline-flex; align-items: center; gap: 8px; min-width: 120px; min-height: 38px; padding: 0 16px; justify-content: center; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .15s, color .15s; }
+    .cz-tab:hover { color: var(--primary); }
+    .cz-tab[aria-selected="true"] { background: var(--primary); color: #fff; }
+    .cz-tab-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dot, #1D63D8); box-shadow: 0 0 0 2px #fff; }
+    .cz-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 14px; margin-top: 12px; align-items: start; }
+    .cz-controls { display: grid; gap: 10px; }
+    .cz-section { padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .cz-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .cz-section-head strong { font-size: 14px; }
+    .cz-section-head span { font-size: 12px; color: var(--muted); }
+    .cz-swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+    .cz-swatch { position: relative; display: grid; aspect-ratio: 1; width: 100%; max-width: 44px; padding: 0; place-items: center; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); color: #fff; cursor: pointer; transition: transform .12s, box-shadow .12s; }
+    .cz-swatch:hover { transform: scale(1.08); }
+    .cz-swatch:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+    .cz-swatch svg { width: 16px; height: 16px; opacity: 0; transform: scale(.5); transition: opacity .12s, transform .12s; }
+    .cz-swatch.selected { box-shadow: 0 0 0 2px var(--ink); }
+    .cz-swatch.selected svg { opacity: 1; transform: scale(1); }
+    .cz-custom { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+    .setter-dialog .cz-custom { margin-top: 14px; display: flex; }
+    .cz-custom input[type="color"] { width: 42px; height: 42px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
+    .cz-custom input[type="color"].selected { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+    .cz-custom-text { display: grid; gap: 2px; font-size: 13px; }
+    .cz-custom-text strong { font-size: 13px; }
+    .cz-custom-text code { color: var(--muted); font-size: 12px; }
+    .cz-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .cz-mode { display: grid; gap: 4px; justify-items: center; padding: 10px 6px 9px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: border-color .15s, background .15s; }
+    .cz-mode:hover { border-color: var(--primary); }
+    .cz-mode[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); color: #fff; }
+    .cz-mode-chip { display: block; width: 34px; height: 22px; border: 1px solid rgb(0 0 0 / 15%); border-radius: 6px; }
+    .cz-mode-chip.light { background: linear-gradient(#fff 0 35%, #e8edf2 35%); }
+    .cz-mode-chip.dark { background: linear-gradient(#2a3441 0 35%, #1a212b 35%); }
+    .cz-mode-chip.auto { background: linear-gradient(90deg, #f4f6f9 50%, #1f2833 50%); }
+    .cz-mode small { font-size: 11px; font-weight: 600; opacity: .7; }
+    .cz-drop { display: flex; align-items: center; gap: 14px; margin: 0; padding: 12px; border: 1.5px dashed var(--line); border-radius: 12px; background: var(--canvas); cursor: pointer; transition: border-color .15s, background .15s; }
+    .setter-dialog .cz-drop { display: flex; margin-top: 0; gap: 14px; }
+    .cz-drop:hover, .cz-drop:focus-within { border-color: var(--primary); background: #fff; }
+    .cz-drop input { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); }
+    .cz-drop-preview { display: grid; flex: none; width: 64px; height: 64px; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .cz-drop-preview img { width: 100%; height: 100%; object-fit: contain; }
+    .cz-drop-preview span { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .cz-drop-text { display: grid; gap: 3px; font-size: 13px; }
+    .cz-drop-text strong { font-size: 13px; color: var(--primary); }
+    .cz-drop-text span { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .cz-marker-reset { margin-top: 10px; min-height: 34px !important; min-width: 0 !important; padding: 0 12px !important; font-size: 13px !important; }
+    .cz-preview-col { position: sticky; top: 0; display: grid; gap: 10px; }
+    .cz-preview-col .cz-caption { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; }
+    .cz-preview-col .cz-caption span { font-size: 12px; font-weight: 600; color: var(--muted); }
+    @media (max-width: 760px) {
+        .cz-layout { grid-template-columns: 1fr; }
+        .cz-preview-col { position: static; order: -1; }
+        .cz-body { padding: 12px 12px 4px; }
+        .cz-dialog .setter-dialog-head, .cz-foot { padding-left: 12px; padding-right: 12px; }
+        .cz-tabs { display: flex; }
+        .cz-tab { flex: 1; min-width: 0; }
+        .cz-foot .button { flex: 1 1 100%; }
+        .cz-foot-hint { flex: 1 1 100%; }
+        .cz-toolbar .setter-header-actions { width: 100%; }
+        .cz-toolbar .setter-header-actions .button { flex: 1 1 auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .cz-swatch, .cz-swatch svg, .customization-dashboard-preview, .customization-dashboard-preview-action { transition: none; }
+    }
 
     @media (max-width: 760px) {
+        .setter-card-compact .setter-card-header { flex-wrap: wrap; }
+        .setter-stack { max-width: none; margin-left: 0; }
         #workspace { grid-template-columns: 1fr; grid-template-areas: "header" "nav" "main"; }
         .topbar { top: 0; }
         .navigation { position: sticky; top: 70px; flex-direction: row; max-height: none; overflow-x: auto; overflow-y: hidden; border-right: 0; background: var(--canvas); }
@@ -159,18 +237,91 @@
 </a>
 
 <!-- Dashboard customization -->
-<dialog id="customization-dialog" class="account-create-dialog setter-dialog setter-dialog-wide" aria-labelledby="customization-title">
+<dialog id="customization-dialog" class="setter-dialog setter-dialog-wide cz-dialog" data-backdrop-close aria-labelledby="customization-title">
     <div class="setter-dialog-head">
-        <h2 id="customization-title">Dashboard customization</h2>
+        <div class="cz-title">
+            <span class="cz-title-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A3.6 3.6 0 0 0 21 11C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>
+            </span>
+            <div>
+                <h2 id="customization-title">Dashboard customization</h2>
+                <p>Choose how the Rider and Commuter dashboards look.</p>
+            </div>
+        </div>
         <button class="setter-dialog-close" type="button" data-close-dialog aria-label="Close">&times;</button>
     </div>
-    <div class="setter-dialog-body">
-        <p class="muted">Customize the accent and appearance for Rider and Commuter dashboards.</p>
-        <div class="customization-preview" id="customization-preview"></div>
-        <div class="setter-actions">
-            <button class="button button-soft" id="customization-reset" type="button">Reset</button>
-            <button class="button button-primary" id="customization-save" type="button">Save customization</button>
+    <div class="cz-body">
+        <div class="cz-tabs" id="customization-tabs" role="tablist" aria-label="Dashboard"></div>
+        <div id="customization-preview"></div>
+    </div>
+    <div class="cz-foot">
+        <p class="cz-foot-hint">Changes apply to both apps after you save.</p>
+        <button class="button button-soft" id="customization-reset" type="button">Reset both</button>
+        <button class="button button-primary" id="customization-save" type="button">Save customization</button>
+    </div>
+</dialog>
+
+<!-- Commission per ride -->
+<dialog id="commission-dialog" class="setter-dialog setter-dialog-wide cz-dialog" aria-labelledby="commission-title">
+    <form id="commission-form">
+        <div class="setter-dialog-head">
+            <div class="cz-title">
+                <span class="cz-title-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></svg>
+                </span>
+                <div>
+                    <h2 id="commission-title">Commission per ride</h2>
+                    <p>Both the Rider and Commuter are charged this amount when a ride is accepted.</p>
+                </div>
+            </div>
+            <button class="setter-dialog-close" type="button" data-close-dialog aria-label="Close">&times;</button>
         </div>
+        <div class="cz-body">
+            <div class="cz-toolbar">
+                <p class="cz-toolbar-text">Set the amount charged for each vehicle type.</p>
+                <div class="setter-header-actions">
+                    <button class="button button-soft" id="commission-archive-open" type="button">Currently set</button>
+                    <button class="button button-soft" id="vehicle-type-open" type="button">+ Add vehicle type</button>
+                </div>
+            </div>
+            <p class="cz-notice" id="commission-notice" role="status" hidden></p>
+            <p class="setter-dialog-error" role="alert" hidden></p>
+            <div class="commission-grid" id="commission-grid"></div>
+        </div>
+        <div class="cz-foot">
+            <p class="cz-foot-hint">Changes apply to rides accepted after saving.</p>
+            <button class="button button-soft" id="commission-reset" type="button">Reset</button>
+            <button class="button button-primary" id="commission-save" type="submit">Save commission</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Top-up receive accounts -->
+<dialog id="accounts-dialog" class="setter-dialog setter-dialog-wide cz-dialog" data-backdrop-close aria-labelledby="accounts-title">
+    <div class="setter-dialog-head">
+        <div class="cz-title">
+            <span class="cz-title-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6"/><path d="M5 10v7M9.5 10v7M14.5 10v7M19 10v7"/><path d="M3 20h18"/></svg>
+            </span>
+            <div>
+                <h2 id="accounts-title">Top-up receive accounts</h2>
+                <p>Accounts saved here appear in the Rider and Commuter top-up forms.</p>
+            </div>
+        </div>
+        <button class="setter-dialog-close" type="button" data-close-dialog aria-label="Close">&times;</button>
+    </div>
+    <div class="cz-body">
+        <div class="cz-toolbar">
+            <p class="cz-toolbar-text">Deactivating an account hides it from new top-ups. Existing requests are kept.</p>
+            <div class="setter-header-actions">
+                <button class="button button-soft" id="account-add-open" type="button">+ Add account</button>
+            </div>
+        </div>
+        <p class="cz-notice" id="accounts-notice" role="status" hidden></p>
+        <div class="cz-panel" id="accounts-body"></div>
+    </div>
+    <div class="cz-foot">
+        <button class="button button-soft" type="button" data-close-dialog>Close</button>
     </div>
 </dialog>
 
@@ -212,22 +363,13 @@
     </form>
 </dialog>
 
-<!-- Archive: Currently set -->
+<!-- Commission: currently set -->
 <dialog id="commission-archive-dialog" class="setter-dialog setter-dialog-wide" data-backdrop-close aria-labelledby="commission-archive-title">
     <div class="setter-dialog-head">
         <h2 id="commission-archive-title">Currently set</h2>
         <button class="setter-dialog-close" type="button" data-close-dialog aria-label="Close">&times;</button>
     </div>
     <div class="setter-dialog-body" id="commission-archive-body"></div>
-</dialog>
-
-<!-- Archive: Top-up receive accounts -->
-<dialog id="accounts-archive-dialog" class="setter-dialog setter-dialog-wide" data-backdrop-close aria-labelledby="accounts-archive-title">
-    <div class="setter-dialog-head">
-        <h2 id="accounts-archive-title">Top-up receive accounts</h2>
-        <button class="setter-dialog-close" type="button" data-close-dialog aria-label="Close">&times;</button>
-    </div>
-    <div class="setter-dialog-body" id="accounts-archive-body"></div>
 </dialog>
 
 <div class="ceo-toast" id="ceo-toast" role="status" hidden></div>
@@ -245,12 +387,20 @@
     const vehicleTypeForm = document.getElementById('vehicle-type-form');
     const accountAddDialog = document.getElementById('account-add-dialog');
     const accountAddForm = document.getElementById('account-add-form');
+    const commissionDialog = document.getElementById('commission-dialog');
+    const commissionForm = document.getElementById('commission-form');
+    const commissionGrid = document.getElementById('commission-grid');
+    const commissionNotice = document.getElementById('commission-notice');
+    const commissionReset = document.getElementById('commission-reset');
+    const commissionSave = document.getElementById('commission-save');
     const commissionArchiveDialog = document.getElementById('commission-archive-dialog');
     const commissionArchiveBody = document.getElementById('commission-archive-body');
-    const accountsArchiveDialog = document.getElementById('accounts-archive-dialog');
-    const accountsArchiveBody = document.getElementById('accounts-archive-body');
+    const accountsDialog = document.getElementById('accounts-dialog');
+    const accountsBody = document.getElementById('accounts-body');
+    const accountsNotice = document.getElementById('accounts-notice');
     const customizationDialog = document.getElementById('customization-dialog');
     const customizationPreview = document.getElementById('customization-preview');
+    const customizationTabs = document.getElementById('customization-tabs');
     let timer;
 
     function msg(text, error = false) {
@@ -269,6 +419,14 @@
         box.hidden = !message;
     }
 
+    /* Success messages inside a modal, for the same reason. */
+    function flashNotice(node, text) {
+        node.textContent = text;
+        node.hidden = false;
+        clearTimeout(node._timer);
+        node._timer = setTimeout(() => { node.hidden = true; }, 6000);
+    }
+
     function openFormDialog(dialog, form) {
         dialogError(form, '');
         dialog.showModal();
@@ -277,8 +435,8 @@
     }
 
     /*
-     * SweetAlert pop-ups cannot appear above an open <dialog>, so the archive
-     * dialog is closed while the pop-up runs and opened again afterwards.
+     * SweetAlert pop-ups cannot appear above an open <dialog>, so the modal
+     * is closed while the pop-up runs and opened again afterwards.
      */
     async function runOutside(dialog, action) {
         dialog.close();
@@ -382,7 +540,7 @@
                 body: {name, new_name: newName},
             });
             await Swal.fire({icon: 'success', title: 'Vehicle type updated', text: `${name} is now ${newName}.`});
-            await load();
+            await load({keepEdits: true});
         } catch (error) {
             await Swal.fire({icon: 'error', title: 'Could not update vehicle type', text: error.message});
         }
@@ -403,7 +561,7 @@
         try {
             await request('admin/vehicle-types/delete.php', {method: 'POST', body: {name}});
             await Swal.fire({icon: 'success', title: 'Vehicle type deleted', text: `${name} was removed.`});
-            await load();
+            await load({keepEdits: true});
         } catch (error) {
             await Swal.fire({icon: 'error', title: 'Could not delete vehicle type', text: error.message});
         }
@@ -453,7 +611,7 @@
                 body: {id: Number(channel.id), ...result.value},
             });
             await Swal.fire({icon: 'success', title: 'Top-up account updated', text: `${result.value.name} was saved.`});
-            await load();
+            await load({keepEdits: true});
         } catch (error) {
             await Swal.fire({icon: 'error', title: 'Could not update top-up account', text: error.message});
         }
@@ -483,19 +641,122 @@
                 },
             });
             await Swal.fire({icon: 'success', title: 'Top-up account deactivated', text: `${channel.name} is hidden from new top-up forms.`});
-            await load();
+            await load({keepEdits: true});
         } catch (error) {
             await Swal.fire({icon: 'error', title: 'Could not deactivate top-up account', text: error.message});
         }
     }
 
+    /* ---------- Commission modal ---------- */
+    let commissionRows = [];
+    let commissionInitial = new Map();
+    const commissionInputs = () => [...commissionGrid.querySelectorAll('input[data-vehicle-type]')];
+
+    function refreshCommission() {
+        const changed = commissionInputs().some(input => input.value !== commissionInitial.get(input.dataset.vehicleType));
+        commissionSave.disabled = !changed;
+        commissionReset.disabled = !changed;
+    }
+
+    function renderCommission(rows, keepEdits = false) {
+        // When the list is refreshed while the modal is in use (add, rename, delete), keep unsaved amounts.
+        const pending = keepEdits
+            ? new Map(commissionInputs().map(input => [input.dataset.vehicleType, input.value]))
+            : new Map();
+        commissionRows = rows;
+        commissionInitial = new Map();
+        commissionGrid.replaceChildren();
+
+        rows.forEach((row, index) => {
+            const field = el('div', undefined, 'commission-field');
+            const fieldHeading = el('div', undefined, 'commission-field-heading');
+            fieldHeading.append(el('span', row.vehicle_type));
+            const typeActions = el('div', undefined, 'setter-row-actions');
+            const editType = el('button', 'Edit', 'button button-soft');
+            editType.type = 'button';
+            editType.addEventListener('click', () => runOutside(commissionDialog, () => editVehicleType(row.vehicle_type)));
+            const deleteType = el('button', 'Delete', 'button button-danger');
+            deleteType.type = 'button';
+            deleteType.addEventListener('click', () => runOutside(commissionDialog, () => deleteVehicleType(row.vehicle_type)));
+            typeActions.append(editType, deleteType);
+            fieldHeading.append(typeActions);
+
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.min = '0';
+            input.step = '0.01';
+            input.required = true;
+            input.value = row.amount || '0.00';
+            input.dataset.vehicleType = row.vehicle_type;
+            input.name = `commission-${index}`;
+            input.setAttribute('aria-label', `${row.vehicle_type} commission per ride`);
+            input.setAttribute('inputmode', 'decimal');
+            commissionInitial.set(row.vehicle_type, input.value);
+            if (pending.has(row.vehicle_type)) input.value = pending.get(row.vehicle_type);
+
+            const group = el('div', undefined, 'commission-input');
+            group.append(el('b', row.currency || 'PHP'), input);
+            field.append(fieldHeading, group);
+            commissionGrid.append(field);
+        });
+
+        if (!rows.length) {
+            commissionGrid.append(el('p', 'No vehicle types yet. Add one to set its commission.', 'empty'));
+        }
+        refreshCommission();
+    }
+
+    function openCommission() {
+        renderCommission(commissionRows, false); // discard edits left over from an earlier visit
+        commissionNotice.hidden = true;
+        dialogError(commissionForm, '');
+        commissionDialog.showModal();
+    }
+
+    commissionForm.addEventListener('input', refreshCommission);
+    commissionReset.addEventListener('click', () => {
+        commissionInputs().forEach(input => { input.value = commissionInitial.get(input.dataset.vehicleType); });
+        refreshCommission();
+    });
+    document.getElementById('commission-archive-open').addEventListener('click', () => commissionArchiveDialog.showModal());
+    document.getElementById('vehicle-type-open').addEventListener('click', () => openFormDialog(vehicleTypeDialog, vehicleTypeForm));
+    commissionForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        commissionSave.disabled = true;
+        dialogError(commissionForm, '');
+        try {
+            const commissions = commissionInputs().map(input => ({vehicle_type: input.dataset.vehicleType, amount: input.value}));
+            await request('admin/commission/update.php', {method: 'POST', body: {commissions}});
+        } catch (error) {
+            dialogError(commissionForm, error.message);
+            refreshCommission();
+            return;
+        }
+        commissionDialog.close();
+        msg('Ride commission saved.');
+        try { await load(); }
+        catch (error) { msg(`Setter could not refresh: ${error.message}`, true); }
+    });
+
+    /* ---------- Dashboard customization ---------- */
     const customizationSwatches = [
         ['FF1D63D8', 'Blue'], ['FF4338CA', 'Indigo'], ['FF7C3AED', 'Violet'],
         ['FFDB2777', 'Pink'], ['FFE11D48', 'Rose'], ['FFEA580C', 'Orange'],
         ['FFD97706', 'Amber'], ['FF16A34A', 'Green'], ['FF0D9488', 'Teal'],
         ['FF0891B2', 'Cyan'], ['FF0284C7', 'Sky'], ['FF475569', 'Slate'],
     ];
+    const customizationRoles = [['CLP', 'Rider'], ['CLB', 'Commuter']];
+    const customizationModes = [['light', 'Light', 'Always bright'], ['dark', 'Dark', 'Always dark'], ['auto', 'Auto', 'Follow device']];
+    const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
     let customizationState = {};
+    let customizationActiveRole = 'CLP';
+
+    const hexToCss = hex => `#${String(hex).slice(-6)}`;
+    const defaultCustomization = () => ({
+        accent_hex: 'FF1D63D8', appearance: 'auto',
+        marker_path: null, marker_base64: null, reset_marker: false,
+        destination_marker_path: null, destination_marker_base64: null, reset_destination_marker: false,
+    });
 
     function makeTransparentMarker(file) {
         return new Promise((resolve, reject) => {
@@ -568,168 +829,253 @@
         });
     }
 
+    function customizationSection(title, hint) {
+        const section = el('div', undefined, 'cz-section');
+        const head = el('div', undefined, 'cz-section-head');
+        head.append(el('strong', title));
+        if (hint) head.append(el('span', hint));
+        section.append(head);
+        return section;
+    }
+
     function renderCustomization(rows) {
         customizationState = {};
         (rows || []).forEach(row => {
             customizationState[row.role] = {
+                ...defaultCustomization(),
                 accent_hex: row.accent_hex || 'FF1D63D8',
                 appearance: row.appearance || 'auto',
                 marker_path: row.marker_path || null,
-                marker_base64: null,
-                reset_marker: false,
                 destination_marker_path: row.destination_marker_path || null,
-                destination_marker_base64: null,
-                reset_destination_marker: false,
             };
         });
-        ['CLP', 'CLB'].forEach(role => {
-            customizationState[role] ??= {accent_hex: 'FF1D63D8', appearance: 'auto', marker_path: null, marker_base64: null, reset_marker: false, destination_marker_path: null, destination_marker_base64: null, reset_destination_marker: false};
+        customizationRoles.forEach(([role]) => {
+            customizationState[role] ??= defaultCustomization();
+        });
+        customizationActiveRole = 'CLP';
+        drawCustomization();
+    }
+
+    function drawCustomization() {
+        const role = customizationActiveRole;
+        const label = customizationRoles.find(([key]) => key === role)[1];
+        const state = customizationState[role];
+
+        /* Tabs */
+        customizationTabs.replaceChildren();
+        customizationRoles.forEach(([key, tabLabel]) => {
+            const tab = el('button', undefined, 'cz-tab');
+            tab.type = 'button';
+            tab.setAttribute('role', 'tab');
+            tab.setAttribute('aria-selected', String(key === role));
+            const dot = el('span', undefined, 'cz-tab-dot');
+            dot.style.setProperty('--dot', hexToCss(customizationState[key].accent_hex));
+            tab.append(dot, document.createTextNode(tabLabel));
+            tab.addEventListener('click', () => {
+                if (key === customizationActiveRole) return;
+                customizationActiveRole = key;
+                drawCustomization();
+            });
+            customizationTabs.append(tab);
         });
 
-        customizationPreview.replaceChildren();
-        [['CLP', 'Rider'], ['CLB', 'Commuter']].forEach(([role, label]) => {
-            const panel = el('div', undefined, 'customization-role');
-            const title = el('label');
-            title.append(el('strong', label));
+        /* Live preview column */
+        const previewCol = el('div', undefined, 'cz-preview-col');
+        const caption = el('div', undefined, 'cz-caption');
+        caption.append(el('strong', `${label} dashboard`), el('span', 'Live preview'));
+        const mockup = el('div', undefined, 'customization-dashboard-preview');
+        mockup.setAttribute('aria-hidden', 'true');
+        mockup.append(el('div', undefined, 'customization-dashboard-preview-map'));
+        const mockBar = el('div', undefined, 'customization-dashboard-preview-bar');
+        mockBar.append(el('span', label), el('span', '•••'));
+        const mockMarker = el('div', undefined, 'customization-dashboard-preview-marker');
+        const mockCard = el('div', undefined, 'customization-dashboard-preview-card');
+        const mockAction = el('div', 'Accept ride', 'customization-dashboard-preview-action');
+        mockCard.append(el('span', 'Active destination'), el('strong', 'Cebu City'), mockAction);
+        mockup.append(mockBar, mockMarker, mockCard);
+        previewCol.append(caption, mockup);
 
-            const swatches = el('div', undefined, 'customization-swatches');
-            customizationSwatches.forEach(([hex, name]) => {
-                const button = el('button', undefined, 'customization-swatch');
-                button.type = 'button';
-                button.title = name;
-                button.setAttribute('aria-label', `${label} accent: ${name}`);
-                button.style.backgroundColor = `#${hex.slice(-6)}`;
-                if (customizationState[role].accent_hex.toUpperCase() === hex) button.classList.add('selected');
-                button.addEventListener('click', () => {
-                    customizationState[role].accent_hex = hex;
-                    swatches.querySelectorAll('.customization-swatch').forEach(item => item.classList.remove('selected'));
-                    button.classList.add('selected');
-                });
-                swatches.append(button);
+        /* Controls */
+        const controls = el('div', undefined, 'cz-controls');
+
+        // Accent
+        const accent = customizationSection('Accent color', 'Buttons, highlights and links');
+        const swatchGrid = el('div', undefined, 'cz-swatches');
+        const swatchButtons = [];
+        customizationSwatches.forEach(([hex, name]) => {
+            const button = el('button', undefined, 'cz-swatch');
+            button.type = 'button';
+            button.title = name;
+            button.setAttribute('aria-label', `${label} accent: ${name}`);
+            button.style.backgroundColor = hexToCss(hex);
+            button.innerHTML = CHECK_SVG;
+            button.addEventListener('click', () => {
+                state.accent_hex = hex;
+                syncAccent();
+                updatePreview();
             });
+            swatchButtons.push([hex, button]);
+            swatchGrid.append(button);
+        });
+        const custom = el('div', undefined, 'cz-custom');
+        const colorInput = document.createElement('input');
+        colorInput.type = 'color';
+        colorInput.setAttribute('aria-label', `${label} custom accent color`);
+        colorInput.addEventListener('input', () => {
+            state.accent_hex = `FF${colorInput.value.slice(1).toUpperCase()}`;
+            syncAccent();
+            updatePreview();
+        });
+        const customText = el('div', undefined, 'cz-custom-text');
+        const customCode = el('code');
+        customText.append(el('strong', 'Custom color'), customCode);
+        custom.append(colorInput, customText);
+        accent.append(swatchGrid, custom);
 
-            const modes = el('div', undefined, 'customization-mode');
-            [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Auto']].forEach(([mode, modeLabel]) => {
-                const button = el('button', modeLabel);
-                button.type = 'button';
-                if (customizationState[role].appearance === mode) button.classList.add('selected');
-                button.addEventListener('click', () => {
-                    customizationState[role].appearance = mode;
-                    modes.querySelectorAll('button').forEach(item => item.classList.remove('selected'));
-                    button.classList.add('selected');
-                });
-                modes.append(button);
+        const syncAccent = () => {
+            const current = state.accent_hex.toUpperCase();
+            let matched = false;
+            swatchButtons.forEach(([hex, button]) => {
+                const selected = hex === current;
+                matched = matched || selected;
+                button.classList.toggle('selected', selected);
+                button.setAttribute('aria-pressed', String(selected));
             });
+            colorInput.value = hexToCss(current).toLowerCase();
+            colorInput.classList.toggle('selected', !matched);
+            customCode.textContent = hexToCss(current).toUpperCase();
+            const tabDot = customizationTabs.querySelector('.cz-tab[aria-selected="true"] .cz-tab-dot');
+            if (tabDot) tabDot.style.setProperty('--dot', hexToCss(current));
+        };
 
-            const marker = el('div', undefined, 'customization-marker');
-            marker.append(el('span', 'Dashboard marker', 'muted'));
-            const preview = el('div', undefined, 'customization-marker-preview');
-            if (customizationState[role].marker_path) {
-                const previewImage = document.createElement('img');
-                previewImage.src = new URL(customizationState[role].marker_path, apiRoot).href;
-                preview.append(previewImage);
+        // Appearance
+        const appearance = customizationSection('Appearance', 'Light, dark or follow the device');
+        const modeGrid = el('div', undefined, 'cz-modes');
+        const modeButtons = [];
+        customizationModes.forEach(([mode, modeLabel, modeHint]) => {
+            const button = el('button', undefined, 'cz-mode');
+            button.type = 'button';
+            button.append(el('span', undefined, `cz-mode-chip ${mode}`), el('span', modeLabel), el('small', modeHint));
+            button.addEventListener('click', () => {
+                state.appearance = mode;
+                syncModes();
+                updatePreview();
+            });
+            modeButtons.push([mode, button]);
+            modeGrid.append(button);
+        });
+        appearance.append(modeGrid);
+        const syncModes = () => {
+            modeButtons.forEach(([mode, button]) => button.setAttribute('aria-pressed', String(state.appearance === mode)));
+        };
+
+        // Marker
+        const marker = customizationSection('Dashboard marker', 'Shown on the map for this role');
+        const drop = el('label', undefined, 'cz-drop');
+        const dropPreview = el('div', undefined, 'cz-drop-preview');
+        const dropText = el('div', undefined, 'cz-drop-text');
+        const dropTitle = el('strong', 'Upload marker');
+        dropText.append(dropTitle, el('span', 'PNG, JPG or WebP, up to 2 MB'));
+        const file = document.createElement('input');
+        file.type = 'file';
+        file.accept = 'image/jpeg,image/png,image/webp';
+        file.setAttribute('aria-label', `${label} dashboard marker image`);
+        drop.append(dropPreview, dropText, file);
+        const resetMarker = el('button', 'Use default marker', 'button button-quiet cz-marker-reset');
+        resetMarker.type = 'button';
+        marker.append(drop, resetMarker);
+
+        const markerSource = () => {
+            if (state.marker_base64) return state.marker_base64;
+            if (!state.reset_marker && state.marker_path) return new URL(state.marker_path, apiRoot).href;
+            return null;
+        };
+        const syncMarker = () => {
+            const source = markerSource();
+            dropPreview.replaceChildren();
+            if (source) {
+                const image = document.createElement('img');
+                image.src = source;
+                image.alt = '';
+                dropPreview.append(image);
             } else {
-                preview.append(el('span', 'Default', 'muted'));
+                dropPreview.append(el('span', 'Default'));
             }
-            const file = document.createElement('input');
-            file.type = 'file';
-            file.accept = 'image/jpeg,image/png,image/webp';
-            file.addEventListener('change', () => {
-                const selected = file.files && file.files[0];
-                if (!selected) return;
-                if (selected.size > 2 * 1024 * 1024) {
-                    Swal.fire({icon: 'error', title: 'Marker too large', text: 'Choose an image no larger than 2 MB.'});
-                    file.value = '';
-                    return;
-                }
-                const reader = new FileReader();
-                reader.onload = () => {
-                    customizationState[role].marker_base64 = String(reader.result || '');
-                    customizationState[role].reset_marker = false;
-                    preview.replaceChildren();
-                    const previewImage = document.createElement('img');
-                    previewImage.src = customizationState[role].marker_base64;
-                    preview.append(previewImage);
-                    updateMockup();
-                };
-                reader.readAsDataURL(selected);
-            });
-            const resetMarker = el('button', 'Use default marker', 'button button-quiet');
-            resetMarker.type = 'button';
-            resetMarker.addEventListener('click', () => {
-                customizationState[role].marker_base64 = null;
-                customizationState[role].reset_marker = true;
+            dropTitle.textContent = source ? 'Replace marker' : 'Upload marker';
+            resetMarker.disabled = !source;
+        };
+
+        file.addEventListener('change', () => {
+            const selected = file.files && file.files[0];
+            if (!selected) return;
+            if (selected.size > 2 * 1024 * 1024) {
+                Swal.fire({icon: 'error', title: 'Marker too large', text: 'Choose an image no larger than 2 MB.'});
                 file.value = '';
-                preview.replaceChildren(el('span', 'Default', 'muted'));
-                updateMockup();
-            });
-            marker.append(preview, file, resetMarker);
-
-            const mockup = el('div', undefined, 'customization-dashboard-preview');
-            mockup.append(el('div', undefined, 'customization-dashboard-preview-map'));
-            const mockBar = el('div', undefined, 'customization-dashboard-preview-bar');
-            mockBar.append(el('span', label), el('span', '•••'));
-            const mockMarker = el('div', undefined, 'customization-dashboard-preview-marker');
-            const mockMarkerDefault = el('div', undefined, 'customization-dashboard-preview-marker-default');
-            mockMarker.append(mockMarkerDefault);
-            const mockCard = el('div', undefined, 'customization-dashboard-preview-card');
-            mockCard.append(el('span', 'Active destination'), el('strong', 'Cebu City'), el('div', undefined, 'customization-dashboard-preview-action'));
-            mockup.append(mockBar, mockMarker, mockCard);
-
-            const updateMockup = () => {
-                const state = customizationState[role];
-                const dark = state.appearance === 'dark'
-                    || (state.appearance === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-                mockup.classList.toggle('dark', dark);
-                mockup.style.setProperty('--preview-accent', `#${state.accent_hex.slice(-6)}`);
-                mockBar.style.borderLeft = `4px solid ${mockup.style.getPropertyValue('--preview-accent')}`;
-                mockCard.querySelector('.customization-dashboard-preview-action').style.background = mockup.style.getPropertyValue('--preview-accent');
-                mockMarkerDefault.style.color = mockup.style.getPropertyValue('--preview-accent');
-
-                mockMarker.replaceChildren();
-                if (state.reset_marker) {
-                    mockMarker.append(mockMarkerDefault);
-                } else if (state.marker_base64) {
-                    const image = document.createElement('img');
-                    image.src = state.marker_base64;
-                    mockMarker.append(image);
-                } else if (state.marker_path) {
-                    const image = document.createElement('img');
-                    image.src = new URL(state.marker_path, apiRoot).href;
-                    mockMarker.append(image);
-                } else {
-                    mockMarker.append(mockMarkerDefault);
-                }
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                state.marker_base64 = String(reader.result || '');
+                state.reset_marker = false;
+                syncMarker();
+                updatePreview();
             };
-
-            swatches.querySelectorAll('.customization-swatch').forEach(button => {
-                button.addEventListener('click', updateMockup);
-            });
-            modes.querySelectorAll('button').forEach(button => {
-                button.addEventListener('click', updateMockup);
-            });
-
-            panel.append(title, el('span', 'Accent', 'muted'), swatches, el('span', 'Appearance', 'muted'), modes, marker, el('span', 'Preview', 'muted'), mockup);
-            updateMockup();
-            customizationPreview.append(panel);
+            reader.readAsDataURL(selected);
         });
+        resetMarker.addEventListener('click', () => {
+            state.marker_base64 = null;
+            state.reset_marker = true;
+            file.value = '';
+            syncMarker();
+            updatePreview();
+        });
+
+        controls.append(accent, appearance, marker);
+
+        /* Preview painter */
+        function updatePreview() {
+            const dark = state.appearance === 'dark'
+                || (state.appearance === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            const color = hexToCss(state.accent_hex);
+            mockup.classList.toggle('dark', dark);
+            mockBar.style.borderLeft = `4px solid ${color}`;
+            mockAction.style.background = color;
+            mockMarker.replaceChildren();
+            const source = markerSource();
+            if (source) {
+                const image = document.createElement('img');
+                image.src = source;
+                image.alt = '';
+                mockMarker.append(image);
+            } else {
+                const fallback = el('div', undefined, 'customization-dashboard-preview-marker-default');
+                fallback.style.color = color;
+                mockMarker.append(fallback);
+            }
+        }
+
+        syncAccent();
+        syncModes();
+        syncMarker();
+        updatePreview();
+
+        const layout = el('div', undefined, 'cz-layout');
+        layout.append(controls, previewCol);
+        customizationPreview.replaceChildren(layout);
     }
 
     document.getElementById('customization-reset').addEventListener('click', () => {
-        renderCustomization([
-            {role: 'CLP', accent_hex: 'FF1D63D8', appearance: 'auto', marker_path: null},
-            {role: 'CLB', accent_hex: 'FF1D63D8', appearance: 'auto', marker_path: null},
-        ]);
-        ['CLP', 'CLB'].forEach(role => {
-            customizationState[role].reset_marker = true;
+        customizationRoles.forEach(([role]) => {
+            customizationState[role] = {...defaultCustomization(), reset_marker: true};
         });
+        drawCustomization();
     });
 
     document.getElementById('customization-save').addEventListener('click', async () => {
         const save = document.getElementById('customization-save');
         save.disabled = true;
         try {
-            for (const role of ['CLP', 'CLB']) {
+            for (const [role] of customizationRoles) {
                 const state = customizationState[role];
                 await request('admin/dashboard-customization/update.php', {
                     method: 'POST',
@@ -747,111 +1093,46 @@
                     });
                 }
             }
-            await Swal.fire({icon: 'success', title: 'Dashboard customization saved', text: 'Rider and Commuter dashboards will use these settings.'});
             customizationDialog.close();
+            await Swal.fire({icon: 'success', title: 'Dashboard customization saved', text: 'Rider and Commuter dashboards will use these settings.'});
             await load();
         } catch (error) {
+            // Close the modal first: SweetAlert cannot appear above an open <dialog>.
+            customizationDialog.close();
             await Swal.fire({icon: 'error', title: 'Could not save customization', text: error.message});
+            customizationDialog.showModal();
         } finally {
             save.disabled = false;
         }
     });
 
-    async function load() {
+    /* ---------- Page cards ---------- */
+    function summaryCard(title, description, meta, buttonLabel, onOpen) {
+        const section = el('section', undefined, 'card setter-card setter-card-compact');
+        const header = el('div', undefined, 'setter-card-header');
+        const heading = el('div');
+        heading.append(el('h3', title), el('p', description));
+        if (meta) heading.append(el('span', meta, 'setter-card-meta'));
+        const actions = el('div', undefined, 'setter-header-actions');
+        const button = el('button', buttonLabel, 'button button-soft');
+        button.type = 'button';
+        button.addEventListener('click', onOpen);
+        actions.append(button);
+        header.append(heading, actions);
+        section.append(header);
+        return section;
+    }
+
+    async function load({keepEdits = false} = {}) {
         const [settings, receiveAccounts, dashboardCustomization] = await Promise.all([
             request('admin/commission.php'),
             request('admin/topup/channels.php'),
             request('admin/dashboard-customization.php'),
         ]);
+        const channels = receiveAccounts.channels || [];
 
-        /* ---------- Commission card ---------- */
-        const form = el('form', undefined, 'card setter-card');
-
-        const header = el('div', undefined, 'setter-card-header');
-        const heading = el('div');
-        heading.append(
-            el('h3', 'Commission per ride'),
-            el('p', 'Both the Rider and Commuter are charged this amount when a ride is accepted.')
-        );
-        const headerActions = el('div', undefined, 'setter-header-actions');
-        const archive = el('button', 'Currently set', 'button button-soft');
-        archive.type = 'button';
-        archive.addEventListener('click', () => commissionArchiveDialog.showModal());
-        const add = el('button', '+ Add vehicle type', 'button button-soft');
-        add.type = 'button';
-        headerActions.append(archive, add);
-        header.append(heading, headerActions);
-
-        const grid = el('div', undefined, 'commission-grid');
-        const initial = new Map();
-        settings.commission.forEach((row, index) => {
-            const field = el('div', undefined, 'commission-field');
-            const fieldHeading = el('div', undefined, 'commission-field-heading');
-            fieldHeading.append(el('span', row.vehicle_type));
-            const typeActions = el('div', undefined, 'setter-row-actions');
-            const editType = el('button', 'Edit', 'button button-soft');
-            editType.type = 'button';
-            editType.addEventListener('click', () => editVehicleType(row.vehicle_type));
-            const deleteType = el('button', 'Delete', 'button button-danger');
-            deleteType.type = 'button';
-            deleteType.addEventListener('click', () => deleteVehicleType(row.vehicle_type));
-            typeActions.append(editType, deleteType);
-            fieldHeading.append(typeActions);
-            const input = document.createElement('input');
-            input.type = 'number';
-            input.min = '0';
-            input.step = '0.01';
-            input.required = true;
-            input.value = row.amount || '0.00';
-            input.dataset.vehicleType = row.vehicle_type;
-            input.name = `commission-${index}`;
-            input.setAttribute('aria-label', `${row.vehicle_type} commission per ride`);
-            input.setAttribute('inputmode', 'decimal');
-            initial.set(input, input.value);
-            const group = el('div', undefined, 'commission-input');
-            group.append(el('b', row.currency || 'PHP'), input);
-            field.append(fieldHeading, group);
-            grid.append(field);
-        });
-
-        const actions = el('div', undefined, 'setter-actions');
-        const hint = el('p', 'Changes apply to rides accepted after saving.', 'setter-hint');
-        const reset = el('button', 'Reset', 'button button-soft');
-        const save = el('button', 'Save commission', 'button button-primary');
-        reset.type = 'button';
-        save.type = 'submit';
-        actions.append(hint, reset, save);
-        form.append(header, grid, actions);
-
-        const inputs = () => [...form.querySelectorAll('input[data-vehicle-type]')];
-        const refresh = () => {
-            const changed = inputs().some(input => input.value !== initial.get(input));
-            save.disabled = !changed;
-            reset.disabled = !changed;
-        };
-        form.addEventListener('input', refresh);
-        reset.addEventListener('click', () => {
-            inputs().forEach(input => { input.value = initial.get(input); });
-            refresh();
-        });
-        refresh();
-
-        add.addEventListener('click', () => openFormDialog(vehicleTypeDialog, vehicleTypeForm));
-        form.addEventListener('submit', async event => {
-            event.preventDefault();
-            save.disabled = true;
-            try {
-                const commissions = inputs().map(input => ({vehicle_type: input.dataset.vehicleType, amount: input.value}));
-                await request('admin/commission/update.php', {method: 'POST', body: {commissions}});
-                msg('Ride commission saved.');
-                await load();
-            } catch (error) {
-                msg(error.message, true);
-                refresh();
-            }
-        });
-
-        /* ---------- Archive: Currently set ---------- */
+        /* ---------- Commission modal content ---------- */
+        renderCommission(settings.commission, keepEdits);
         commissionArchiveBody.replaceChildren(
             table(
                 ['Vehicle type', 'Commission per ride', 'Last change', 'Changed by'],
@@ -859,66 +1140,60 @@
             )
         );
 
-        /* ---------- Top-up receive accounts card ---------- */
-        const receiveAccountSection = el('section', undefined, 'card setter-card setter-card-compact');
-        const receiveAccountHeader = el('div', undefined, 'setter-card-header');
-        const receiveAccountHeading = el('div');
-        receiveAccountHeading.append(
-            el('h3', 'Top-up receive accounts'),
-            el('p', 'Accounts saved here appear in the Rider and Commuter top-up forms.')
-        );
-        const receiveAccountActions = el('div', undefined, 'setter-header-actions');
-        const viewAccounts = el('button', 'View accounts', 'button button-soft');
-        viewAccounts.type = 'button';
-        viewAccounts.addEventListener('click', () => accountsArchiveDialog.showModal());
-        const addAccount = el('button', '+ Add account', 'button button-soft');
-        addAccount.type = 'button';
-        addAccount.addEventListener('click', () => openFormDialog(accountAddDialog, accountAddForm));
-        receiveAccountActions.append(viewAccounts, addAccount);
-        receiveAccountHeader.append(receiveAccountHeading, receiveAccountActions);
-        receiveAccountSection.append(receiveAccountHeader);
-
-        /* ---------- Archive: Top-up receive accounts ---------- */
-        accountsArchiveBody.replaceChildren(
+        /* ---------- Top-up accounts modal content ---------- */
+        accountsBody.replaceChildren(
             table(
                 ['Bank / service', 'Account holder', 'Account number', 'Status', 'Actions'],
-                (receiveAccounts.channels || []).map(channel => {
+                channels.map(channel => {
                     const rowActions = el('div', undefined, 'setter-row-actions');
                     const edit = el('button', 'Edit', 'button button-soft');
                     edit.type = 'button';
-                    edit.addEventListener('click', () => runOutside(accountsArchiveDialog, () => editReceiveAccount(channel)));
+                    edit.addEventListener('click', () => runOutside(accountsDialog, () => editReceiveAccount(channel)));
                     const remove = el('button', 'Delete', 'button button-danger');
                     remove.type = 'button';
                     remove.disabled = channel.status !== 'Active';
                     remove.title = remove.disabled ? 'This account is already inactive' : 'Deactivate account';
-                    remove.addEventListener('click', () => runOutside(accountsArchiveDialog, () => deleteReceiveAccount(channel)));
+                    remove.addEventListener('click', () => runOutside(accountsDialog, () => deleteReceiveAccount(channel)));
                     rowActions.append(edit, remove);
                     return [channel.name, channel.account_name, channel.account_number, channel.status, rowActions];
                 })
             )
         );
 
-        /* ---------- Dashboard customization card ---------- */
-        const customizationSection = el('section', undefined, 'card setter-card setter-card-compact');
-        const customizationHeader = el('div', undefined, 'setter-card-header');
-        const customizationHeading = el('div');
-        customizationHeading.append(
-            el('h3', 'Dashboard customization'),
-            el('p', 'Control the accent color and appearance of the Rider and Commuter dashboards.')
+        /* ---------- Cards on the page ---------- */
+        const typeCount = settings.commission.length;
+        const activeCount = channels.filter(channel => channel.status === 'Active').length;
+
+        const customizationCard = summaryCard(
+            'Dashboard customization',
+            'Control the accent color and appearance of the Rider and Commuter dashboards.',
+            '',
+            'Customize',
+            () => {
+                renderCustomization(dashboardCustomization.customization);
+                customizationDialog.showModal();
+            }
         );
-        const customizationActions = el('div', undefined, 'setter-header-actions');
-        const openCustomization = el('button', 'Customize', 'button button-soft');
-        openCustomization.type = 'button';
-        openCustomization.addEventListener('click', () => {
-            renderCustomization(dashboardCustomization.customization);
-            customizationDialog.showModal();
-        });
-        customizationActions.append(openCustomization);
-        customizationHeader.append(customizationHeading, customizationActions);
-        customizationSection.append(customizationHeader);
+        const commissionCard = summaryCard(
+            'Commission per ride',
+            'Both the Rider and Commuter are charged this amount when a ride is accepted.',
+            `${typeCount} vehicle ${typeCount === 1 ? 'type' : 'types'}`,
+            'Set commission',
+            openCommission
+        );
+        const accountsCard = summaryCard(
+            'Top-up receive accounts',
+            'Accounts saved here appear in the Rider and Commuter top-up forms.',
+            `${activeCount} active of ${channels.length} ${channels.length === 1 ? 'account' : 'accounts'}`,
+            'Manage accounts',
+            () => {
+                accountsNotice.hidden = true;
+                accountsDialog.showModal();
+            }
+        );
 
         const stack = el('div', undefined, 'setter-stack');
-        stack.append(customizationSection, form, receiveAccountSection);
+        stack.append(customizationCard, commissionCard, accountsCard);
         content.replaceChildren(stack);
     }
 
@@ -927,7 +1202,7 @@
         button.addEventListener('click', () => button.closest('dialog').close());
     });
 
-    // Archive dialogs close when the dimmed area outside them is clicked.
+    // Dialogs marked data-backdrop-close close when the dimmed area outside them is clicked.
     document.querySelectorAll('dialog[data-backdrop-close]').forEach(dialog => {
         let pressedOutside = false;
         const isOutside = event => {
@@ -953,8 +1228,8 @@
             await request('admin/vehicle-types/create.php', {method: 'POST', body: {name: String(data.get('name') || '').trim()}});
             vehicleTypeForm.reset();
             vehicleTypeDialog.close();
-            msg('Vehicle type added with a PHP 0.00 commission.');
-            await load();
+            flashNotice(commissionNotice, 'Vehicle type added with a PHP 0.00 commission.');
+            await load({keepEdits: true});
         } catch (error) {
             dialogError(vehicleTypeForm, error.message);
         } finally {
@@ -964,6 +1239,7 @@
 
     const accountNumberInput = accountAddForm.elements.account_number;
     accountNumberInput.addEventListener('input', () => { accountNumberInput.value = digitsOnly(accountNumberInput.value); });
+    document.getElementById('account-add-open').addEventListener('click', () => openFormDialog(accountAddDialog, accountAddForm));
     document.getElementById('account-add-cancel').addEventListener('click', () => accountAddDialog.close());
     accountAddForm.addEventListener('submit', async event => {
         event.preventDefault();
@@ -986,8 +1262,8 @@
             });
             accountAddForm.reset();
             accountAddDialog.close();
-            msg('Top-up account added and made available to Riders and Commuters.');
-            await load();
+            flashNotice(accountsNotice, 'Top-up account added and made available to Riders and Commuters.');
+            await load({keepEdits: true});
         } catch (error) {
             dialogError(accountAddForm, error.message);
         } finally {

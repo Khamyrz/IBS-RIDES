@@ -19,24 +19,26 @@
         .ceo-setter-shortcut:hover,.ceo-setter-shortcut:focus-visible{background:var(--primary-dark);color:#fff;transform:translateY(-2px)}
         .ceo-setter-shortcut svg{width:25px;height:25px}
         .ceo-rider-fields{display:contents}.ceo-rider-fields[hidden]{display:none}
-        .account-grid{display:grid;gap:12px}.account-grid-toolbar,.account-grid-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-        .account-grid-toolbar label{display:flex;align-items:center;gap:8px}.account-grid-toolbar select{width:auto;min-width:76px;padding:7px 9px}
-        .account-grid-search{display:flex;align-items:center;gap:8px}.account-grid-search input{width:min(280px,62vw);padding:8px 10px}
+        .account-grid{display:grid;gap:8px}.account-grid-toolbar,.account-grid-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+        .account-grid-toolbar label{display:flex;align-items:center;gap:8px}.account-grid-toolbar select{width:auto;min-width:76px;padding:5px 8px}
+        .account-grid-search{display:flex;align-items:center;gap:8px}.account-grid-search input{width:min(280px,62vw);padding:6px 10px}
         .ceo-create-account-button{justify-self:start;width:auto;min-height:36px;padding:7px 12px}
-        #ceo-content>.card{padding:14px}
-        .account-table{width:100%;min-width:900px;table-layout:fixed;font-size:11px;font-variant-numeric:tabular-nums}
-        .account-table th{padding:6px 5px;background:#edf3f1;font-size:9px;white-space:normal;overflow-wrap:anywhere}
-        .account-table td{padding:6px 5px;overflow-wrap:anywhere}
+        #ceo-content>.card{padding:10px 12px}
+        #ceo-content>.card>h3{margin:0 0 8px}
+        .account-grid .table-wrap{margin:0}
+        .account-table{width:100%;min-width:900px;table-layout:fixed;border-collapse:collapse;border-spacing:0;font-size:11px;line-height:1.25;font-variant-numeric:tabular-nums}
+        .account-table th{padding:4px 5px;background:#edf3f1;font-size:9px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+        .account-table td{padding:3px 5px;overflow-wrap:anywhere;vertical-align:middle}
         .account-table th:nth-child(1){width:4%}.account-table th:nth-child(2){width:10%}.account-table th:nth-child(3){width:18%}
         .account-table th:nth-child(4){width:24%}.account-table th:nth-child(5){width:12%}.account-table th:nth-child(6){width:12%}
         .account-table th:nth-child(7){width:20%}
         .account-table tbody tr:nth-child(even){background:#f7faf9}.account-table tbody tr:hover{background:#edf5f2}
-        .account-table .row-actions{gap:4px}.account-table .row-actions .button{min-height:28px;padding:4px 6px;font-size:10px}
-        .account-table .ceo-status-form{flex-wrap:wrap;gap:4px}
-        .account-table .ceo-status-form select{width:78px;min-width:0;padding:5px 4px;font-size:10px}
+        .account-table .row-actions{gap:3px}.account-table .row-actions .button{min-height:24px;padding:2px 6px;font-size:10px;line-height:1.2}
+        .account-table .ceo-status-form{flex-wrap:wrap;gap:3px}
+        .account-table .ceo-status-form select{width:78px;min-width:0;padding:3px 4px;font-size:10px}
         .account-sort{padding:0;border:0;background:transparent;color:inherit;font-size:inherit;font-weight:800;letter-spacing:inherit;text-transform:inherit}
         .account-sort:focus-visible,.account-page-button:focus-visible{outline:3px solid rgb(18 75 72 / 28%);outline-offset:3px}
-        .account-grid-count{margin:0;color:var(--muted);font-size:13px}.account-pagination{display:flex;gap:6px}.account-pagination .button{min-height:34px;padding:6px 11px}
+        .account-grid-count{margin:0;color:var(--muted);font-size:13px}.account-pagination{display:flex;align-items:center;gap:6px}.account-pagination .button{min-height:30px;padding:4px 10px}
         #ceo-account-info-dialog{width:min(620px,calc(100vw - 32px));max-height:88vh}.account-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.account-info-grid label{display:grid;gap:6px}.account-info-grid label.full{grid-column:1/-1}.account-info-grid input{width:100%;padding:9px 10px}.account-info-view{display:grid;grid-template-columns:160px minmax(0,1fr);gap:10px 14px}.account-info-view dt{font-weight:800}.account-info-view dd{margin:0;overflow-wrap:anywhere}@media(max-width:520px){.account-info-grid{grid-template-columns:1fr}.account-info-view{grid-template-columns:120px minmax(0,1fr)}}
         .account-pagination .button:disabled{cursor:not-allowed;opacity:.5}
         @media(max-width:760px){.account-grid-toolbar{align-items:stretch}.account-grid-search{width:100%}.account-grid-search input{width:100%}.account-grid-toolbar label{justify-content:space-between}}
