@@ -476,29 +476,10 @@ extension _RiderDashboardView on _RoleHomeState {
               ),
             ),
 
-            if (activeRide == null &&
-                _finishedRide == null &&
-                !_thirdPersonViewActive)
+            if (activeRide == null && !_thirdPersonViewActive)
               Positioned.fill(
                 child: _interceptMapPointers(
                   _buildRiderIdleDashboardSheet(context),
-                ),
-              ),
-
-            if (activeRide == null && _finishedRide != null)
-              Positioned(
-                left: 12,
-                right: 12,
-                bottom: MediaQuery.of(context).padding.bottom + 16,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildRideSuccessCard(),
-                    if (_finishedRide?['rider_rating'] != null) ...[
-                      const SizedBox(height: 8),
-                      _riderReceivedRatingCard(_finishedRide!),
-                    ],
-                  ],
                 ),
               ),
 
@@ -1087,13 +1068,6 @@ extension _RiderDashboardView on _RoleHomeState {
     );
   }
 
-  List<(String, bool)> get _riderProgressSteps => [
-    ('Approved', _approved),
-    ('Online', _online),
-    ('Available', _available),
-    ('Requests', _nearbyRequests.isNotEmpty),
-  ];
-
   String _riderStatusPillText(Map<String, dynamic> activeRide) {
     return switch (activeRide['status']) {
       'Scheduled' =>
@@ -1562,6 +1536,1176 @@ extension _RiderDashboardView on _RoleHomeState {
       ],
     );
   }
+
+  // ---------------------------------------------------------------------------
+  // RIDER IDLE DASHBOARD (rider-dashboard.mp4 19-25s)
+  // ---------------------------------------------------------------------------
+
+  String _riderTimeGreeting() {
+    final hour = DateTime.now().hour;
+    final rawFirst = widget.user['first_name'];
+    final firstName = rawFirst is String && rawFirst.trim().isNotEmpty
+        ? rawFirst.trim()
+        : (_displayName.isEmpty ? 'Rider' : _displayName.split(' ').first);
+    final part = hour < 12
+        ? 'Good morning'
+        : hour < 18
+        ? 'Good afternoon'
+        : 'Good evening';
+    return '$part, $firstName';
+  }
+
+  String _riderShortAreaName() {
+    final raw = _riderCurrentLocationLabel?.trim() ?? '';
+    if (raw.isEmpty) return 'your area';
+    final first = raw.split(',').first.trim();
+    return first.isEmpty ? 'your area' : first;
+  }
+
+  _RiderDashboardStats _computeRiderDashboardStats() {
+    final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final dayCounts = List<int>.filled(7, 0);
+    final dayLabels = List<String>.filled(7, '');
+    const weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    for (var i = 0; i < 7; i++) {
+      final date = todayStart.subtract(Duration(days: 6 - i));
+      dayLabels[i] = weekdayNames[date.weekday - 1];
+    }
+
+    var completedFromList = 0;
+    var cancelledFromList = 0;
+    var ratingSum = 0.0;
+    var ratingCount = 0;
+
+    for (final ride in _rides) {
+      final status = normalizeRideStatus(ride['status']);
+      if (status == 'Completed') {
+        completedFromList++;
+        final stamp =
+            _parseUtcTimestamp(ride['completed_at'])?.toLocal() ??
+            _parseUtcTimestamp(ride['updated_at'])?.toLocal() ??
+            _parseUtcTimestamp(ride['created_at'])?.toLocal();
+        if (stamp != null) {
+          final rideDay = DateTime(stamp.year, stamp.month, stamp.day);
+          final diff = todayStart.difference(rideDay).inDays;
+          if (diff >= 0 && diff < 7) {
+            dayCounts[6 - diff]++;
+          }
+        }
+      } else if (status == 'Cancelled') {
+        cancelledFromList++;
+      }
+      final rating = _doubleValue(ride['rider_rating']);
+      if (rating > 0) {
+        ratingSum += rating;
+        ratingCount++;
+      }
+    }
+
+    final completed = max(_completedRideCount, completedFromList);
+    final cancelled = max(_cancelledRideCount, cancelledFromList);
+    final total = max(_rideHistoryTotalCount, max(_rides.length, completed + cancelled));
+    final closed = completed + cancelled;
+    final completionPct = closed == 0 ? 100 : ((completed / closed) * 100).round();
+    final cancellationPct = closed == 0 ? 0 : ((cancelled / closed) * 100).round();
+    final weekTrips = dayCounts.fold<int>(0, (sum, c) => sum + c);
+    final avgRating = ratingCount == 0 ? 0.0 : ratingSum / ratingCount;
+
+    return _RiderDashboardStats(
+      dayLabels: dayLabels,
+      dayCounts: dayCounts,
+      todayTrips: dayCounts[6],
+      weekTrips: weekTrips,
+      totalTrips: total,
+      completedTrips: completed,
+      completionPct: completionPct,
+      cancellationPct: cancellationPct,
+      averageRating: avgRating,
+    );
+  }
+
+  Widget _buildRiderIdleHeader(BuildContext context, {required double top}) {
+    final unread = _notifications
+        .where((message) => message['read_at'] == null)
+        .length;
+    final statusColor = !_approved
+        ? _kStateWaiting
+        : _online
+        ? _kStateVehicle
+        : _kStateOffline;
+    final statusLabel = !_approved
+        ? 'Pending approval'
+        : _online
+        ? 'Online'
+        : 'Offline';
+
+    return Container(
+      padding: EdgeInsets.fromLTRB(16, top + 10, 16, 14),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            _raisedOf(context).withValues(alpha: 0.94),
+            _raisedOf(context).withValues(alpha: 0.72),
+            _raisedOf(context).withValues(alpha: 0.0),
+          ],
+          stops: const [0.0, 0.68, 1.0],
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _riderTimeGreeting(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: _inkOf(context),
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
+                    height: 1.15,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: statusColor,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      statusLabel,
+                      style: TextStyle(
+                        color: _mutedOf(context),
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          _NotificationBell(unreadCount: unread, onTap: _openNotifications),
+          const SizedBox(width: 8),
+          _riderMenuButton(size: 44),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRiderMapAreaBadge(BuildContext context) {
+    final area = _riderShortAreaName();
+    final hasRequests = _nearbyRequests.isNotEmpty;
+    final dotColor = hasRequests
+        ? _kRiderGold
+        : _online
+        ? _kStateVehicle
+        : _kStateOffline;
+    final label = hasRequests
+        ? '${_nearbyRequests.length} nearby · $area'
+        : _online
+        ? 'Live · $area'
+        : 'Offline · $area';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+      decoration: BoxDecoration(
+        color: const Color(0xFF14181F).withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: dotColor,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(color: dotColor.withValues(alpha: 0.6), blurRadius: 6),
+              ],
+            ),
+          ),
+          const SizedBox(width: 7),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.1,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRiderIdleDashboardSheet(BuildContext context) {
+    final stats = _computeRiderDashboardStats();
+    final area = _riderShortAreaName();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? _surfaceOf(context) : const Color(0xFFFAFBFD);
+    final tenure = _accountTenureLabel(widget.user['created_at']);
+
+    return DraggableScrollableSheet(
+      initialChildSize: 0.58,
+      minChildSize: 0.26,
+      maxChildSize: 0.92,
+      snap: true,
+      snapSizes: const [0.28, 0.58, 0.92],
+      builder: (context, scrollController) {
+        return Container(
+          key: const ValueKey('rider-ride-progress'),
+          decoration: BoxDecoration(
+            color: _raisedOf(context),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: _hairlineOf(context))),
+            boxShadow: [
+              BoxShadow(
+                color: _loOf(context).withValues(alpha: isDark ? 0.45 : 0.16),
+                blurRadius: 24,
+                offset: const Offset(0, -6),
+              ),
+            ],
+          ),
+          child: ListView(
+            controller: scrollController,
+            padding: EdgeInsets.fromLTRB(
+              18,
+              10,
+              18,
+              MediaQuery.of(context).padding.bottom + 24,
+            ),
+            children: [
+              // Grab handle
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 14),
+                  decoration: BoxDecoration(
+                    color: _mutedOf(context).withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+
+              // Area headline + subtitle
+              Text(
+                _online || _nearbyRequests.isNotEmpty
+                    ? 'Busy near $area'
+                    : 'Ready near $area',
+                style: TextStyle(
+                  color: _inkOf(context),
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                _nearbyRequests.isNotEmpty
+                    ? '${_nearbyRequests.length} passenger request${_nearbyRequests.length == 1 ? '' : 's'} nearby · Tap Ride requests to accept'
+                    : _online
+                    ? 'Online and visible · ${_nearbyCommuters.length} passenger${_nearbyCommuters.length == 1 ? '' : 's'} nearby'
+                    : 'Tap Go online to start receiving nearby passenger requests',
+                style: TextStyle(
+                  color: _mutedOf(context),
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // Primary Go online / Go offline CTA
+              if (!_online)
+                SizedBox(
+                  height: 50,
+                  child: FilledButton.icon(
+                    key: const ValueKey('rider-map-go-online-button'),
+                    onPressed: _busy
+                        ? null
+                        : () {
+                            _permissionPromptUsed = false;
+                            unawaited(_changeAvailability());
+                          },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _kRiderGold,
+                      foregroundColor: _kRiderGoldInk,
+                      disabledBackgroundColor: _kRiderGold.withValues(
+                        alpha: 0.45,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.1,
+                      ),
+                    ),
+                    icon: const Icon(Icons.bolt_rounded, size: 20),
+                    label: const Text('Go online'),
+                  ),
+                )
+              else
+                Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 50,
+                        child: FilledButton.icon(
+                          onPressed: _busy
+                              ? null
+                              : () => unawaited(_goOfflineFromMenu()),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: _kStateVehicle,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            textStyle: const TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          icon: const Icon(Icons.sensors_rounded, size: 19),
+                          label: const Text('Online · Go offline'),
+                        ),
+                      ),
+                    ),
+                    if (_nearbyRequests.isNotEmpty) ...[
+                      const SizedBox(width: 10),
+                      SizedBox(
+                        height: 50,
+                        child: FilledButton(
+                          onPressed: _showRequestsSheet,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: _kRiderGold,
+                            foregroundColor: _kRiderGoldInk,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: Text(
+                            '${_nearbyRequests.length} req',
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              const SizedBox(height: 16),
+
+              // Recent completed trip banner (if within closure notice window)
+              if (_finishedRide != null) ...[
+                _buildRideSuccessCard(),
+                if (_finishedRide?['rider_rating'] != null) ...[
+                  const SizedBox(height: 8),
+                  _riderReceivedRatingCard(_finishedRide!),
+                ],
+                const SizedBox(height: 16),
+              ],
+
+              // Load balance & 7-day activity chart card (00:20 - 00:22)
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: _hairlineOf(context)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Load balance',
+                                style: TextStyle(
+                                  color: _mutedOf(context),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                '₱$_pointsBalance',
+                                style: TextStyle(
+                                  color: _inkOf(context),
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: -0.8,
+                                  height: 1.1,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    stats.todayTrips > 0
+                                        ? Icons.trending_up_rounded
+                                        : Icons.schedule_rounded,
+                                    size: 14,
+                                    color: stats.todayTrips > 0
+                                        ? _kStateVehicle
+                                        : _mutedOf(context),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      stats.todayTrips > 0
+                                          ? '${stats.todayTrips} trip${stats.todayTrips == 1 ? '' : 's'} completed today'
+                                          : 'Ready for today\'s first trip',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: stats.todayTrips > 0
+                                            ? _kStateVehicle
+                                            : _mutedOf(context),
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        InkWell(
+                          onTap: () => _selectTab(_kNavLoad),
+                          borderRadius: BorderRadius.circular(10),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 4,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'Week ${stats.weekTrips} trips',
+                                  style: TextStyle(
+                                    color: _inkOf(context),
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(width: 2),
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 16,
+                                  color: _mutedOf(context),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    _RiderWeeklyBarChart(
+                      labels: stats.dayLabels,
+                      counts: stats.dayCounts,
+                    ),
+                    const SizedBox(height: 14),
+                    const _IoSeparator(),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        _RiderSummaryStat(
+                          label: 'Trips',
+                          value: '${stats.totalTrips}',
+                        ),
+                        _RiderSummaryStat(
+                          label: 'Completed',
+                          value: '${stats.completedTrips}',
+                        ),
+                        _RiderSummaryStat(
+                          label: 'Nearby',
+                          value: '${_nearbyRequests.length}',
+                          alignEnd: true,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Milestones / Quests this week (00:23)
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Milestones this week',
+                      style: TextStyle(
+                        color: _inkOf(context),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => _selectTab(_kNavHistory),
+                    style: TextButton.styleFrom(
+                      foregroundColor: _mutedOf(context),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      minimumSize: const Size(0, 32),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Text(
+                      'See all',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: _hairlineOf(context)),
+                ),
+                child: Column(
+                  children: [
+                    _RiderMilestoneRow(
+                      icon: Icons.emoji_events_outlined,
+                      title: 'Complete 5 trips',
+                      current: stats.weekTrips,
+                      target: 5,
+                    ),
+                    const _IoSeparator(),
+                    _RiderMilestoneRow(
+                      icon: Icons.bolt_rounded,
+                      title: 'Complete 15 trips',
+                      current: stats.weekTrips,
+                      target: 15,
+                    ),
+                    const _IoSeparator(),
+                    _RiderMilestoneRow(
+                      icon: Icons.local_fire_department_outlined,
+                      title: 'Complete 30 trips',
+                      current: stats.weekTrips,
+                      target: 30,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Your standing (00:24)
+              Text(
+                'Your standing',
+                style: TextStyle(
+                  color: _inkOf(context),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: _hairlineOf(context)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _RiderStandingColumn(
+                            label: 'Rating',
+                            value: stats.averageRating > 0
+                                ? stats.averageRating.toStringAsFixed(2)
+                                : 'New',
+                            showStar: true,
+                          ),
+                        ),
+                        Container(
+                          width: 1,
+                          height: 36,
+                          color: _hairlineOf(context),
+                        ),
+                        Expanded(
+                          child: _RiderStandingColumn(
+                            label: 'Completion',
+                            value: '${stats.completionPct}%',
+                          ),
+                        ),
+                        Container(
+                          width: 1,
+                          height: 36,
+                          color: _hairlineOf(context),
+                        ),
+                        Expanded(
+                          child: _RiderStandingColumn(
+                            label: 'Cancellation',
+                            value: '${stats.cancellationPct}%',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    const _IoSeparator(),
+                    const SizedBox(height: 10),
+                    Text(
+                      '${stats.totalTrips} lifetime trip${stats.totalTrips == 1 ? '' : 's'} · ${tenure ?? 'Rider account'}',
+                      style: TextStyle(
+                        color: _mutedOf(context),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Ways to earn (00:24)
+              Text(
+                'Ways to earn',
+                style: TextStyle(
+                  color: _inkOf(context),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _RiderWayCard(
+                      imageAsset: 'assets/motorider.png',
+                      fallbackIcon: Icons.two_wheeler_rounded,
+                      title: 'Ride requests',
+                      subtitle: _nearbyRequests.isEmpty
+                          ? 'Passengers'
+                          : '${_nearbyRequests.length} nearby',
+                      onTap: _showRequestsSheet,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _RiderWayCard(
+                      imageAsset: 'assets/reserve.png',
+                      fallbackIcon: Icons.calendar_month_rounded,
+                      title: 'Scheduled rides',
+                      subtitle: 'Bookings',
+                      onTap: _showBookingsCalendar,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+const Color _kRiderGold = Color(0xFFF5A623);
+const Color _kRiderGoldInk = Color(0xFF14171D);
+
+class _RiderDashboardStats {
+  const _RiderDashboardStats({
+    required this.dayLabels,
+    required this.dayCounts,
+    required this.todayTrips,
+    required this.weekTrips,
+    required this.totalTrips,
+    required this.completedTrips,
+    required this.completionPct,
+    required this.cancellationPct,
+    required this.averageRating,
+  });
+
+  final List<String> dayLabels;
+  final List<int> dayCounts;
+  final int todayTrips;
+  final int weekTrips;
+  final int totalTrips;
+  final int completedTrips;
+  final int completionPct;
+  final int cancellationPct;
+  final double averageRating;
+}
+
+class _RiderWeeklyBarChart extends StatefulWidget {
+  const _RiderWeeklyBarChart({required this.labels, required this.counts});
+
+  final List<String> labels;
+  final List<int> counts;
+
+  @override
+  State<_RiderWeeklyBarChart> createState() => _RiderWeeklyBarChartState();
+}
+
+class _RiderWeeklyBarChartState extends State<_RiderWeeklyBarChart> {
+  int _selected = 6;
+
+  @override
+  Widget build(BuildContext context) {
+    final maxCount = widget.counts.fold<int>(0, max);
+    final ceiling = max(4, ((maxCount + 1) ~/ 2) * 2);
+    final avg =
+        widget.counts.fold<int>(0, (sum, c) => sum + c) / widget.counts.length;
+    final avgRatio = (avg / ceiling).clamp(0.0, 1.0);
+    final selectedIndex = _selected.clamp(0, widget.counts.length - 1);
+    final selectedCount = widget.counts[selectedIndex];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: 126,
+          child: Stack(
+            children: [
+              // Subtle horizontal grid lines + right scale ticks
+              Positioned.fill(
+                bottom: 24,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _gridLine(context, '$ceiling'),
+                    _gridLine(context, '${ceiling ~/ 2}'),
+                    _gridLine(context, '0'),
+                  ],
+                ),
+              ),
+              // Average baseline marker
+              if (avg > 0)
+                Positioned(
+                  left: 0,
+                  right: 26,
+                  bottom: 24 + avgRatio * 74,
+                  child: Container(
+                    height: 1,
+                    color: _mutedOf(context).withValues(alpha: 0.35),
+                  ),
+                ),
+              // Interactive bars
+              Positioned.fill(
+                right: 28,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (var i = 0; i < widget.counts.length; i++)
+                      Expanded(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => setState(() => _selected = i),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              if (i == selectedIndex)
+                                Container(
+                                  margin: const EdgeInsets.only(bottom: 5),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF14181F),
+                                    borderRadius: BorderRadius.circular(7),
+                                  ),
+                                  child: Text(
+                                    '$selectedCount',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                )
+                              else
+                                const SizedBox(height: 23),
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 220),
+                                curve: Curves.easeOutCubic,
+                                width: 20,
+                                height: max(
+                                  8.0,
+                                  (widget.counts[i] / ceiling).clamp(0.0, 1.0) *
+                                      74.0,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: i == selectedIndex
+                                      ? _kRiderGold
+                                      : _kRiderGold.withValues(alpha: 0.32),
+                                  borderRadius: const BorderRadius.vertical(
+                                    top: Radius.circular(6),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 7),
+                              Text(
+                                widget.labels[i],
+                                style: TextStyle(
+                                  color: i == selectedIndex
+                                      ? _inkOf(context)
+                                      : _mutedOf(context),
+                                  fontSize: 10.5,
+                                  fontWeight: i == selectedIndex
+                                      ? FontWeight.w800
+                                      : FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Container(
+              width: 14,
+              height: 2,
+              decoration: BoxDecoration(
+                color: _mutedOf(context).withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              '7-day average (${avg.toStringAsFixed(1)} trips/day)',
+              style: TextStyle(
+                color: _mutedOf(context),
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _gridLine(BuildContext context, String tick) => Row(
+    children: [
+      Expanded(
+        child: Container(
+          height: 1,
+          color: _hairlineOf(context).withValues(alpha: 0.7),
+        ),
+      ),
+      const SizedBox(width: 6),
+      SizedBox(
+        width: 20,
+        child: Text(
+          tick,
+          textAlign: TextAlign.right,
+          style: TextStyle(
+            color: _mutedOf(context),
+            fontSize: 9.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class _RiderSummaryStat extends StatelessWidget {
+  const _RiderSummaryStat({
+    required this.label,
+    required this.value,
+    this.alignEnd = false,
+  });
+
+  final String label;
+  final String value;
+  final bool alignEnd;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Column(
+      crossAxisAlignment: alignEnd
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            color: _mutedOf(context),
+            fontSize: 11.5,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          value,
+          style: TextStyle(
+            color: _inkOf(context),
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.2,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _RiderMilestoneRow extends StatelessWidget {
+  const _RiderMilestoneRow({
+    required this.icon,
+    required this.title,
+    required this.current,
+    required this.target,
+  });
+
+  final IconData icon;
+  final String title;
+  final int current;
+  final int target;
+
+  @override
+  Widget build(BuildContext context) {
+    final done = current >= target;
+    final progress = (current / target).clamp(0.0, 1.0);
+    final remaining = max(0, target - current);
+    final tone = done ? _kStateVehicle : _kRiderGold;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: tone.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Icon(icon, size: 19, color: tone),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: TextStyle(
+                          color: _inkOf(context),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      done ? 'Done' : '$current/$target',
+                      style: TextStyle(
+                        color: done ? _kStateVehicle : _kRiderGold,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 7),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 6,
+                    color: tone,
+                    backgroundColor: _hairlineOf(context),
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  done
+                      ? 'Weekly milestone completed'
+                      : '$remaining more trip${remaining == 1 ? '' : 's'} to reach goal',
+                  style: TextStyle(
+                    color: _mutedOf(context),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RiderStandingColumn extends StatelessWidget {
+  const _RiderStandingColumn({
+    required this.label,
+    required this.value,
+    this.showStar = false,
+  });
+
+  final String label;
+  final String value;
+  final bool showStar;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Text(
+        label,
+        style: TextStyle(
+          color: _mutedOf(context),
+          fontSize: 11.5,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      const SizedBox(height: 4),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              color: _inkOf(context),
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.3,
+            ),
+          ),
+          if (showStar) ...[
+            const SizedBox(width: 3),
+            const Icon(Icons.star_rounded, size: 17, color: _kRiderGold),
+          ],
+        ],
+      ),
+    ],
+  );
+}
+
+class _RiderWayCard extends StatelessWidget {
+  const _RiderWayCard({
+    required this.imageAsset,
+    required this.fallbackIcon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final String imageAsset;
+  final IconData fallbackIcon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => _IoCard(
+    radius: 18,
+    onTap: onTap,
+    padding: const EdgeInsets.all(14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Center(
+          child: SizedBox(
+            height: 54,
+            child: Image.asset(
+              imageAsset,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) =>
+                  Icon(fallbackIcon, size: 34, color: _inkOf(context)),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: _inkOf(context),
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.2,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          subtitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: _mutedOf(context),
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// The Rider's own map-view setting, kept on the device the same way the map

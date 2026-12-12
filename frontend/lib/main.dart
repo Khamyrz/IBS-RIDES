@@ -3576,7 +3576,9 @@ class _RoleHomeState extends State<RoleHome>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _photoPath = widget.user['photo_path'] as String?;
-    _navIndex = widget.initialTab;
+    _navIndex = _role == 'CLP' && widget.initialTab == _kNavOverview
+        ? _kNavHome
+        : widget.initialTab;
     _visitedTabs.add(_navIndex);
     unawaited(_initializeDashboard());
   }
@@ -8526,22 +8528,27 @@ class _RoleHomeState extends State<RoleHome>
   /// bar stays visible and the selected tab keeps its highlight.
   void _selectTab(int index) {
     if (!mounted) return;
+    final targetIndex = _role == 'CLP' && index == _kNavOverview
+        ? _kNavHome
+        : index;
     final mustCloseCommuterFavorites =
-        _role == 'CLB' && index == _kNavOverview && _commuterFavoritesVisible;
-    if (_navIndex == index && !mustCloseCommuterFavorites) {
-      if (index == _kNavHistory) unawaited(_refresh(silent: true));
+        _role == 'CLB' &&
+        targetIndex == _kNavOverview &&
+        _commuterFavoritesVisible;
+    if (_navIndex == targetIndex && !mustCloseCommuterFavorites) {
+      if (targetIndex == _kNavHistory) unawaited(_refresh(silent: true));
       return;
     }
-    if (index != _kNavHome) _destinationFocusNode.unfocus();
-    if (index != _kNavOverview) _overviewDestinationFocusNode.unfocus();
+    if (targetIndex != _kNavHome) _destinationFocusNode.unfocus();
+    if (targetIndex != _kNavOverview) _overviewDestinationFocusNode.unfocus();
     setState(() {
-      _navIndex = index;
-      _visitedTabs.add(index);
-      if (index != _kNavOverview || mustCloseCommuterFavorites) {
+      _navIndex = targetIndex;
+      _visitedTabs.add(targetIndex);
+      if (targetIndex != _kNavOverview || mustCloseCommuterFavorites) {
         _commuterFavoritesVisible = false;
       }
     });
-    if (index == _kNavHistory) {
+    if (targetIndex == _kNavHistory) {
       unawaited(_refresh(silent: true));
     }
     // Opening a thread is what reads it, so the separate counter poll stands
@@ -14417,6 +14424,8 @@ class _MobileNavBar extends StatelessWidget {
         ];
     final effectiveSelectedIndex = favoritesVisible
         ? _kNavFavorites
+        : !isCommuter && selectedIndex == _kNavHome
+        ? _kNavOverview
         : selectedIndex;
 
     return Material(
