@@ -1,13 +1,10 @@
 
-name: Deploy IBS-RIDES Backend to cPanel
+name: Deploy Laravel to cPanel
 
 on:
   push:
     branches:
       - main
-    paths:
-      - 'backend/**'
-      - '.github/workflows/main.yml'
   workflow_dispatch:
 
 concurrency:
@@ -19,141 +16,92 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Deploy backend to cPanel
+      - name: Deploy through SSH
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.CPANEL_HOST }}
           username: ${{ secrets.CPANEL_USER }}
           key: ${{ secrets.CPANEL_SSH_KEY }}
-          port: 22
-          timeout: 30s
-          command_timeout: 20m
-
           script: |
-            set -Ee
+            set -e
 
-            export PATH="$HOME/bin:/opt/cpanel/ea-php82/root/usr/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
-
-            REPO_DIR="$HOME/public_html"
             APP_DIR="$HOME/public_html"
-            BACKUP_DIR="$HOME/deploy-backups"
-            COMPOSER="$HOME/bin/composer"
+            BACKUP="$HOME/deploy-backups/ibs-rides"
+            DEPLOY_TMP="$(mktemp -d)"
 
-            echo "================================"
-            echo "IBS-RIDES BACKEND DEPLOYMENT"
-            echo "================================"
+            mkdir -p "$BACKUP"
 
-            # Verify current Git repository
-            if [ ! -d "$REPO_DIR/.git" ]; then
-              echo "ERROR: Git repository not found."
-              exit 1
-            fi
-
-            cd "$REPO_DIR"
-
-            # Verify backend source
-            if [ ! -f backend/artisan ] || [ ! -f backend/composer.json ]; then
-              echo "ERROR: backend source not found."
-              exit 1
-            fi
-
-            # Verify Composer
-            if [ ! -x "$COMPOSER" ]; then
-              COMPOSER="$(command -v composer || true)"
-            fi
-
-            if [ -z "$COMPOSER" ] || [ ! -x "$COMPOSER" ]; then
-              echo "ERROR: Composer unavailable."
-              exit 1
-            fi
-
-            echo "PHP:"
-            php -v
-
-            echo "Composer:"
-            "$COMPOSER" --version
-
-            # Preserve production environment and user data
-            mkdir -p "$BACKUP_DIR"
-
-            ENV_BACKUP="$(mktemp "$BACKUP_DIR/env.XXXXXX")"
-            STORAGE_BACKUP="$(mktemp -d "$BACKUP_DIR/storage.XXXXXX")"
-
-            if [ -f "$APP_DIR/.env" ]; then
-              cp -p "$APP_DIR/.env" "$ENV_BACKUP"
-            fi
-
-            if [ -d "$APP_DIR/storage" ]; then
-              cp -a "$APP_DIR/storage/." "$STORAGE_BACKUP/"
-            fi
-
-            restore_data() {
-              if [ -f "$ENV_BACKUP" ]; then
-                cp -p "$ENV_BACKUP" "$APP_DIR/.env"
+            cleanup() {
+              if [ -f "$BACKUP/.env" ]; then
+                cp -a "$BACKUP/.env" "$APP_DIR/.env"
               fi
-
-              if [ -d "$STORAGE_BACKUP" ]; then
-                mkdir -p "$APP_DIR/storage"
-                cp -a "$STORAGE_BACKUP/." "$APP_DIR/storage/"
+              if [ -d "$BACKUP/storage" ]; then
+                rm -rf "$APP_DIR/storage"
+                cp -a "$BACKUP/storage" "$APP_DIR/storage"
               fi
-
-              rm -f "$ENV_BACKUP"
-              rm -rf "$STORAGE_BACKUP"
+              if [ -d "$BACKUP/uploads" ]; then
+                mkdir -p "$APP_DIR/public/api"
+                rm -rf "$APP_DIR/public/api/uploads"
+                cp -a "$BACKUP/uploads" "$APP_DIR/public/api/uploads"
+              fi
+              rm -rf "$DEPLOY_TMP"
             }
-
-            trap restore_data EXIT
-
-            # Fetch latest source
-            echo "Fetching GitHub updates..."
-
-            git fetch origin main
-
-            # Export only backend into a temporary directory
-            DEPLOY_TMP="$(mktemp -d "$HOME/backend-deploy.XXXXXX")"
-
-            git archive origin/main backend | tar -x -C "$DEPLOY_TMP"
-
-            SOURCE_DIR="$DEPLOY_TMP/backend"
-
-            if [ ! -f "$SOURCE_DIR/artisan" ] || [ ! -f "$SOURCE_DIR/composer.json" ]; then
-              echo "ERROR: Invalid Laravel backend source."
-              exit 1
-            fi
-
-            # Deploy backend files into public_html
-            echo "Deploying backend files..."
-
-            cp -a "$SOURCE_DIR/." "$APP_DIR/"
-
-            # Restore production data
-            restore_data
-            trap - EXIT
-
-            rm -rf "$DEPLOY_TMP"
+            trap cleanup EXIT
 
             cd "$APP_DIR"
 
-            # Install dependencies
-            echo "Installing Composer dependencies..."
+            test -d .git
+            git fetch origin main
 
-            "$COMPOSER" install \
+            git cat-file -e origin/main:artisan
+            git cat-file -e origin/main:composer.json
+            git cat-file -e origin/main:composer.lock
+
+            # Back up production data
+            cp -a .env "$BACKUP/.env"
+            rm -rf "$BACKUP/storage" "$BACKUP/uploads"
+            cp -a storage "$BACKUP/storage"
+
+            if [ -d public/api/uploads ]; then
+              cp -a public/api/uploads "$BACKUP/uploads"
+            fi
+
+            mkdir -p "$DEPLOY_TMP/source"
+            git archive --format=tar origin/main | tar -xf - -C "$DEPLOY_TMP/source"
+
+            # Copy Laravel source files
+            cp -a "$DEPLOY_TMP/source/." "$APP_DIR/"
+
+            # Restore production data
+            cp -a "$BACKUP/.env" "$APP_DIR/.env"
+            rm -rf "$APP_DIR/storage"
+            cp -a "$BACKUP/storage" "$APP_DIR/storage"
+
+            if [ -d "$BACKUP/uploads" ]; then
+              mkdir -p "$APP_DIR/public/api"
+              rm -rf "$APP_DIR/public/api/uploads"
+              cp -a "$BACKUP/uploads" "$APP_DIR/public/api/uploads"
+            fi
+
+            # Install production dependencies
+            PHP="/opt/cpanel/ea-php82/root/usr/bin/php"
+            COMPOSER="$HOME/bin/composer"
+
+            export PATH="/opt/cpanel/ea-php82/root/usr/bin:$HOME/bin:$PATH"
+
+            test -x "$PHP"
+            test -f "$COMPOSER"
+
+            "$PHP" "$COMPOSER" install \
               --no-dev \
               --prefer-dist \
               --optimize-autoloader \
               --no-interaction
 
-            # Verify autoloader
             test -f vendor/autoload.php
 
-            # Laravel cache
-            echo "Clearing Laravel caches..."
+            "$PHP" artisan optimize:clear
+            "$PHP" artisan view:cache
+            "$PHP" artisan --version
 
-            php artisan optimize:clear
-
-            echo "Building view cache..."
-
-            php artisan view:cache
-
-            echo "================================"
-            echo "DEPLOYMENT SUCCESSFUL"
-            echo "================================"
+            echo "IBS-RIDES deployment completed successfully."
