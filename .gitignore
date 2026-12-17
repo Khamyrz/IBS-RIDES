@@ -1,5 +1,6 @@
 *.log
 
+.env
 
 .DS_Store
 .env.backup
@@ -23,36 +24,8 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/storage/logs
+/storage/framework/cache
+/storage/framework/sessions
+/storage/framework/views
 
-
-# EXCLUDE FRONTEND
-/frontend/
-
-# Laravel environment
-/backend/.env
-/backend/.env.*
-!/backend/.env.example
-
-# Laravel dependencies
-/backend/vendor/
-
-# Laravel cache and generated files
-/backend/bootstrap/cache/*
-!/backend/bootstrap/cache/.gitignore
-
-/backend/storage/*.key
-/backend/storage/framework/cache/*
-/backend/storage/framework/sessions/*
-/backend/storage/framework/views/*
-/backend/storage/logs/*
-
-# Node dependencies and builds
-/node_modules/
-/dist/
-/build/
-
-# IDE and OS
-.idea/
-.vscode/
-.DS_Store
-Thumbs.db
