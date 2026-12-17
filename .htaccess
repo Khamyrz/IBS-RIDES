@@ -1,0 +1,20 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Keep admin assets reachable when the backend directory is the web root.
+    RewriteRule ^admin/(.+\.(?:css|js))$ public/admin/$1 [L]
+
+    # Let Laravel handle the admin pages instead of returning a web-server 404.
+    RewriteRule ^admin(?:/|$) public/index.php [L]
+
+    # /api is a Laravel route. Its public directory would otherwise shadow the front controller.
+    RewriteRule ^api/?$ public/index.php [L]
+
+    RewriteRule ^$ public/index.php [L]
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+Options -Indexes
