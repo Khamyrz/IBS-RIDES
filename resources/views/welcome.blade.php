@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
     <meta name="theme-color" content="#0a2342">
     <meta name="description" content="Ibs-Rides is the community ride hailing service from Assurances & Communities. Passengers and riders moving together.">
     <title>Ibs-Rides Community Ride Hailing by Assurances &amp; Communities</title>
@@ -1441,6 +1441,42 @@
             window.addEventListener('resize', measure);
             window.addEventListener('load', measure);
             measure();
+        })();
+    </script>
+
+    <script>
+        (function () {
+            document.addEventListener('contextmenu', function (event) {
+                event.preventDefault();
+            });
+
+            document.addEventListener('keydown', function (event) {
+                var key = event.key.toLowerCase();
+                var modifier = event.ctrlKey || event.metaKey;
+                var devToolsShortcut = modifier && event.shiftKey && ['i', 'j', 'c', 'k'].includes(key);
+                var viewSourceShortcut = modifier && key === 'u';
+                var zoomKey = ['+', '=', '-', '0'].includes(key) || ['numpadadd', 'numpadsubtract', 'numpad0'].includes(event.code.toLowerCase());
+                var zoomShortcut = modifier && zoomKey;
+
+                if (event.key === 'F12' || devToolsShortcut || viewSourceShortcut || zoomShortcut) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+            }, true);
+
+            document.addEventListener('wheel', function (event) {
+                if (event.ctrlKey || event.metaKey) event.preventDefault();
+            }, { passive: false });
+
+            document.addEventListener('touchmove', function (event) {
+                if (event.touches.length > 1) event.preventDefault();
+            }, { passive: false });
+
+            ['gesturestart', 'gesturechange'].forEach(function (gesture) {
+                document.addEventListener(gesture, function (event) {
+                    event.preventDefault();
+                });
+            });
         })();
     </script>
 

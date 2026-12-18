@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
   <title>{{ $pageTitle }}</title>
   <style nonce="{{ request()->attributes->get('cspNonce') }}">
 :root {
@@ -2942,5 +2942,37 @@ document.addEventListener('DOMContentLoaded', () => {
       <time id="loginLockoutCountdown" class="login-lockout-timer" aria-live="off"></time>
     </div>
   </section>
+  <script nonce="{{ request()->attributes->get('cspNonce') }}">
+    (function () {
+      document.addEventListener('contextmenu', function (event) {
+        event.preventDefault();
+      });
+
+      document.addEventListener('keydown', function (event) {
+        var key = event.key.toLowerCase();
+        var modifier = event.ctrlKey || event.metaKey;
+        var zoomKey = ['+', '=', '-', '0'].includes(key) || ['numpadadd', 'numpadsubtract', 'numpad0'].includes(event.code.toLowerCase());
+
+        if (modifier && zoomKey) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }, true);
+
+      document.addEventListener('wheel', function (event) {
+        if (event.ctrlKey || event.metaKey) event.preventDefault();
+      }, { passive: false });
+
+      document.addEventListener('touchmove', function (event) {
+        if (event.touches.length > 1) event.preventDefault();
+      }, { passive: false });
+
+      ['gesturestart', 'gesturechange'].forEach(function (gesture) {
+        document.addEventListener(gesture, function (event) {
+          event.preventDefault();
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
