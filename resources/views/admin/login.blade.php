@@ -2878,10 +2878,10 @@ document.addEventListener('DOMContentLoaded', () => {
             <button id="closeLoginDialog" class="dialog-close" type="button" aria-label="Close sign in dialog">&times;</button>
           </div>
           <label>Account ID
-            <input name="email" type="text" autocomplete="username" maxlength="190" placeholder="Email, username, or account ID">
+            <input name="email" type="text" autocomplete="username" maxlength="190" placeholder="">
           </label>
-          <label>Password or Login PIN
-            <input name="password" type="password" autocomplete="current-password" placeholder="Password or 6-digit PIN">
+          <label>Password
+            <input name="password" type="password" autocomplete="current-password" placeholder="">
           </label>
           <div class="forgot-row">
             <button id="forgotPasswordLink" class="forgot-link" type="button">Forgot password?</button>

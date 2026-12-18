@@ -87,11 +87,13 @@
         .header-inner {
             width: min(1320px, calc(100% - 64px));
             min-height: 76px;
-            display: flex;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
             align-items: center;
-            justify-content: space-between;
             gap: 24px;
         }
+        .header-inner .brand { justify-self: start; }
+        .header-inner nav { justify-self: center; }
         .brand { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 12px; text-decoration: none; }
         .brand-mark {
             display: grid;
@@ -119,15 +121,8 @@
             transition: color 150ms ease;
         }
         .nav-links a:hover { color: var(--blue); }
-        .nav-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; }
-        .nav-login {
-            padding: 8px 6px;
-            color: var(--ink);
-            font-size: 14px;
-            font-weight: 600;
-            text-decoration: none;
-        }
-        .nav-login:hover { color: var(--blue); }
+        /* Only holds the mobile menu button now, so it is hidden on desktop */
+        .nav-actions { display: none; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 12px; justify-self: end; }
         .button svg { flex: 0 0 auto; margin-right: 8px; }
 
         .menu-toggle {
@@ -153,7 +148,7 @@
         .menu-toggle span::after { position: absolute; top: 6px; left: 0; }
 
         /* ---------- Hero ---------- */
-        .hero-band { background: var(--navy); color: #fff; }
+        .hero-band { background: #1a1c1f; color: #fff; }
         .hero {
             display: grid;
             grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr);
@@ -629,12 +624,71 @@
         .phone-card small { color: var(--ink-soft); font-size: 12px; }
         .phone-home { flex: 0 0 auto; width: 92px; height: 4px; margin: 10px auto 9px; border-radius: 2px; background: var(--ink); }
 
+        /* Rider's point of view phone: 24s loop, in step with its map */
+        .phone-top.has-pill { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .rd-pill { position: relative; flex: 0 0 auto; width: 78px; height: 24px; }
+        .rd-pill b { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 12px; font-size: 11px; font-weight: 700; opacity: 0; }
+        .rd-pill .p1 { background: #e3f4e8; color: #1f7a3d; opacity: 1; animation: pillOnline 24s infinite; }
+        .rd-pill .p2 { background: var(--blue-tint); color: var(--blue-dark); animation: pillPickup 24s infinite; }
+        .rd-pill .p3 { background: var(--amber); color: var(--navy-deep); animation: pillTrip 24s infinite; }
+        @keyframes pillOnline { 0%, 21% { opacity: 1; } 22%, 85% { opacity: 0; } 86.5%, 100% { opacity: 1; } }
+        @keyframes pillPickup { 0%, 21% { opacity: 0; } 22%, 57% { opacity: 1; } 58%, 100% { opacity: 0; } }
+        @keyframes pillTrip   { 0%, 57% { opacity: 0; } 58%, 84.5% { opacity: 1; } 85.5%, 100% { opacity: 0; } }
+
+        .rd-card { position: relative; flex: 0 0 auto; height: 142px; border-top: 1px solid var(--line); background: var(--white); }
+        .rd-state { position: absolute; inset: 0; padding: 12px 16px 0; opacity: 0; transform: translateY(10px); }
+        .rd-s1 { opacity: 1; transform: none; animation: rdOne 24s infinite; }
+        .rd-s2 { animation: rdTwo 24s infinite; }
+        .rd-s3 { animation: rdThree 24s infinite; }
+        .rd-s4 { animation: rdFour 24s infinite; }
+        @keyframes rdOne   { 0%, 20.5% { opacity: 1; transform: none; } 21.5%, 98% { opacity: 0; transform: translateY(10px); } 99.5%, 100% { opacity: 1; transform: none; } }
+        @keyframes rdTwo   { 0%, 21% { opacity: 0; transform: translateY(10px); } 22.5%, 57% { opacity: 1; transform: none; } 58.5%, 100% { opacity: 0; transform: translateY(10px); } }
+        @keyframes rdThree { 0%, 58% { opacity: 0; transform: translateY(10px); } 59.5%, 84.5% { opacity: 1; transform: none; } 86%, 100% { opacity: 0; transform: translateY(10px); } }
+        @keyframes rdFour  { 0%, 85.5% { opacity: 0; transform: translateY(10px); } 87%, 97% { opacity: 1; transform: none; } 98.5%, 100% { opacity: 0; transform: translateY(10px); } }
+
+        .rd-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .rd-tag { color: #b37a0a; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+        .rd-tag-blue { color: var(--blue); }
+        .rd-tag-amber { color: #b37a0a; }
+        .rd-dist { color: var(--ink-soft); font-size: 11px; font-weight: 600; }
+        .rd-pax { display: flex; align-items: center; gap: 10px; margin-top: 9px; }
+        .rd-av { display: grid; flex: 0 0 auto; width: 32px; height: 32px; place-items: center; border-radius: 50%; background: var(--amber); color: var(--navy-deep); font-size: 14px; font-weight: 800; }
+        .rd-who { min-width: 0; flex: 1 1 auto; }
+        .rd-who strong { display: block; color: var(--ink); font-size: 13px; font-weight: 700; line-height: 1.25; }
+        .rd-who small { display: block; color: var(--ink-soft); font-size: 11px; line-height: 1.3; }
+        .rd-fare { color: var(--ink); font-size: 16px; font-weight: 800; }
+        .rd-actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; margin-top: 11px; }
+        .rd-actions span { display: grid; height: 34px; place-items: center; border-radius: 8px; font-size: 12.5px; font-weight: 700; }
+        .rd-decline { border: 1.5px solid var(--line); color: var(--ink-soft); }
+        .rd-accept { background: var(--blue); color: #fff; animation: rdAccept 24s infinite; }
+        @keyframes rdAccept {
+            0%, 17.5% { background: var(--blue); transform: scale(1); }
+            18.3% { background: var(--blue); transform: scale(.93); }
+            19.2%, 97% { background: #1f7a3d; transform: scale(1); }
+            98%, 100% { background: var(--blue); transform: scale(1); }
+        }
+        .rd-bar { height: 6px; margin-top: 16px; overflow: hidden; border-radius: 3px; background: #e6ebf1; }
+        .rd-bar i { display: block; width: 0; height: 100%; border-radius: 3px; background: var(--blue); }
+        .rd-s2 .rd-bar i { animation: rdBarOne 24s linear infinite; }
+        .rd-s3 .rd-bar i { background: var(--amber); animation: rdBarTwo 24s linear infinite; }
+        @keyframes rdBarOne { 0%, 22% { width: 0; } 52%, 100% { width: 100%; } }
+        @keyframes rdBarTwo { 0%, 58% { width: 0; } 84%, 100% { width: 100%; } }
+        .rd-done { display: flex; flex-direction: column; align-items: center; padding-top: 6px; text-align: center; }
+        .rd-done strong { margin-top: 8px; color: var(--ink); font-size: 15px; font-weight: 800; }
+        .rd-done small { max-width: 200px; margin-top: 3px; color: var(--ink-soft); font-size: 11.5px; line-height: 1.4; }
+        .rd-check { width: 30px; height: 30px; border-radius: 50%; background: #1f7a3d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 18px no-repeat; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .rd-pill b, .rd-state, .rd-accept, .rd-bar i { animation: none; }
+            .rd-pill .p1, .rd-pill .p3, .rd-s1, .rd-s3, .rd-s4 { opacity: 0; }
+            .rd-pill .p2, .rd-s2 { opacity: 1; transform: none; }
+            .rd-s2 .rd-bar i { width: 60%; }
+        }
+
         /* Parallax */
         [data-speed] { will-change: transform; }
         .hero-band { position: relative; overflow: hidden; }
         .hero-band > .shell { position: relative; z-index: 1; }
-        .hero-bg { position: absolute; top: -90px; right: -140px; width: 640px; height: 640px; opacity: .55; pointer-events: none; }
-        .hero-bg svg { display: block; width: 100%; height: 100%; }
 
         /* Technology */
         #how-it-works .shell {
@@ -725,6 +779,7 @@
 
         /* ---------- Responsive ---------- */
         @media (max-width: 1199px) {
+            .nav-actions { display: flex; }
             .menu-toggle { display: block; }
             .nav-links {
                 position: absolute;
@@ -763,7 +818,6 @@
             .shell { width: calc(100% - 36px); }
             .header-inner { min-height: 68px; }
             .nav-links { padding: 8px 18px 20px; }
-            .nav-actions .button-small { display: none; }
             .brand-caption { display: none; }
             .hero-copy { font-size: 16px; }
             .hero-actions .button { width: 100%; }
@@ -783,7 +837,7 @@
             <a class="brand" href="/" aria-label="Ibs-Rides home">
                 <span class="brand-mark" aria-hidden="true">IBS</span>
                 <span>
-                    <span class="brand-name">Ibs-Rides</span>
+                    <span class="brand-name">IBS-RIDES</span>
                     <span class="brand-caption">by Assurances &amp; Communities</span>
                 </span>
             </a>
@@ -801,8 +855,6 @@
             </nav>
 
             <div class="nav-actions">
-                <a class="nav-login" href="https://ibs-apps.com" target="_blank" rel="noopener noreferrer">Login</a>
-                <a class="button button-small" href="https://ibs-apps.com" target="_blank" rel="noopener noreferrer">Become a member</a>
                 <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span></button>
             </div>
         </div>
@@ -811,11 +863,6 @@
     <main id="home">
         <!-- Hero -->
         <div class="hero-band">
-            <div class="hero-bg" aria-hidden="true" data-speed="0.28" data-origin="top">
-                <svg viewBox="0 0 640 640" fill="none" stroke="#2a5587" stroke-width="1.5">
-                    <circle cx="320" cy="320" r="120"/><circle cx="320" cy="320" r="200" stroke-dasharray="2 10" stroke-linecap="round"/><circle cx="320" cy="320" r="280"/><circle cx="320" cy="320" r="318" stroke-dasharray="2 10" stroke-linecap="round"/>
-                </svg>
-            </div>
             <div class="shell">
                 <section class="hero" aria-labelledby="hero-title">
                     <div data-speed="0.1" data-origin="top">
@@ -833,7 +880,7 @@
                     <div class="journey-art" data-speed="-0.04" data-origin="top" role="img" aria-label="Phone showing a passenger requesting a ride, a rider picking them up, and both heading to the destination">
                         <div class="hero-screen">
                             <div class="phone-status" aria-hidden="true">
-                                <span>9:41</span>
+                                <span class="live-time">9:41</span>
                                 <svg width="52" height="12" viewBox="0 0 52 12" fill="currentColor">
                                     <rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/>
                                     <path d="M25 4.2a7 7 0 0 1 10 0M27.2 6.6a4 4 0 0 1 5.6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="30" cy="9.6" r="1.4"/>
@@ -871,7 +918,8 @@
                                 </g>
 
                                 <!-- Pickup burst -->
-                                <animate attributeName="r" values="8;8;40;40" keyTimes="0;0.56;0.6;1" dur="25s" repeatCount="indefinite"/>
+                                <circle cx="200" cy="100" r="8" fill="none" stroke="#f2b134" stroke-width="3" opacity="0">
+                                    <animate attributeName="r" values="8;8;40;40" keyTimes="0;0.56;0.6;1" dur="25s" repeatCount="indefinite"/>
                                     <animate attributeName="opacity" values="0;0.9;0;0" keyTimes="0;0.56;0.6;1" dur="25s" repeatCount="indefinite"/>
                                 </circle>
 
@@ -973,13 +1021,13 @@
                     <h2 id="why-title">Why do passengers and riders need Ibs-Rides?</h2>
                     <p><strong>Getting around should not be a struggle.</strong> Passengers wait too long, pay unpredictable prices, and never know who is behind the wheel. Riders work hard on the road and often feel like just another account number.</p>
                     <p>IBS-RIDES exists so both sides are treated as members of one community, with people at the center of every trip.</p>
-                    <a class="button" href="https://ibs-apps.com" target="_blank" rel="noopener noreferrer">About IBS-RIDES</a>
+                 
                 </div>
                 <div class="panel" data-speed="-0.05" aria-label="Built around people">
                     <div class="tablet-device">
                         <div class="tablet-display">
                             <div class="tablet-status" aria-hidden="true">
-                                <span>9:41</span>
+                                <span class="live-time">9:41</span>
                                 <svg width="52" height="12" viewBox="0 0 52 12" fill="currentColor">
                                     <rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/>
                                     <path d="M25 4.2a7 7 0 0 1 10 0M27.2 6.6a4 4 0 0 1 5.6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="30" cy="9.6" r="1.4"/>
@@ -1040,7 +1088,7 @@
             <div class="shell highlight">
                 <div>
                     <h2 id="highlight-title">Community rides that keep everyone moving</h2>
-                    <p class="section-intro">Ride hailing is the core of Ibs-Rides. Members connect through the platform to request and take rides, built on the same community spirit as Assurances &amp; Communities.</p>
+                    <p class="section-intro">Ride hailing is the core of Ibs-Rides. Members connect through the platform to request and take rides, built on the same community spirit as Assurances &amp; Communities. See it from the rider's seat: get a request, accept it, pick up your passenger, and get them where they are going.</p>
                     <ul class="tags">
                         <li>Everyday commutes</li>
                         <li>Ride requests for riders</li>
@@ -1052,14 +1100,17 @@
                 <div class="phone" aria-hidden="true" data-speed="-0.06">
                     <div class="phone-screen">
                         <div class="phone-status">
-                            <span>9:41</span>
+                            <span class="live-time">9:41</span>
                             <svg width="52" height="12" viewBox="0 0 52 12" fill="currentColor" aria-hidden="true">
                                 <rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/>
                                 <path d="M25 4.2a7 7 0 0 1 10 0M27.2 6.6a4 4 0 0 1 5.6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="30" cy="9.6" r="1.4"/>
                                 <rect x="39" y="1.5" width="12" height="9" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="40.6" y="3.1" width="8" height="5.8" rx="1.2"/>
                             </svg>
                         </div>
-                        <div class="phone-top">Ibs-Rides<span>Your route today</span></div>
+                        <div class="phone-top has-pill">
+                            <div>Ibs-Rides<span>Rider mode</span></div>
+                            <div class="rd-pill"><b class="p1">Online</b><b class="p2">To pickup</b><b class="p3">On trip</b></div>
+                        </div>
                         <div class="phone-map-wrap">
                             <svg class="phone-map" viewBox="0 0 258 350" preserveAspectRatio="xMidYMid slice" focusable="false">
                                 <rect width="258" height="350" fill="#e6eef8"/>
@@ -1072,47 +1123,113 @@
                                     <path d="M-10 70H270M-10 150H270M-10 230H270M-10 290H270"/>
                                     <path d="M56 -10V360M129 -10V360M202 -10V360"/>
                                 </g>
-                                <path id="route-phone" d="M56 290 L56 242 Q56 230 68 230 L117 230 Q129 230 129 218 L129 162 Q129 150 141 150 L190 150 Q202 150 202 138 L202 100" fill="none" stroke="#0f5bb5" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
-                            <!-- "You" pin -->
-                            <g transform="translate(202 102)" font-family="'Public Sans', 'Segoe UI', Arial, sans-serif">
-                                <circle r="6" fill="#f2b134" opacity=".55">
-                                    <animate attributeName="r" values="6;32" dur="2.4s" repeatCount="indefinite"/>
-                                    <animate attributeName="opacity" values=".55;0" dur="2.4s" repeatCount="indefinite"/>
+
+                                <!-- full rider path (invisible), used to move the rider -->
+                                <path id="route-phone" d="M56 300 L56 242 Q56 230 68 230 L117 230 Q129 230 129 218 L129 162 Q129 150 141 150 L190 150 Q202 150 202 138 L202 100" fill="none" stroke="none"/>
+
+                                <!-- trip to drop-off (dotted amber) -->
+                                <path d="M129 190 L129 162 Q129 150 141 150 L190 150 Q202 150 202 138 L202 100" fill="none" stroke="#f2b134" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.1 11" stroke-width="5"/>
+                                <!-- route to the passenger (solid blue), drawn after the ride is accepted -->
+                                <path d="M56 300 L56 242 Q56 230 68 230 L117 230 Q129 230 129 218 L129 190" fill="none" stroke="#0f5bb5" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" opacity="0">
+                                    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.21;0.23;0.58;0.6;1" dur="24s" repeatCount="indefinite"/>
+                                </path>
+
+                                <!-- Drop-off pin -->
+                                <g transform="translate(202 100)" font-family="'Public Sans', 'Segoe UI', Arial, sans-serif">
+                                    <circle r="6" fill="#0a2342" opacity=".35"><animate attributeName="r" values="6;28" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".35;0" dur="2.4s" repeatCount="indefinite"/></circle>
+                                    <g>
+                                        <animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="1.6s" repeatCount="indefinite"/>
+                                        <path d="M0 0C-5 -9 -16 -17 -16 -28A16 16 0 1 1 16 -28C16 -17 5 -9 0 0Z" fill="#0a2342" stroke="#ffffff" stroke-width="2"/>
+                                        <path d="M-4 -19V-35" stroke="#ffffff" stroke-linecap="round" stroke-width="2"/>
+                                        <path d="M-3 -35L8 -31L-3 -27Z" fill="#f2b134"/>
+                                    </g>
+                                    <g transform="translate(-27 8)">
+                                        <rect width="54" height="16" rx="8" fill="#ffffff" stroke="#c9d3de"/>
+                                        <text x="27" y="11.3" text-anchor="middle" font-size="9" font-weight="700" fill="#0a2342">Drop-off</text>
+                                    </g>
+                                </g>
+
+                                <!-- Passenger pin (disappears once the passenger is on board) -->
+                                <g transform="translate(129 190)" font-family="'Public Sans', 'Segoe UI', Arial, sans-serif">
+                                    <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.58;0.595;1" dur="24s" repeatCount="indefinite"/>
+                                    <circle r="6" fill="#f2b134" opacity=".55"><animate attributeName="r" values="6;30" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".55;0" dur="2.4s" repeatCount="indefinite"/></circle>
+                                    <circle r="6" fill="#f2b134" opacity=".55"><animate attributeName="r" values="6;30" dur="2.4s" begin="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".55;0" dur="2.4s" begin="1.2s" repeatCount="indefinite"/></circle>
+                                    <g>
+                                        <animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="1.6s" repeatCount="indefinite"/>
+                                        <path d="M0 0C-5 -9 -16 -17 -16 -28A16 16 0 1 1 16 -28C16 -17 5 -9 0 0Z" fill="#f2b134" stroke="#ffffff" stroke-width="2"/>
+                                        <text x="0" y="-24" text-anchor="middle" font-size="11" font-weight="800" fill="#0a2342">M</text>
+                                    </g>
+                                </g>
+
+                                <!-- Pickup burst -->
+                                <circle cx="129" cy="190" r="8" fill="none" stroke="#f2b134" stroke-width="3" opacity="0">
+                                    <animate attributeName="r" values="8;8;40;40" keyTimes="0;0.52;0.56;1" dur="24s" repeatCount="indefinite"/>
+                                    <animate attributeName="opacity" values="0;0.9;0;0" keyTimes="0;0.52;0.56;1" dur="24s" repeatCount="indefinite"/>
                                 </circle>
-                                <circle r="6" fill="#f2b134" opacity=".55">
-                                    <animate attributeName="r" values="6;32" dur="2.4s" begin="1.2s" repeatCount="indefinite"/>
-                                    <animate attributeName="opacity" values=".55;0" dur="2.4s" begin="1.2s" repeatCount="indefinite"/>
+                                <!-- Drop-off burst -->
+                                <circle cx="202" cy="100" r="8" fill="none" stroke="#0f5bb5" stroke-width="3" opacity="0">
+                                    <animate attributeName="r" values="8;8;40;40" keyTimes="0;0.84;0.88;1" dur="24s" repeatCount="indefinite"/>
+                                    <animate attributeName="opacity" values="0;0.9;0;0" keyTimes="0;0.84;0.88;1" dur="24s" repeatCount="indefinite"/>
                                 </circle>
+
+                                <!-- You (the rider) -->
                                 <g>
-                                    <animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="1.6s" repeatCount="indefinite"/>
-                                    <path d="M0 0C-5 -9 -16 -17 -16 -28A16 16 0 1 1 16 -28C16 -17 5 -9 0 0Z" fill="#f2b134" stroke="#ffffff" stroke-width="2"/>
-                                    <text x="0" y="-24" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0a2342">You</text>
+                                    <animateMotion dur="24s" repeatCount="indefinite" rotate="auto" calcMode="linear" keyPoints="0;0;0.531;0.531;1;1" keyTimes="0;0.22;0.52;0.58;0.84;1"><mpath href="#route-phone"/></animateMotion>
+                                    <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.97;0.985;1" dur="24s" repeatCount="indefinite"/>
+                                    <circle r="12" fill="#0f5bb5" opacity=".5">
+                                        <animate attributeName="r" values="12;30" dur="1.8s" repeatCount="indefinite"/>
+                                        <animate attributeName="opacity" values=".55;0" dur="1.8s" repeatCount="indefinite"/>
+                                    </circle>
+                                    <circle r="12" fill="#ffffff" stroke="#0f5bb5" stroke-width="2"/>
+                                    <path d="M6.5 0L-4.5 -6L-2 0L-4.5 6Z" fill="#0f5bb5"/>
                                 </g>
-                            </g>
-                            <!-- Rider arrow -->
-                            <g>
-                                <animateMotion dur="7s" repeatCount="indefinite" rotate="auto" calcMode="linear" keyPoints="0;0.93" keyTimes="0;1"><mpath href="#route-phone"/></animateMotion>
-                                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.06;0.88;1" dur="7s" repeatCount="indefinite"/>
-                                <circle r="12" fill="#0f5bb5" opacity=".5">
-                                    <animate attributeName="r" values="12;30" dur="1.8s" repeatCount="indefinite"/>
-                                    <animate attributeName="opacity" values=".55;0" dur="1.8s" repeatCount="indefinite"/>
-                                </circle>
-                                <circle r="12" fill="#ffffff" stroke="#0f5bb5" stroke-width="2"/>
-                                <path d="M6.5 0L-4.5 -6L-2 0L-4.5 6Z" fill="#0f5bb5"/>
-                            </g>
-                            <g font-family="'Public Sans', 'Segoe UI', Arial, sans-serif">
-                                <animateMotion dur="7s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0.93" keyTimes="0;1"><mpath href="#route-phone"/></animateMotion>
-                                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.06;0.88;1" dur="7s" repeatCount="indefinite"/>
-                                <g transform="translate(18 -9)">
-                                    <rect width="42" height="18" rx="9" fill="#ffffff" stroke="#c9d3de"/>
-                                    <text x="21" y="12.5" text-anchor="middle" font-size="10" font-weight="700" fill="#0a2342">Rider</text>
+                                <g font-family="'Public Sans', 'Segoe UI', Arial, sans-serif">
+                                    <animateMotion dur="24s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;0.531;0.531;1;1" keyTimes="0;0.22;0.52;0.58;0.84;1"><mpath href="#route-phone"/></animateMotion>
+                                    <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.97;0.985;1" dur="24s" repeatCount="indefinite"/>
+                                    <g transform="translate(17 -8)">
+                                        <rect width="34" height="16" rx="8" fill="#0a2342"/>
+                                        <text x="17" y="11.3" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">You</text>
+                                    </g>
                                 </g>
-                            </g>
                             </svg>
                         </div>
-                        <div class="phone-card">
-                            <strong>Ride on its way</strong>
-                            <small>Connected through your IBS account</small>
+                        <div class="rd-card">
+                            <!-- 1. Incoming request -->
+                            <div class="rd-state rd-s1">
+                                <div class="rd-row"><span class="rd-tag">New ride request</span><span class="rd-dist">0.8 km away</span></div>
+                                <div class="rd-pax">
+                                    <span class="rd-av">M</span>
+                                    <span class="rd-who"><strong>Maria S.</strong><small>Member · Basak to Colon St.</small></span>
+                                    <span class="rd-fare">₱85</span>
+                                </div>
+                                <div class="rd-actions"><span class="rd-decline">Decline</span><span class="rd-accept">Accept ride</span></div>
+                            </div>
+                            <!-- 2. Heading to pickup -->
+                            <div class="rd-state rd-s2">
+                                <div class="rd-row"><span class="rd-tag rd-tag-blue">Heading to pickup</span><span class="rd-dist">3 min</span></div>
+                                <div class="rd-pax">
+                                    <span class="rd-av">M</span>
+                                    <span class="rd-who"><strong>Maria S. is waiting</strong><small>Pickup: Basak Highway</small></span>
+                                </div>
+                                <div class="rd-bar"><i></i></div>
+                            </div>
+                            <!-- 3. On trip -->
+                            <div class="rd-state rd-s3">
+                                <div class="rd-row"><span class="rd-tag rd-tag-amber">On trip</span><span class="rd-dist">6 min</span></div>
+                                <div class="rd-pax">
+                                    <span class="rd-av">M</span>
+                                    <span class="rd-who"><strong>Riding with Maria S.</strong><small>Drop-off: Colon Street</small></span>
+                                </div>
+                                <div class="rd-bar"><i></i></div>
+                            </div>
+                            <!-- 4. Done -->
+                            <div class="rd-state rd-s4">
+                                <div class="rd-done">
+                                    <span class="rd-check"></span>
+                                    <strong>Trip completed</strong>
+                                    <small>You earned ₱85. Thanks for moving the community.</small>
+                                </div>
+                            </div>
                         </div>
                         <div class="phone-home"></div>
                     </div>
@@ -1138,12 +1255,13 @@
                     <ul class="check-list">
                         <li>Open to passengers and riders</li>
                         <li>Part of the A&amp;C community</li>
-                        <li>One account for everything</li>
+                        <li>Passengers can also be riders</li>
+                        <li>Support when you need it</li>
                     </ul>
                     <ul class="check-list">
+                        <li>One account for everything</li>
                         <li>Quick online sign-up</li>
                         <li>Personal online account</li>
-                        <li>Support when you need it</li>
                     </ul>
                 </div>
 
@@ -1169,6 +1287,10 @@
                     <details>
                         <summary>Who can join Ibs-Rides?</summary>
                         <p>Passengers and Riders who want to be part of the community can sign up as members through the IBS online platform.</p>
+                    </details>
+                    <details>
+                        <summary>Can a passenger also be a rider?</summary>
+                        <p>Yes. A passenger can also become a rider through the same IBS online account. There is no need to sign up again: log in to the IBS online platform, choose to take rides as a rider, and you can request rides as a passenger and take rides as a rider from one account.</p>
                     </details>
                     <details>
                         <summary>Why do I need an online account?</summary>
@@ -1319,6 +1441,23 @@
             window.addEventListener('resize', measure);
             window.addEventListener('load', measure);
             measure();
+        })();
+    </script>
+
+    <script>
+        /* Phone status bar clocks show the visitor's current time */
+        (function () {
+            var clocks = document.querySelectorAll('.live-time');
+            if (!clocks.length) return;
+            function tick() {
+                var d = new Date();
+                var h = d.getHours() % 12 || 12;
+                var m = ('0' + d.getMinutes()).slice(-2);
+                var text = h + ':' + m;
+                clocks.forEach(function (el) { el.textContent = text; });
+            }
+            tick();
+            setInterval(tick, 10000);
         })();
     </script>
 
