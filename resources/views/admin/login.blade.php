@@ -2831,7 +2831,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <section id="loginPanel" class="login-panel">
       <div class="login-copy">
         <p class="eyebrow">IBS-RIDES Administration</p>
-        <h1>CHOOSE YOUR WORKSPACE</h1>
+        <h1>Choose your workspace</h1>
         <p>Select your administration portal to sign in.</p>
       </div>
       <div class="auth-forms">
