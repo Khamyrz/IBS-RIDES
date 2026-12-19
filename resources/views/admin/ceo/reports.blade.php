@@ -1,28 +1,36 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ $pageTitle }}</title><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ $pageTitle }}</title><link rel="stylesheet" href="{{ $assetPrefix }}fonts/nunito.css"><style>
 :root {
   color-scheme: light;
-  --ink: #111827;
-  --muted: #4b5563;
-  --line: #d1d5db;
+  --ink: #334155;
+  --muted: #64748b;
+  --line: #dbe3ec;
   --surface: #fff;
-  --canvas: #ffffff;
+  --canvas: #f8fafc;
   --primary: #1d4ed8;
   --primary-dark: #1e40af;
+  --hover: #111827;
   --soft: #dbeafe;
   --danger: #8d2929;
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: "Nunito", "Segoe UI", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
+
+.navigation .navigation-link { text-align: center; }
+.navigation .navigation-link.active { border-color: #111827; background: #111827; color: #fff; }
 
 body {
   margin: 0;
   background: var(--canvas);
   color: var(--ink);
+  font-family: "Nunito", "Segoe UI", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 button, input, select, textarea { font: inherit; }
+code, pre, kbd, samp, dialog, .swal2-popup { font-family: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
 
@@ -38,6 +46,8 @@ button { cursor: pointer; }
 .brand small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: .02em; }
 .brand-mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--primary); color: white; font-size: 13px; }
 .account-area { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 14px; }
+.account-area .button:hover, .ceo-nav-layout-switch button:hover, .ceo-nav-layout-switch button:focus-visible { border-color: var(--hover); background: var(--hover); color: #fff; }
+.navigation .navigation-link:hover, .navigation .navigation-link:focus-visible { border-color: var(--hover); background: var(--hover); color: #fff; }
 .login-panel { min-height: calc(100vh - 77px); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 64px; }
 .auth-forms { min-width: 0; }
 .login-copy { max-width: 580px; }
@@ -113,7 +123,7 @@ input:focus, select:focus, textarea:focus { outline: 3px solid rgb(29 78 216 / 1
 textarea { min-height: 80px; resize: vertical; }
 .button { min-height: 40px; padding: 9px 14px; border: 1px solid transparent; border-radius: 9px; font-weight: 700; }
 .button-primary { background: var(--primary); color: white; }
-.button-primary:hover { background: var(--primary-dark); }
+.button-primary:hover { background: var(--hover); }
 .button-quiet { border-color: var(--line); background: white; color: var(--ink); }
 .button-soft { border-color: #c9ded8; background: var(--soft); color: var(--primary-dark); }
 .button-danger { border-color: #f0d2d2; background: #fff5f5; color: var(--danger); }
@@ -146,7 +156,7 @@ textarea { min-height: 80px; resize: vertical; }
   border-right: 1px solid var(--line);
 }
 .navigation button { text-align: left; white-space: normal; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font-size: 13px; background: white; color: var(--muted); font-weight: 700; }
-.navigation button:hover { border-color: var(--primary); color: var(--primary); }
+.navigation button:hover { border-color: var(--hover); background: var(--hover); color: #fff; }
 .navigation button.active { border-color: var(--primary); background: var(--primary); color: white; }
 .module-content { grid-area: main; display: grid; gap: 18px; min-width: 0; padding-bottom: 8px; }
 .dashboard-welcome { margin: 0; }
@@ -307,7 +317,7 @@ tr:last-child td { border-bottom: 0; }
 .ledger-dialogs { display: contents; }
 .status.Pending, .status.Pending-Approval { background: #fff4d8; color: #745300; }
 .status.Completed, .status.Active, .status.Approved { background: #dbeafe; color: #1e40af; }
-.ibs-swal-popup { border: 1px solid var(--line); border-radius: 18px; font-family: "Segoe UI", Arial, sans-serif; }
+.ibs-swal-popup { border: 1px solid var(--line); border-radius: 18px; font-family: "Nunito", "Segoe UI", Arial, sans-serif; }
 .ibs-swal-title { color: var(--ink); }
 .ibs-swal-message { color: var(--muted); }
 .ibs-swal-message:focus { outline: 2px solid rgb(29 78 216 / 28%); outline-offset: 4px; }
