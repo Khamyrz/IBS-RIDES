@@ -419,10 +419,149 @@ tr:last-child td { border-bottom: 0; }
         .topup-alert-actions { justify-content: flex-end; }
         .earnings-calendar-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
         .earnings-calendar-title { font-size: 18px; font-weight: 800; color: var(--ink); text-align: left; }
-        .card.earnings-ledger { margin: 0 !important; padding: 10px 12px !important; overflow: hidden; }
+        .card.earnings-ledger { margin: 0 !important; padding: 10px 12px !important; overflow: clip; }
         .card.earnings-ledger::before, .card.earnings-ledger::after { content: none !important; display: none !important; }
         .card.earnings-ledger > .table-wrap { margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
-        .card.earnings-ledger thead tr:first-child th { padding-top: 14px; padding-bottom: 14px; border-top: 0 !important; }
+        .card.earnings-ledger thead tr:first-child th {
+            position: sticky;
+            top: 76px;
+            z-index: 30;
+            background: var(--surface, #fff);
+            padding-top: 14px;
+            padding-bottom: 14px;
+            border-top: 0 !important;
+            box-shadow: 0 1px 0 var(--line);
+        }
+        .card.earnings-ledger.past-month thead tr:first-child th {
+            top: 0;
+        }
+        .month-picker { position: relative; display: inline-block; }
+        .month-picker-trigger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-width: 176px;
+            min-height: 40px;
+            padding: 8px 14px;
+            border: 1px solid #cbd8d4;
+            border-radius: 10px;
+            background: #fff;
+            color: var(--ink);
+            font-size: 13.5px;
+            font-weight: 700;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        .month-picker-trigger:hover,
+        .month-picker-trigger:focus-visible {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgb(29 78 216 / 14%);
+            outline: none;
+        }
+        .month-picker-trigger svg { width: 16px; height: 16px; color: var(--muted); flex-shrink: 0; }
+        .month-picker-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            z-index: 90;
+            width: 276px;
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 18px 44px rgb(15 23 42 / 15%);
+        }
+        .month-picker-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .month-picker-year {
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .month-picker-nav {
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: #334155;
+            font-size: 15px;
+            font-weight: 800;
+            line-height: 1;
+        }
+        .month-picker-nav:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #eff6ff;
+            color: var(--primary);
+        }
+        .month-picker-nav:disabled { opacity: .4; cursor: not-allowed; }
+        .month-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+        .month-picker-cell {
+            height: 36px;
+            padding: 0 6px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            background: transparent;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+            transition: background .12s ease, color .12s ease;
+        }
+        .month-picker-cell:hover:not(:disabled) {
+            background: #eff6ff;
+            color: var(--primary);
+        }
+        .month-picker-cell.selected {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgb(29 78 216 / 26%);
+        }
+        .month-picker-cell:disabled {
+            color: #cbd5e1;
+            cursor: not-allowed;
+        }
+        .month-picker-foot {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .month-picker-today {
+            padding: 5px 10px;
+            border: 0;
+            border-radius: 7px;
+            background: #eff6ff;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .month-picker-today:hover { background: #dbeafe; }
+        .earnings-calendar-form .button-primary {
+            background: #fff;
+            color: #000;
+            border: 1px solid #cbd5e1;
+        }
+        .earnings-calendar-form .button-primary:hover,
+        .earnings-calendar-form .button-primary:focus-visible {
+            background: #111827;
+            border-color: #111827;
+            color: #fff;
+        }
         /* Ride commission: peso amount in green */
         .card.earnings-ledger .commission-highlight { color: #1d4ed8 !important; font-weight: 700; }
         @media (max-width: 760px) {
@@ -589,15 +728,127 @@ tr:last-child td { border-bottom: 0; }
         const form = document.createElement('form');
         form.className = 'earnings-calendar-form';
         const monthInput = document.createElement('input');
-        monthInput.type = 'month';
+        monthInput.type = 'hidden';
         monthInput.name = 'month';
         monthInput.value = ledger.month;
-        monthInput.max = ledger.current_month;
-        monthInput.required = true;
-        monthInput.setAttribute('aria-label', 'Select earnings calendar month');
+
+        const monthNamesFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const monthNamesShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const [maxYear, maxMonthNum] = ledger.current_month.split('-').map(Number);
+
+        function formatMonthLabel(ym) {
+            const [y, m] = ym.split('-').map(Number);
+            return `${monthNamesFull[m - 1] || ''} ${y}`;
+        }
+
+        const pickerWrap = element('div', undefined, 'month-picker');
+        const pickerTrigger = document.createElement('button');
+        pickerTrigger.type = 'button';
+        pickerTrigger.className = 'month-picker-trigger';
+        pickerTrigger.setAttribute('aria-haspopup', 'dialog');
+        pickerTrigger.setAttribute('aria-expanded', 'false');
+        pickerTrigger.setAttribute('aria-label', 'Select earnings calendar month');
+        const pickerLabel = element('span', formatMonthLabel(ledger.month));
+        const calSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        calSvg.setAttribute('viewBox', '0 0 24 24');
+        calSvg.setAttribute('fill', 'none');
+        calSvg.setAttribute('stroke', 'currentColor');
+        calSvg.setAttribute('stroke-width', '2');
+        calSvg.setAttribute('stroke-linecap', 'round');
+        calSvg.setAttribute('stroke-linejoin', 'round');
+        calSvg.setAttribute('aria-hidden', 'true');
+        for (const d of ['M8 2v4', 'M16 2v4', 'M3 10h18', 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z']) {
+            const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            p.setAttribute('d', d);
+            calSvg.appendChild(p);
+        }
+        pickerTrigger.append(pickerLabel, calSvg);
+
+        const popover = element('div', undefined, 'month-picker-popover');
+        popover.hidden = true;
+
+        let viewYear = Number(monthInput.value.split('-')[0]) || maxYear;
+        const headRow = element('div', undefined, 'month-picker-head');
+        const prevYearBtn = element('button', '‹', 'month-picker-nav');
+        prevYearBtn.type = 'button';
+        prevYearBtn.setAttribute('aria-label', 'Previous year');
+        const yearLabel = element('span', String(viewYear), 'month-picker-year');
+        const nextYearBtn = element('button', '›', 'month-picker-nav');
+        nextYearBtn.type = 'button';
+        nextYearBtn.setAttribute('aria-label', 'Next year');
+        headRow.append(prevYearBtn, yearLabel, nextYearBtn);
+
+        const grid = element('div', undefined, 'month-picker-grid');
+        const foot = element('div', undefined, 'month-picker-foot');
+        const todayBtn = element('button', 'This month', 'month-picker-today');
+        todayBtn.type = 'button';
+        foot.append(todayBtn);
+        popover.append(headRow, grid, foot);
+
+        function renderMonthGrid() {
+            yearLabel.textContent = String(viewYear);
+            nextYearBtn.disabled = viewYear >= maxYear;
+            prevYearBtn.disabled = viewYear <= 2020;
+            grid.replaceChildren();
+            for (let m = 1; m <= 12; m += 1) {
+                const ym = `${viewYear}-${String(m).padStart(2, '0')}`;
+                const cell = element('button', monthNamesShort[m - 1], 'month-picker-cell');
+                cell.type = 'button';
+                if (ym === monthInput.value) cell.classList.add('selected');
+                if (viewYear > maxYear || (viewYear === maxYear && m > maxMonthNum)) {
+                    cell.disabled = true;
+                }
+                cell.addEventListener('click', () => {
+                    monthInput.value = ym;
+                    pickerLabel.textContent = formatMonthLabel(ym);
+                    closePopover();
+                });
+                grid.append(cell);
+            }
+        }
+
+        function openPopover() {
+            viewYear = Number(monthInput.value.split('-')[0]) || maxYear;
+            renderMonthGrid();
+            popover.hidden = false;
+            pickerTrigger.setAttribute('aria-expanded', 'true');
+        }
+
+        function closePopover() {
+            popover.hidden = true;
+            pickerTrigger.setAttribute('aria-expanded', 'false');
+        }
+
+        prevYearBtn.addEventListener('click', () => {
+            viewYear -= 1;
+            renderMonthGrid();
+        });
+        nextYearBtn.addEventListener('click', () => {
+            if (viewYear < maxYear) {
+                viewYear += 1;
+                renderMonthGrid();
+            }
+        });
+        todayBtn.addEventListener('click', () => {
+            monthInput.value = ledger.current_month;
+            pickerLabel.textContent = formatMonthLabel(ledger.current_month);
+            closePopover();
+        });
+        pickerTrigger.addEventListener('click', () => {
+            if (popover.hidden) openPopover();
+            else closePopover();
+        });
+        document.addEventListener('click', (e) => {
+            if (!popover.hidden && !pickerWrap.contains(e.target)) closePopover();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !popover.hidden) closePopover();
+        });
+
+        pickerWrap.append(monthInput, pickerTrigger, popover);
         const selectButton = element('button', 'Select', 'button button-primary');
         selectButton.type = 'submit';
-        form.append(monthInput, selectButton);
+        form.append(pickerWrap, selectButton);
         controls.append(form);
 
         form.addEventListener('submit', async event => {

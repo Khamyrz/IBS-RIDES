@@ -79,6 +79,12 @@
   transition: transform .22s cubic-bezier(.22, 1, .36, 1);
   font-family: "Nunito", "Segoe UI", Arial, sans-serif;
 }
+.ceo-profile-drawer,
+.ceo-profile-drawer *,
+.ceo-pin-modal,
+.ceo-pin-modal * {
+  font-family: "Nunito", "Segoe UI", Arial, sans-serif;
+}
 .ceo-profile-drawer.open {
   transform: translateX(0);
 }
@@ -193,10 +199,26 @@
   color: #b91c1c;
 }
 .ceo-profile-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: #1e296b;
   font-size: 14px;
   font-weight: 800;
   word-break: break-word;
+}
+.ceo-verified-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgb(22 163 74 / 28%));
+}
+.ceo-verified-badge svg {
+  width: 18px;
+  height: 18px;
+  display: block;
 }
 .ceo-profile-detail {
   color: #283573;
@@ -660,6 +682,18 @@
   display: none;
 }
 
+.ceo-eye-toggle {
+  background: #fff !important;
+  color: #000 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+.ceo-eye-toggle:hover,
+.ceo-eye-toggle:focus-visible {
+  background: #111827 !important;
+  color: #fff !important;
+  border-color: #111827 !important;
+}
+
 .ceo-profile-footer {
   padding: 14px 22px 22px;
   border-top: 1px dashed #e2e8f0;
@@ -672,18 +706,19 @@
   width: 100%;
   min-height: 44px;
   padding: 10px 16px;
-  border: 0;
+  border: 1px solid #cbd5e1;
   border-radius: 8px;
-  background: #345697;
-  color: #fff;
+  background: #fff;
+  color: #000;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: background .15s ease;
+  transition: background .15s ease, border-color .15s ease;
 }
 .ceo-logout-btn:hover,
 .ceo-logout-btn:focus-visible {
-  background: #27447c;
+  background: #111827;
+  border-color: #111827;
   color: #fff;
 }
 .ceo-logout-btn svg {
