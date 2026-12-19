@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
   <title>{{ $pageTitle }}</title>
+  <link rel="stylesheet" href="{{ $assetPrefix }}fonts/nunito.css">
   <style nonce="{{ request()->attributes->get('cspNonce') }}">
 :root {
   color-scheme: light;
@@ -86,32 +87,80 @@ h2 { margin: 0 0 20px; font-size: 21px; }
 #registrationForm .muted { margin: 0; }
 #registrationForm input { min-width: 0; padding: 9px 10px; }
 .login-dialog {
-  width: min(420px, calc(100vw - 32px));
+  width: min(430px, calc(100vw - 32px));
   max-width: none;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 24px 80px rgb(22 53 47 / 25%);
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 28px 80px rgb(15 23 42 / 24%);
+  font-family: "Nunito", "Segoe UI", Arial, sans-serif;
 }
-.login-dialog::backdrop { background: rgb(10 25 23 / 58%); }
-.login-dialog .login-form { padding: 28px; }
-.login-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.login-dialog-header h2 { margin: 0; }
+.login-dialog * {
+  font-family: "Nunito", "Segoe UI", Arial, sans-serif;
+}
+.login-dialog::backdrop {
+  background: rgb(15 23 42 / 48%);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+.login-dialog .login-form { padding: 30px 30px 28px; gap: 18px; }
+.login-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 4px; }
+.login-dialog-eyebrow { margin: 0 0 4px; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #64748b; }
+.login-dialog-header h2 { margin: 0; font-size: 22px; font-weight: 800; color: #0f172a; letter-spacing: -.02em; text-transform: uppercase; }
 .dialog-close {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   border: 0;
   border-radius: 8px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 26px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 20px;
   line-height: 1;
+  transition: background .15s ease, color .15s ease;
 }
-.dialog-close:hover { background: var(--canvas); color: var(--ink); }
+.dialog-close:hover { background: #e2e8f0; color: #0f172a; }
+.login-dialog label { color: #334155; font-size: 13px; font-weight: 700; gap: 6px; }
+.login-dialog input {
+  padding: 12px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.login-dialog input::placeholder { color: #94a3b8; font-weight: 500; }
+.login-dialog input:focus {
+  background: #fff;
+  border-color: #334155;
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(15 23 42 / 10%);
+}
+.login-password-wrap { position: relative; display: flex; align-items: center; }
+.login-password-wrap input { padding-right: 42px; }
+.login-password-toggle {
+  position: absolute;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #64748b;
+}
+.login-password-toggle:hover, .login-password-toggle:focus-visible { background: #e2e8f0; color: #0f172a; outline: none; }
+.login-password-toggle svg { width: 17px; height: 17px; }
+.login-dialog .forgot-link { color: #475569; font-weight: 700; text-decoration: none; }
+.login-dialog .forgot-link:hover { color: #111827; text-decoration: underline; }
+.login-dialog .button-primary { min-height: 44px; border-radius: 10px; font-size: 14.5px; }
 .login-form { display: grid; gap: 16px; padding: 28px; }
 .login-form .muted { margin: -8px 0 0; font-size: 13px; line-height: 1.5; }
 .metric-card { min-height: 118px; }
@@ -122,8 +171,8 @@ input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid #cb
 input:focus, select:focus, textarea:focus { outline: 3px solid rgb(18 75 72 / 16%); border-color: var(--primary); }
 textarea { min-height: 80px; resize: vertical; }
 .button { min-height: 40px; padding: 9px 14px; border: 1px solid transparent; border-radius: 9px; font-weight: 700; }
-.button-primary { background: var(--primary); color: white; }
-.button-primary:hover { background: var(--primary-dark); }
+.button-primary { background: #64748b; color: white; transition: background .15s ease; }
+.button-primary:hover, .button-primary:focus-visible { background: #111827; color: white; }
 .button-quiet { border-color: var(--line); background: white; color: var(--ink); }
 .button-soft { border-color: #c9ded8; background: var(--soft); color: var(--primary-dark); }
 .button-danger { border-color: #f0d2d2; background: #fff5f5; color: var(--danger); }
@@ -2688,6 +2737,16 @@ document.addEventListener('DOMContentLoaded', () => {
     rolePicker.hidden = false;
   });
 
+  document.getElementById('toggleLoginPassword')?.addEventListener('click', (event) => {
+    const btn = event.currentTarget;
+    const input = document.getElementById('loginPasswordInput');
+    if (!input) return;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.setAttribute('aria-pressed', String(show));
+    btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+
   loginForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = loginForm.querySelector('button[type="submit"]');
@@ -2889,14 +2948,22 @@ document.addEventListener('DOMContentLoaded', () => {
       <dialog id="loginDialog" class="login-dialog" aria-labelledby="loginDialogTitle">
         <form id="loginForm" class="login-form">
           <div class="login-dialog-header">
-            <h2 id="loginDialogTitle">Administrator sign in</h2>
+            <div>
+              <p class="login-dialog-eyebrow">IBS-RIDES · Portal Access</p>
+              <h2 id="loginDialogTitle">Administrator sign in</h2>
+            </div>
             <button id="closeLoginDialog" class="dialog-close" type="button" aria-label="Close sign in dialog">&times;</button>
           </div>
           <label>Account ID
-            <input name="email" type="text" autocomplete="username" maxlength="190" placeholder="">
+            <input name="email" type="text" autocomplete="username" maxlength="190">
           </label>
           <label>Password
-            <input name="password" type="password" autocomplete="current-password" placeholder="">
+            <span class="login-password-wrap">
+              <input id="loginPasswordInput" name="password" type="password" autocomplete="current-password">
+              <button id="toggleLoginPassword" class="login-password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </span>
           </label>
           <div class="forgot-row">
             <button id="forgotPasswordLink" class="forgot-link" type="button">Forgot password?</button>
