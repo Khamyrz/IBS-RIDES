@@ -23,7 +23,7 @@
 
 * { box-sizing: border-box; }
 
-.navigation .navigation-link { text-align: center; }
+.navigation .navigation-link { text-align: left; padding-left: 16px; }
 .navigation .navigation-link.active { border-color: #111827; background: #111827; color: #fff; }
 
 body {
@@ -397,7 +397,7 @@ tr:last-child td { border-bottom: 0; }
 </style>
     <link rel="stylesheet" href="{{ $assetPrefix }}vendor/sweetalert2.min.css">
     <style>
-        .navigation-link{display:block;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--muted);font-size:13px;font-weight:700;text-align:center;text-decoration:none}
+        .navigation-link{display:block;padding:7px 9px 7px 16px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--muted);font-size:13px;font-weight:700;text-align:left;text-decoration:none}
         .navigation .navigation-link:hover,.navigation .navigation-link:focus-visible{border-color:var(--hover);background:var(--hover);color:#fff}
         .navigation-link.active{border-color:var(--hover);background:var(--hover);color:#fff}
         .row-actions{display:flex;flex-wrap:wrap;gap:6px}.ceo-status-form{display:flex;gap:6px;align-items:center}

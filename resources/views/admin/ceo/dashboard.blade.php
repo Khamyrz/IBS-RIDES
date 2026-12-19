@@ -23,7 +23,7 @@
 
 * { box-sizing: border-box; }
 
-.navigation .navigation-link { text-align: center; }
+.navigation .navigation-link { text-align: left; padding-left: 16px; }
 .navigation .navigation-link.active { border-color: #111827; background: #111827; color: #fff; }
 
 body {
