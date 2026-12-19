@@ -106,9 +106,14 @@ h2 { margin: 0 0 20px; font-size: 21px; }
   backdrop-filter: blur(5px);
 }
 .login-dialog .login-form { padding: 30px 30px 28px; gap: 18px; }
-.login-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 4px; }
+.login-dialog-header { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px 36px 4px; }
 .login-dialog-eyebrow { margin: 0 0 4px; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #64748b; }
 .login-dialog-header h2 { margin: 0; font-size: 22px; font-weight: 800; color: #0f172a; letter-spacing: -.02em; text-transform: uppercase; }
+.login-dialog-header .dialog-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
 .dialog-close {
   display: grid;
   width: 32px;
@@ -171,7 +176,7 @@ input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid #cb
 input:focus, select:focus, textarea:focus { outline: 3px solid rgb(18 75 72 / 16%); border-color: var(--primary); }
 textarea { min-height: 80px; resize: vertical; }
 .button { min-height: 40px; padding: 9px 14px; border: 1px solid transparent; border-radius: 9px; font-weight: 700; }
-.button-primary { background: #64748b; color: white; transition: background .15s ease; }
+.button-primary { background: #1d4ed8; color: white; transition: background .15s ease; }
 .button-primary:hover, .button-primary:focus-visible { background: #111827; color: white; }
 .button-quiet { border-color: var(--line); background: white; color: var(--ink); }
 .button-soft { border-color: #c9ded8; background: var(--soft); color: var(--primary-dark); }
@@ -2716,7 +2721,7 @@ document.addEventListener('DOMContentLoaded', () => {
   roleButtons.forEach((button) => {
     button.addEventListener('click', () => {
       selectedLoginRole = button.dataset.loginRole;
-      loginDialogTitle.textContent = `${button.textContent.trim()} sign in`;
+      loginDialogTitle.textContent = button.textContent.trim();
       loginDialog.showModal();
       loginForm.elements.email.focus();
     });
@@ -2950,7 +2955,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="login-dialog-header">
             <div>
               <p class="login-dialog-eyebrow">IBS-RIDES · Portal Access</p>
-              <h2 id="loginDialogTitle">Administrator sign in</h2>
+              <h2 id="loginDialogTitle">Administrator</h2>
             </div>
             <button id="closeLoginDialog" class="dialog-close" type="button" aria-label="Close sign in dialog">&times;</button>
           </div>
