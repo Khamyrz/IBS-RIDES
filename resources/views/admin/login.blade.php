@@ -754,8 +754,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function request(path, {method = 'GET', body, anonymous = false} = {}) {
+    const isFormData = body instanceof FormData;
     const headers = {Accept: 'application/json'};
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (body !== undefined && !isFormData) headers['Content-Type'] = 'application/json';
     if (!anonymous && token) headers.Authorization = `Bearer ${token}`;
 
     let response;
@@ -763,7 +764,7 @@ document.addEventListener('DOMContentLoaded', () => {
       response = await fetch(`${apiBase}/${path}`, {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : (isFormData ? body : JSON.stringify(body)),
         cache: 'no-store',
       });
     } catch {
@@ -2732,16 +2733,27 @@ document.addEventListener('DOMContentLoaded', () => {
       if (password !== String(data.get('password_confirm') || '')) {
         throw new Error('Passwords do not match.');
       }
+      const photoInput = registrationForm.querySelector('input[name="photo"]');
+      const photoFile = photoInput && photoInput.files ? photoInput.files[0] : null;
+      if (photoFile) {
+        const lower = (photoFile.name || '').toLowerCase();
+        const validExt = /\.(jpe?g|png)$/.test(lower) && !lower.includes('.php');
+        const validMime = photoFile.type === 'image/jpeg' || photoFile.type === 'image/png';
+        if (!validExt || !validMime) {
+          throw new Error('Only JPG, JPEG, and PNG images are allowed.');
+        }
+      }
+      const payload = new FormData();
+      payload.append('first_name', value(data, 'first_name'));
+      payload.append('last_name', value(data, 'last_name'));
+      payload.append('username', value(data, 'username'));
+      payload.append('email', value(data, 'email'));
+      payload.append('password', password);
+      if (photoFile) payload.append('photo', photoFile);
       const result = await request('auth/register-admin.php', {
         method: 'POST',
         anonymous: true,
-        body: {
-          first_name: value(data, 'first_name'),
-          last_name: value(data, 'last_name'),
-          username: value(data, 'username'),
-          email: value(data, 'email'),
-          password,
-        },
+        body: payload,
       });
       token = result.token;
       sessionStorage.setItem('ibs-token', token);
@@ -2866,6 +2878,9 @@ document.addEventListener('DOMContentLoaded', () => {
           </label>
           <label>Confirm password
             <input name="password_confirm" type="password" autocomplete="new-password" required minlength="6" maxlength="200">
+          </label>
+          <label>Profile photo (JPG, JPEG, PNG)
+            <input name="photo" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
           </label>
           <button class="button button-primary" type="submit">Register administrator</button>
           <button id="cancelRegistration" class="button button-quiet" type="button">Back to sign in</button>

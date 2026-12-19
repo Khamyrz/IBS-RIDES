@@ -17,7 +17,9 @@ function api_admin_registration_status(): never
 function api_register_admin(): never
 {
     api_method('POST');
-    $input = api_input();
+    $contentType = strtolower((string) ($_SERVER['CONTENT_TYPE'] ?? ''));
+    $isMultipart = str_contains($contentType, 'multipart/form-data');
+    $input = $isMultipart ? $_POST : api_input();
     $username = strtolower(api_required_string($input, 'username', 32));
     if (!preg_match('/^[a-z][a-z0-9._-]{2,31}$/D', $username)) {
         api_error('Username must be 3 to 32 characters and start with a letter. Use only letters, numbers, dots, underscores, or hyphens.');
@@ -31,6 +33,40 @@ function api_register_admin(): never
     $password = $input['password'] ?? null;
     if (!is_string($password) || strlen($password) < 6 || strlen($password) > 200) {
         api_error('Password must contain between 6 and 200 characters.');
+    }
+
+    $uploadedPhotoPath = null;
+    if (isset($_FILES['photo']) && ($_FILES['photo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+        $photoFile = $_FILES['photo'];
+        if (($photoFile['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK || !is_uploaded_file((string) ($photoFile['tmp_name'] ?? ''))) {
+            api_error('Please upload a valid JPG, JPEG, or PNG photo.');
+        }
+        $originalName = strtolower((string) ($photoFile['name'] ?? ''));
+        if (str_contains($originalName, '.php') || !preg_match('/\.(jpe?g|png)$/', $originalName)) {
+            api_error('Only JPG, JPEG, and PNG images are allowed.');
+        }
+        if ((int) ($photoFile['size'] ?? 0) > 5 * 1024 * 1024) {
+            api_error('Photo must be 5 MB or smaller.');
+        }
+        $binary = @file_get_contents((string) $photoFile['tmp_name']);
+        if (!is_string($binary) || $binary === '') {
+            api_error('Could not read the uploaded photo.');
+        }
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mime = $finfo ? finfo_buffer($finfo, $binary) : false;
+        if ($finfo) {
+            finfo_close($finfo);
+        }
+        $imgInfo = @getimagesizefromstring($binary);
+        $imgType = is_array($imgInfo) ? ($imgInfo[2] ?? null) : null;
+        if ($mime === 'image/jpeg' && $imgType === IMAGETYPE_JPEG) {
+            $ext = 'jpg';
+        } elseif ($mime === 'image/png' && $imgType === IMAGETYPE_PNG) {
+            $ext = 'png';
+        } else {
+            api_error('Only genuine JPG, JPEG, or PNG images are allowed.');
+        }
+        $uploadedPhotoPath = api_store_profile_photo($binary, $ext);
     }
 
     $db = database();
@@ -57,14 +93,15 @@ function api_register_admin(): never
         $debitPin = api_generate_six_digit_pin();
         $insertUser = $db->prepare(
             "INSERT INTO users
-             (role_id, username, email, password_hash, login_pin_hash, debit_pin_hash, login_pin, debit_pin,
+             (role_id, username, email, photo_path, password_hash, login_pin_hash, debit_pin_hash, login_pin, debit_pin,
               first_name, last_name, status, email_verified_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Active', UTC_TIMESTAMP())"
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Active', UTC_TIMESTAMP())"
         );
         $insertUser->execute([
             (int) $roleId,
             $username,
             $email,
+            $uploadedPhotoPath,
             password_hash($password, PASSWORD_DEFAULT),
             password_hash($loginPin, PASSWORD_DEFAULT),
             password_hash($debitPin, PASSWORD_DEFAULT),
@@ -87,6 +124,7 @@ function api_register_admin(): never
         if ($db->inTransaction()) {
             $db->rollBack();
         }
+        api_delete_profile_photo($uploadedPhotoPath);
         if ($exception->getCode() === '23000') {
             api_error('An account with this email or username already exists.', 409);
         }
@@ -95,6 +133,7 @@ function api_register_admin(): never
         if ($db->inTransaction()) {
             $db->rollBack();
         }
+        api_delete_profile_photo($uploadedPhotoPath);
         throw $exception;
     }
 
@@ -673,6 +712,40 @@ function api_create_account(array $actor): never
     $password = $input['password'] ?? null;
     if (!is_string($password) || strlen($password) < 6 || strlen($password) > 200) {
         api_error('Password must contain between 6 and 200 characters.');
+    }
+
+    $uploadedPhotoPath = null;
+    if (isset($_FILES['photo']) && ($_FILES['photo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+        $photoFile = $_FILES['photo'];
+        if (($photoFile['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK || !is_uploaded_file((string) ($photoFile['tmp_name'] ?? ''))) {
+            api_error('Please upload a valid JPG, JPEG, or PNG photo.');
+        }
+        $originalName = strtolower((string) ($photoFile['name'] ?? ''));
+        if (str_contains($originalName, '.php') || !preg_match('/\.(jpe?g|png)$/', $originalName)) {
+            api_error('Only JPG, JPEG, and PNG images are allowed.');
+        }
+        if ((int) ($photoFile['size'] ?? 0) > 5 * 1024 * 1024) {
+            api_error('Photo must be 5 MB or smaller.');
+        }
+        $binary = @file_get_contents((string) $photoFile['tmp_name']);
+        if (!is_string($binary) || $binary === '') {
+            api_error('Could not read the uploaded photo.');
+        }
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mime = $finfo ? finfo_buffer($finfo, $binary) : false;
+        if ($finfo) {
+            finfo_close($finfo);
+        }
+        $imgInfo = @getimagesizefromstring($binary);
+        $imgType = is_array($imgInfo) ? ($imgInfo[2] ?? null) : null;
+        if ($mime === 'image/jpeg' && $imgType === IMAGETYPE_JPEG) {
+            $ext = 'jpg';
+        } elseif ($mime === 'image/png' && $imgType === IMAGETYPE_PNG) {
+            $ext = 'png';
+        } else {
+            api_error('Only genuine JPG, JPEG, or PNG images are allowed.');
+        }
+        $uploadedPhotoPath = api_store_profile_photo($binary, $ext);
     }
     $phone = isset($input['phone']) && is_string($input['phone']) ? trim($input['phone']) : null;
     if ($role !== 'CLP' && $phone !== null && strlen($phone) > 32) {

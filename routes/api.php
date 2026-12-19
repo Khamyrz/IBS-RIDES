@@ -3,6 +3,7 @@
 use App\Http\Controllers\ApiGatewayController;
 use App\Http\Controllers\CartoTileController;
 use App\Http\Controllers\CeoAccountPasswordController;
+use App\Http\Controllers\CeoProfileController;
 use App\Http\Controllers\TopupController;
 use App\Http\Middleware\TopupApiMiddleware;
 use Illuminate\Http\Request;
@@ -25,6 +26,12 @@ Route::get('/map/carto/{style}/{z}/{x}/{y}.png', [CartoTileController::class, 's
 
 Route::middleware(TopupApiMiddleware::class)->group(function (): void {
     Route::post('/admin/accounts/password-reset.php', [CeoAccountPasswordController::class, 'reset']);
+    Route::post('/admin/ceo/verify-pin.php', [CeoProfileController::class, 'verifyCurrentPin']);
+    Route::post('/admin/ceo/profile.php', [CeoProfileController::class, 'update']);
+    Route::post('/admin/ceo/username.php', [CeoProfileController::class, 'updateUsername']);
+    Route::post('/admin/ceo/login-pin.php', [CeoProfileController::class, 'updateLoginPin']);
+    Route::post('/admin/ceo/debit-pin.php', [CeoProfileController::class, 'updateDebitPin']);
+    Route::post('/admin/ceo/photo.php', [CeoProfileController::class, 'updatePhoto']);
     Route::options('/topup/{path?}', static fn () => response()->noContent())
         ->where('path', '.*');
     Route::options('/admin/topup/{path?}', static fn () => response()->noContent())

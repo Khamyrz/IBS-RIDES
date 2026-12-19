@@ -278,7 +278,7 @@ function api_user(bool $required = true): ?array
 
     $query = database()->prepare(
         "SELECT u.id, u.role_id, r.name AS primary_role, s.active_role,
-                u.parent_user_id, u.organizational_unit_id, u.email, u.first_name,
+                u.parent_user_id, u.organizational_unit_id, u.username, u.email, u.first_name,
                 u.middle_name, u.last_name, u.birthdate, u.address, u.phone,
                 u.photo_path, u.status, s.id AS session_id,
                 rp.approved_at AS rider_approved_at, cp.user_id AS commuter_profile_id
@@ -388,6 +388,7 @@ function api_public_user(array $user): array
     return [
         'id' => (int) $user['id'],
         'account_id' => str_pad((string) (int) $user['id'], 4, '0', STR_PAD_LEFT),
+        'username' => $user['username'] ?? null,
         'email' => $user['email'],
         'role' => $user['role'],
         'available_roles' => array_values(array_unique($availableRoles)),
