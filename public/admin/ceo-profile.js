@@ -1,6 +1,27 @@
 (() => {
     'use strict';
 
+    // Disable right-click, zoom, and inspect-element shortcuts in CEO portal
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || e.metaKey) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('gesturestart', (e) => e.preventDefault());
+    document.addEventListener('gesturechange', (e) => e.preventDefault());
+    document.addEventListener('gestureend', (e) => e.preventDefault());
+    document.addEventListener('keydown', (e) => {
+        const key = (e.key || '').toLowerCase();
+        const mod = e.ctrlKey || e.metaKey;
+        if (
+            e.key === 'F12' ||
+            (mod && e.shiftKey && (key === 'i' || key === 'j' || key === 'c')) ||
+            (mod && key === 'u') ||
+            (mod && (key === '+' || key === '=' || key === '-' || key === '_' || key === '0'))
+        ) {
+            e.preventDefault();
+        }
+    });
+
     const userSpan = document.getElementById('ceo-user');
     const signOutBtn = document.getElementById('ceo-sign-out');
     const navSwitch = document.querySelector('.account-area .ceo-nav-layout-switch');
