@@ -1175,12 +1175,13 @@ tr:last-child td { border-bottom: 0; }
         } catch (error) {
             dialogError(commissionForm, error.message);
             refreshCommission();
+            await Swal.fire({target: commissionDialog.open ? commissionDialog : document.body, icon: 'error', title: 'Could not save commission', text: error.message});
             return;
         }
         commissionDialog.close();
-        msg('Ride commission saved.');
+        await Swal.fire({icon: 'success', title: 'Ride commission saved', text: 'Commission per ride has been updated.'});
         try { await load(); }
-        catch (error) { msg(`Setter could not refresh: ${error.message}`, true); }
+        catch (error) { await Swal.fire({icon: 'error', title: 'Setter could not refresh', text: error.message}); }
     });
 
     /* ---------- Dashboard customization ---------- */
@@ -1675,8 +1676,10 @@ tr:last-child td { border-bottom: 0; }
             vehicleTypeDialog.close();
             flashNotice(commissionNotice, 'Vehicle type added with a PHP 0.00 commission.');
             await load({keepEdits: true});
+            await Swal.fire({target: commissionDialog.open ? commissionDialog : document.body, icon: 'success', title: 'Vehicle type added', text: 'Vehicle type added with a PHP 0.00 commission.'});
         } catch (error) {
             dialogError(vehicleTypeForm, error.message);
+            await Swal.fire({target: vehicleTypeDialog.open ? vehicleTypeDialog : document.body, icon: 'error', title: 'Could not add vehicle type', text: error.message});
         } finally {
             button.disabled = false;
         }
@@ -1709,8 +1712,10 @@ tr:last-child td { border-bottom: 0; }
             accountAddDialog.close();
             flashNotice(accountsNotice, 'Top-up account added and made available to Riders and Commuters.');
             await load({keepEdits: true});
+            await Swal.fire({target: accountsDialog.open ? accountsDialog : document.body, icon: 'success', title: 'Top-up account added', text: 'Top-up account added and made available to Riders and Commuters.'});
         } catch (error) {
             dialogError(accountAddForm, error.message);
+            await Swal.fire({target: accountAddDialog.open ? accountAddDialog : document.body, icon: 'error', title: 'Could not add top-up account', text: error.message});
         } finally {
             button.disabled = false;
         }

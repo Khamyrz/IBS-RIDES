@@ -174,25 +174,25 @@ function api_login(): never
     }
     $accountId = $input['account_id'] ?? null;
     $loginPin = $input['login_pin'] ?? null;
-    $pinLogin = in_array($portalRole, ['CEO', 'AXMA', 'AEX', 'NAV', 'BCS', 'BNK', 'CLP', 'CLB'], true)
-        && is_string($accountId)
-        && preg_match('/^\d{4,20}$/D', $accountId)
-        && (int) $accountId > 0
-        && is_string($loginPin)
-        && preg_match('/^\d{6}$/D', $loginPin);
-    if (!$pinLogin && (!filter_var($identity, FILTER_VALIDATE_EMAIL)
+    $credential = is_string($loginPin) && $loginPin !== '' ? $loginPin : (is_string($password) ? $password : '');
+    $hasAccountId = is_string($accountId)
+        && preg_match('/^\d{4,20}$/D', trim($accountId))
+        && (int) trim($accountId) > 0;
+    $pinLogin = $hasAccountId
+        && is_string($credential)
+        && preg_match('/^\d{6}$/D', $credential);
+    if (!$hasAccountId && (!filter_var($identity, FILTER_VALIDATE_EMAIL)
         && !preg_match('/^[a-z][a-z0-9._-]{2,31}$/D', $identity))) {
         api_error('Invalid sign-in credentials.', 401);
     }
-    if (!$pinLogin && (!is_string($password)
-        || $password === '')) {
+    if ($credential === '') {
         api_error('Invalid sign-in credentials.', 401);
     }
 
     $db = database();
     $identityHash = hash(
         'sha256',
-        $pinLogin ? 'account-id:'.(int) $accountId
+        $hasAccountId ? 'account-id:'.(int) trim((string) $accountId)
             : (filter_var($identity, FILTER_VALIDATE_EMAIL) ? 'email:' : 'username:').$identity,
     );
     $ipHash = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
@@ -224,13 +224,16 @@ function api_login(): never
          JOIN roles r ON r.id = u.role_id
          LEFT JOIN rider_profiles rp ON rp.user_id = u.id
          LEFT JOIN commuter_profiles cp ON cp.user_id = u.id
-            WHERE '.($pinLogin ? 'u.id = ?' : '(u.email = ? OR u.username = ?)').' LIMIT 1'
+            WHERE '.($hasAccountId ? 'u.id = ?' : '(u.email = ? OR u.username = ?)').' LIMIT 1'
     );
-    $query->execute($pinLogin ? [(int) $accountId] : [$identity, $identity]);
+    $query->execute($hasAccountId ? [(int) trim((string) $accountId)] : [$identity, $identity]);
     $user = $query->fetch();
-    $valid = $user && ($pinLogin
-        ? is_string($user['login_pin_hash']) && password_verify($loginPin, $user['login_pin_hash'])
-        : password_verify($password, $user['password_hash']));
+    $pinMatches = preg_match('/^\d{6}$/D', $credential)
+        && is_string($user['login_pin_hash'] ?? null)
+        && password_verify($credential, $user['login_pin_hash']);
+    $passwordMatches = is_string($user['password_hash'] ?? null)
+        && password_verify($credential, $user['password_hash']);
+    $valid = $user && ($pinMatches || $passwordMatches);
     $roleMatches = !$valid
         || $user['role'] === $portalRole
         || ($portalRole === 'CLB'
@@ -1625,6 +1628,13 @@ function api_update_account(array $actor): never
             api_error('Birthdate must be a valid date before today.');
         }
     }
+    $newPasswordHash = null;
+    if (isset($input['password']) && is_string($input['password']) && $input['password'] !== '') {
+        if (strlen($input['password']) < 6 || strlen($input['password']) > 200) {
+            api_error('Password must contain between 6 and 200 characters.');
+        }
+        $newPasswordHash = password_hash($input['password'], PASSWORD_DEFAULT);
+    }
 
     $db = database();
     $emailCheck = $db->prepare('SELECT id FROM users WHERE email = ? AND id <> ? LIMIT 1');
@@ -1640,10 +1650,17 @@ function api_update_account(array $actor): never
         }
     }
 
-    $update = $db->prepare(
-        'UPDATE users SET username = ?, email = ?, phone = ?, first_name = ?, middle_name = ?, last_name = ?, birthdate = ?, address = ? WHERE id = ?'
-    );
-    $update->execute([$username, $email, $phone, $firstName, $middleName, $lastName, $birthdate, $address, $accountId]);
+    if ($newPasswordHash !== null) {
+        $update = $db->prepare(
+            'UPDATE users SET username = ?, email = ?, phone = ?, first_name = ?, middle_name = ?, last_name = ?, birthdate = ?, address = ?, password_hash = ? WHERE id = ?'
+        );
+        $update->execute([$username, $email, $phone, $firstName, $middleName, $lastName, $birthdate, $address, $newPasswordHash, $accountId]);
+    } else {
+        $update = $db->prepare(
+            'UPDATE users SET username = ?, email = ?, phone = ?, first_name = ?, middle_name = ?, last_name = ?, birthdate = ?, address = ? WHERE id = ?'
+        );
+        $update->execute([$username, $email, $phone, $firstName, $middleName, $lastName, $birthdate, $address, $accountId]);
+    }
     api_audit($actor, 'account.updated', 'user', $accountId, [
         'email' => $email,
         'first_name' => $firstName,

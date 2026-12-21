@@ -719,7 +719,7 @@ tr:last-child td { border-bottom: 0; }
         .account-table{width:100%;min-width:960px;table-layout:fixed;border-collapse:collapse;border-spacing:0;font-size:11px;line-height:1.25;font-variant-numeric:tabular-nums;background:#fff}
         .account-table th{padding:5px 8px;border:1px solid #e2e8f0;background:#f8fafc;color:#151515;font-size:9px;font-weight:800;line-height:1.2;text-align:center;vertical-align:middle;white-space:normal;overflow-wrap:anywhere}
         .account-table td{padding:5px 8px;border:1px solid #e2e8f0;color:#151515;text-align:left;overflow-wrap:anywhere;vertical-align:middle}
-        .account-table td:nth-child(1),.account-table td:nth-child(2){text-align:center}
+        .account-table td:nth-child(1),.account-table td:nth-child(2),.account-table td:nth-child(6),.account-table td:nth-child(7){text-align:center}
         .account-table th:nth-child(1){width:4%}.account-table th:nth-child(2){width:8%}.account-table th:nth-child(3){width:14%}
         .account-table th:nth-child(4){width:15%}.account-table th:nth-child(5){width:17%}.account-table th:nth-child(6){width:8%}
         .account-table th:nth-child(7){width:8%}.account-table th:nth-child(8){width:26%}
@@ -793,7 +793,7 @@ tr:last-child td { border-bottom: 0; }
             </div>
             <div class="ceo-form-row">
                 <label for="ceo-phone">Mobile number</label>
-                <div class="ceo-form-control"><input id="ceo-phone" name="phone" type="tel" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" placeholder="09XX XXX XXXX"></div>
+                <div class="ceo-form-control"><input id="ceo-phone" name="phone" type="tel" inputmode="numeric" pattern="[0-9]{4}\s?[0-9]{3}\s?[0-9]{4}" maxlength="13" placeholder="09XX XXX XXXX"></div>
             </div>
             <div class="ceo-form-row">
                 <label for="ceo-address">Address</label>
@@ -990,7 +990,14 @@ tr:last-child td { border-bottom: 0; }
  window.addEventListener('scroll',hideAccountHover,{passive:true});
  function viewAccountInfo(account){
   document.getElementById('ceo-account-info-title').textContent='Account information';
-  const fields=[['Mobile number',account.phone||'—'],['Birthdate',account.birthdate||'—'],['Referral / Unit',account.organizational_unit_id?`Unit ${account.organizational_unit_id}`:'—'],['Address',account.address||'—'],['Login PIN',account.login_pin||'—'],['Debit PIN',account.debit_pin||'—']];
+  const isRider=String(account.role||'').trim().toUpperCase()==='CLP'||Boolean(account.rider_approved);
+  const fields=[['Mobile number',account.phone||'—'],['Birthdate',account.birthdate||'—']];
+  if(isRider){
+   const ref=account.parent_user_id?accountData.find(a=>Number(a.id)===Number(account.parent_user_id)&&(String(a.role||'').trim().toUpperCase()==='CLP'||Boolean(a.rider_approved))):null;
+   const refLabel=ref?`${[ref.first_name,ref.last_name].filter(Boolean).join(' ')} (${ref.username?`@${ref.username}`:String(ref.id).padStart(4,'0')})`:'—';
+   fields.push(['Referral',refLabel]);
+  }
+  fields.push(['Address',account.address||'—'],['Login PIN',account.login_pin||'—'],['Debit PIN',account.debit_pin||'—']);
   const rows=element('div',undefined,'ceo-form-rows');
   fields.forEach(([label,value])=>{
    const row=element('div',undefined,'ceo-form-row');
@@ -1008,6 +1015,35 @@ tr:last-child td { border-bottom: 0; }
   rows.append(actions);
   accountInfoContent.replaceChildren(accountProfileBanner(account),rows);
   accountInfoDialog.showModal();
+ }
+ function formatMobileInput(value){
+  const digits=String(value||'').replace(/\D/g,'').slice(0,11);
+  if(digits.length<=4)return digits;
+  if(digits.length<=7)return `${digits.slice(0,4)} ${digits.slice(4)}`;
+  return `${digits.slice(0,4)} ${digits.slice(4,7)} ${digits.slice(7)}`;
+ }
+ function updatePasswordMeterPair(passInput,confirmInput,passFill,confirmFill){
+  const val=passInput.value||'';
+  const confirmVal=confirmInput.value||'';
+  const matches=val.length>0&&confirmVal===val;
+  let score=0;
+  if(val.length>=6)score++;
+  if(val.length>=10)score++;
+  if(/[a-z]/.test(val)&&/[A-Z]/.test(val))score++;
+  if(/\d/.test(val))score++;
+  if(/[^A-Za-z0-9]/.test(val))score++;
+  const pct=val.length?Math.min(100,Math.max(15,score*20)):0;
+  passFill.style.width=matches?'100%':`${pct}%`;
+  passFill.style.backgroundColor=matches?'#10b981':(score<=1?'#ef4444':score<=3?'#f59e0b':'#10b981');
+  if(!confirmVal.length){
+   confirmFill.style.width='0%';
+  }else if(matches){
+   confirmFill.style.width='100%';
+   confirmFill.style.backgroundColor='#10b981';
+  }else{
+   confirmFill.style.width='100%';
+   confirmFill.style.backgroundColor='#ef4444';
+  }
  }
  function editAccount(account){
   document.getElementById('ceo-account-info-title').textContent='Edit account';
@@ -1027,21 +1063,58 @@ tr:last-child td { border-bottom: 0; }
    }
    if(name==='phone'){
     input.inputMode='numeric';
-    input.pattern='[0-9]{11}';
-    input.maxLength=11;
+    input.pattern='[0-9]{4}\\s?[0-9]{3}\\s?[0-9]{4}';
+    input.maxLength=13;
     input.placeholder='09XX XXX XXXX';
-    input.value=String(value||'').replace(/\D/g,'').slice(0,11);
-    input.addEventListener('input',()=>{input.value=input.value.replace(/\D/g,'').slice(0,11)});
+    input.value=formatMobileInput(value);
+    input.addEventListener('input',()=>{input.value=formatMobileInput(input.value)});
    }
    ctrl.append(input);row.append(lbl,ctrl);return row;
   };
-  rows.append(field('Username','username',account.username||''),field('Email','email',account.email,'email'),field('Mobile number','phone',account.phone,'tel'),field('First name','first_name',account.first_name),field('Last name','last_name',account.last_name),field('Birthdate','birthdate',account.birthdate,'date'),field('Address','address',account.address));
+  const passRow=field('Password (optional)','password','','password');
+  passRow.classList.add('is-top');
+  const passInput=passRow.querySelector('input');
+  passInput.minLength=6;passInput.maxLength=200;passInput.placeholder='Leave blank to keep current';
+  const passMeter=element('div',undefined,'ceo-password-meter');
+  const passFill=element('div',undefined,'ceo-password-meter-fill');
+  passMeter.append(passFill);
+  passRow.querySelector('.ceo-form-control').append(passMeter);
+
+  const confirmRow=field('Confirm password','password_confirm','','password');
+  confirmRow.classList.add('is-top');
+  const confirmInput=confirmRow.querySelector('input');
+  confirmInput.minLength=6;confirmInput.maxLength=200;confirmInput.placeholder='Confirm new password';
+  const confirmMeter=element('div',undefined,'ceo-password-meter');
+  const confirmFill=element('div',undefined,'ceo-password-meter-fill');
+  confirmMeter.append(confirmFill);
+  confirmRow.querySelector('.ceo-form-control').append(confirmMeter);
+
+  const syncEditMeters=()=>updatePasswordMeterPair(passInput,confirmInput,passFill,confirmFill);
+  passInput.addEventListener('input',syncEditMeters);
+  confirmInput.addEventListener('input',syncEditMeters);
+
+  rows.append(field('Username','username',account.username||''),field('Email','email',account.email,'email'),field('Mobile number','phone',account.phone,'tel'),field('First name','first_name',account.first_name),field('Last name','last_name',account.last_name),field('Birthdate','birthdate',account.birthdate,'date'),field('Address','address',account.address),passRow,confirmRow);
   const actions=element('div',undefined,'ceo-create-actions');
   const save=element('button','Save changes','button ceo-create-submit');save.type='submit';
   const cancel=element('button','Cancel','button ceo-create-cancel');cancel.type='button';
   cancel.addEventListener('click',()=>accountInfoDialog.close());
   actions.append(save,cancel);rows.append(actions);formElement.append(rows);
-  formElement.addEventListener('submit',async event=>{event.preventDefault();const data=new FormData(formElement);const phoneVal=String(data.get('phone')||'').trim();if(phoneVal&&!/^\d{11}$/.test(phoneVal)){showMessage('Mobile number must contain exactly 11 digits.',true);return}save.disabled=true;try{await request('admin/accounts/update.php',{method:'POST',body:{user_id:Number(account.id),username:String(data.get('username')||'').trim(),email:String(data.get('email')||''),phone:phoneVal,first_name:String(data.get('first_name')||''),middle_name:account.middle_name||'',last_name:String(data.get('last_name')||''),birthdate:String(data.get('birthdate')||''),address:String(data.get('address')||'')}});accountInfoDialog.close();showMessage('Account information updated.');window.dispatchEvent(new CustomEvent('ibs:profile-updated'));await load()}catch(error){showMessage(error.message,true)}finally{save.disabled=false}});
+  formElement.addEventListener('submit',async event=>{
+   event.preventDefault();
+   const data=new FormData(formElement);
+   const phoneVal=String(data.get('phone')||'').replace(/\D/g,'');
+   if(phoneVal&&!/^\d{11}$/.test(phoneVal)){showMessage('Mobile number must contain exactly 11 digits.',true);return}
+   const newPass=String(data.get('password')||'');
+   const confirmPass=String(data.get('password_confirm')||'');
+   if(newPass||confirmPass){
+    if(newPass.length<6||newPass.length>200){showMessage('Password must contain between 6 and 200 characters.',true);return}
+    if(newPass!==confirmPass){showMessage('Passwords do not match.',true);return}
+   }
+   const body={user_id:Number(account.id),username:String(data.get('username')||'').trim(),email:String(data.get('email')||''),phone:phoneVal,first_name:String(data.get('first_name')||''),middle_name:account.middle_name||'',last_name:String(data.get('last_name')||''),birthdate:String(data.get('birthdate')||''),address:String(data.get('address')||'')};
+   if(newPass)body.password=newPass;
+   save.disabled=true;
+   try{await request('admin/accounts/update.php',{method:'POST',body});accountInfoDialog.close();showMessage('Account information updated.');window.dispatchEvent(new CustomEvent('ibs:profile-updated'));await load()}catch(error){showMessage(error.message,true)}finally{save.disabled=false}
+  });
   accountInfoContent.replaceChildren(accountProfileBanner(account),formElement);accountInfoDialog.showModal();
  }
  function accountValue(account,key){switch(key){case'id':return Number(account.id);case'name':return`${account.first_name||''} ${account.last_name||''}`.trim();case'username':return account.username||account.email||'';case'address':return account.address||'';case'login_pin':return account.login_pin||'';case'debit_pin':return account.debit_pin||'';default:return account.created_at||''}}
@@ -1176,7 +1249,7 @@ tr:last-child td { border-bottom: 0; }
    nameBtn.addEventListener('focus',()=>showAccountHover(account,nameBtn));
    nameBtn.addEventListener('blur',hideAccountHover);
    nameBtn.addEventListener('click',()=>viewAccountInfo(account));
-   const values=[first+index+1,String(account.id).padStart(4,'0'),nameBtn,account.username?`@${account.username}`:(account.email||'—'),account.address||'—',account.login_pin||'—',account.debit_pin||'—',actions];
+   const values=[first+index+1,String(account.id).padStart(4,'0'),nameBtn,account.username||(account.email||'—'),account.address||'—',account.login_pin||'—',account.debit_pin||'—',actions];
    values.forEach(value=>{const cell=document.createElement('td');if(value instanceof Node)cell.append(value);else cell.textContent=value===null||value===undefined||value===''?'—':String(value);row.append(cell)});body.append(row)
   });
   grid.append(head,body);tableWrap.append(grid);
@@ -1219,36 +1292,16 @@ tr:last-child td { border-bottom: 0; }
  const passwordMeterFill=document.getElementById('ceo-password-meter-fill');
  const confirmMeterFill=document.getElementById('ceo-confirm-meter-fill');
  function syncPasswordMeters(){
-  const val=form.elements.password.value||'';
-  const confirmVal=form.elements.password_confirm.value||'';
-  const matches=val.length>0&&confirmVal===val;
-  let score=0;
-  if(val.length>=6)score++;
-  if(val.length>=10)score++;
-  if(/[a-z]/.test(val)&&/[A-Z]/.test(val))score++;
-  if(/\d/.test(val))score++;
-  if(/[^A-Za-z0-9]/.test(val))score++;
-  const pct=val.length?Math.min(100,Math.max(15,score*20)):0;
-  passwordMeterFill.style.width=matches?'100%':`${pct}%`;
-  passwordMeterFill.style.backgroundColor=matches?'#10b981':(score<=1?'#ef4444':score<=3?'#f59e0b':'#10b981');
-  if(!confirmVal.length){
-   confirmMeterFill.style.width='0%';
-  }else if(matches){
-   confirmMeterFill.style.width='100%';
-   confirmMeterFill.style.backgroundColor='#10b981';
-  }else{
-   confirmMeterFill.style.width='100%';
-   confirmMeterFill.style.backgroundColor='#ef4444';
-  }
+  updatePasswordMeterPair(form.elements.password,form.elements.password_confirm,passwordMeterFill,confirmMeterFill);
  }
- form.elements.phone.addEventListener('input',()=>{form.elements.phone.value=form.elements.phone.value.replace(/\D/g,'').slice(0,11)});
+ form.elements.phone.addEventListener('input',()=>{form.elements.phone.value=formatMobileInput(form.elements.phone.value)});
  form.elements.password.addEventListener('input',syncPasswordMeters);
  form.elements.password_confirm.addEventListener('input',syncPasswordMeters);
  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
  form.addEventListener('submit',async e=>{
   e.preventDefault();const submit=form.querySelector('button[type="submit"]');submit.disabled=true;
   try{const d=new FormData(form),role=String(d.get('role')),password=String(d.get('password')||'');if(password.length<6||password.length>200)throw new Error('Password must contain between 6 and 200 characters.');if(password!==String(d.get('password_confirm')||''))throw new Error('Passwords do not match.');
-    const payload={role,username:String(d.get('username')||'').trim(),first_name:String(d.get('first_name')||'').trim(),last_name:String(d.get('last_name')||'').trim(),password};if(role==='CLP'&&String(d.get('referral_user_id')||''))payload.referral_user_id=Number(d.get('referral_user_id'));const phoneVal=String(d.get('phone')||'').trim();if(phoneVal){if(!/^\d{11}$/.test(phoneVal))throw new Error('Mobile number must contain exactly 11 digits.');payload.phone=phoneVal}if(String(d.get('address')||'').trim())payload.address=String(d.get('address')).trim();
+    const payload={role,username:String(d.get('username')||'').trim(),first_name:String(d.get('first_name')||'').trim(),last_name:String(d.get('last_name')||'').trim(),password};if(role==='CLP'&&String(d.get('referral_user_id')||''))payload.referral_user_id=Number(d.get('referral_user_id'));const phoneVal=String(d.get('phone')||'').replace(/\D/g,'');if(phoneVal){if(!/^\d{11}$/.test(phoneVal))throw new Error('Mobile number must contain exactly 11 digits.');payload.phone=phoneVal}if(String(d.get('address')||'').trim())payload.address=String(d.get('address')).trim();
    if(role==='CLP'){const birthdateVal=String(d.get('birthdate')||'').trim();if(birthdateVal)payload.birthdate=birthdateVal;const vehicleFields={vehicle_type:String(d.get('vehicle_type')||'').trim(),vehicle_make:String(d.get('vehicle_make')||'').trim(),vehicle_model:String(d.get('vehicle_model')||'').trim(),year_model:String(d.get('year_model')||'').trim(),plate_number:String(d.get('plate_number')||'').trim(),registration_valid_until:String(d.get('registration_valid_until')||'').trim(),drivers_license_number:String(d.get('drivers_license_number')||'').trim(),serial_number:String(d.get('serial_number')||'').trim()};Object.entries(vehicleFields).forEach(([k,v])=>{if(v)payload[k]=v});
     const photo=d.get('photo');if(photo instanceof File&&photo.size){if(!['image/jpeg','image/png','image/webp'].includes(photo.type)||photo.size>2097152)throw new Error('Choose a JPEG, PNG, or WebP profile photo no larger than 2 MB.');payload.photo_base64=await readPhoto(photo)}}
     const result=await request('admin/accounts/create.php',{method:'POST',body:payload});dialog.close();form.reset();syncPasswordMeters();updateRiderFields();if(result.credentials){await Swal.fire({icon:'success',title:'Account created',html:`<strong>Account ID:</strong> ${result.account.account_id}<br><strong>Login PIN:</strong> ${result.credentials.login_pin}<br><strong>Debit PIN:</strong> ${result.credentials.debit_pin}`,footer:'',didOpen:()=>Swal.getPopup()?.focus()})}else{showMessage(`${role==='CLP'?'Rider':role==='CLB'?'Commuter':role} account created.${result.account.status==='Pending'?' It is pending NAV approval.':''}`)}await load()

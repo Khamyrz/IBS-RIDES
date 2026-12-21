@@ -767,19 +767,19 @@
     .transaction-dialog,
     .ceo-confirm-dialog {
       max-width: none;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--ink);
+      border: 1px solid #d2d2d2;
+      background: #fff;
+      color: #151515;
       box-shadow: 0 24px 80px rgb(15 23 42 / 25%);
     }
 
     .transaction-dialog {
       width: min(480px, calc(100vw - 32px));
       padding: 0;
-      border-radius: 16px;
+      border-radius: 6px;
     }
 
-    .transaction-dialog::backdrop { background: rgb(10 25 23 / 58%); }
+    .transaction-dialog::backdrop { background: rgb(15 23 42 / 52%); backdrop-filter: blur(2px); }
     .transaction-dialog-form { margin: 0; padding: 22px; }
 
     .transaction-dialog-header {
@@ -888,57 +888,57 @@
     .transaction-receipt .transaction-account-type { margin: 2px 0 8px; }
 
     /* Proof Modal */
-    .proof-dialog { width: min(820px, calc(100vw - 32px)); overflow: hidden; }
+    .proof-dialog { width: min(760px, calc(100vw - 32px)); overflow: hidden; }
     .proof-shell { display: flex; flex-direction: column; max-height: calc(100vh - 48px); }
     .proof-header {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 16px;
-      padding: 18px 22px;
-      border-bottom: 1px solid var(--line);
+      padding: 18px 24px 14px;
+      border-bottom: 1px solid #e2e8f0;
     }
-    .proof-title h2 { margin: 0; font-size: 19px; }
+    .proof-title h2 { margin: 0; font-size: 20px; font-weight: 700; color: #151515; }
     .proof-title p { margin: 4px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 
     .proof-close {
       display: grid;
       flex: 0 0 auto;
       place-items: center;
-      width: 36px;
-      height: 36px;
+      width: 32px;
+      height: 32px;
       padding: 0;
-      border: 1px solid var(--line);
-      border-radius: 50%;
-      background: var(--surface);
-      color: var(--ink);
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
       font-size: 22px;
       line-height: 1;
-      transition: background .15s;
+      transition: background .15s, color .15s;
     }
-    .proof-close:hover, .proof-close:focus-visible { background: var(--canvas); }
+    .proof-close:hover, .proof-close:focus-visible { background: #f1f5f9; color: #151515; }
 
     .proof-meta {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 12px;
       margin: 0;
-      padding: 14px 22px;
-      border-bottom: 1px solid var(--line);
-      background: var(--canvas);
+      padding: 12px 24px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #fafafa;
     }
 
     .proof-meta-item { display: grid; gap: 3px; min-width: 0; }
     .proof-meta-item span:first-child {
       color: var(--muted);
-      font-size: 11px;
-      font-weight: 750;
+      font-size: 10.5px;
+      font-weight: 800;
       letter-spacing: .04em;
       text-transform: uppercase;
     }
     .proof-meta-item span:last-child {
-      color: var(--ink);
-      font-size: 14px;
+      color: #151515;
+      font-size: 13.5px;
       font-weight: 700;
       overflow-wrap: anywhere;
     }
@@ -950,39 +950,41 @@
       min-height: 260px;
       max-height: 60vh;
       overflow: auto;
-      padding: 16px;
-      background: #0f1b19;
+      padding: 18px;
+      background: #f8fafc;
     }
 
     .proof-stage img {
       display: block;
       max-width: 100%;
-      max-height: calc(60vh - 32px);
-      border-radius: 8px;
-      box-shadow: 0 8px 28px rgb(0 0 0 / 40%);
+      max-height: calc(60vh - 36px);
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      box-shadow: 0 4px 16px rgb(15 23 42 / 8%);
       cursor: zoom-in;
     }
     .proof-stage img.zoomed { max-width: none; max-height: none; cursor: zoom-out; }
-    .proof-stage iframe { display: block; width: 100%; height: 60vh; border: 0; border-radius: 8px; background: #fff; }
+    .proof-stage iframe { display: block; width: 100%; height: 60vh; border: 1px solid #e2e8f0; border-radius: 4px; background: #fff; }
 
     .proof-spinner {
       width: 34px;
       height: 34px;
-      border: 3px solid rgb(255 255 255 / 25%);
-      border-top-color: #fff;
+      border: 3px solid #cbd5e1;
+      border-top-color: #0066cc;
       border-radius: 50%;
       animation: proof-spin .8s linear infinite;
     }
     @keyframes proof-spin { to { transform: rotate(360deg); } }
 
-    .proof-message { margin: 0; color: #d6e5e1; font-size: 13px; text-align: center; }
+    .proof-message { margin: 0; color: var(--muted); font-size: 13px; text-align: center; }
     .proof-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 14px 22px;
-      border-top: 1px solid var(--line);
+      padding: 14px 24px;
+      border-top: 1px solid #e2e8f0;
+      background: #fff;
     }
     .proof-hint { color: var(--muted); font-size: 12px; }
     .proof-footer-actions { display: flex; gap: 8px; margin-left: auto; }

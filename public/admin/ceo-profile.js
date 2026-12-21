@@ -964,7 +964,7 @@
                 ['Account ID', activeUser.account_id ? `#${activeUser.account_id}` : null],
                 ['Username', activeUser.username || null],
                 ['Role', activeUser.role || 'CEO'],
-                ['Email', activeUser.email || null],
+                ['Account Name', clean || null],
                 ['Phone', activeUser.phone || null],
                 ['Address', activeUser.address || null]
             ].filter(([, val]) => Boolean(val));
