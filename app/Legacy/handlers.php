@@ -652,62 +652,110 @@ function api_create_account(array $actor): never
         api_error('You cannot create an account with this role.', 403);
     }
 
-    $email = strtolower(api_required_string($input, 'email', 190));
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        api_error('A valid email address is required.');
+    $username = strtolower(api_required_string($input, 'username', 32));
+    if (!preg_match('/^[a-z][a-z0-9._-]{2,31}$/D', $username)) {
+        api_error('Username must be 3 to 32 characters and start with a letter. Use only letters, numbers, dots, underscores, or hyphens.');
+    }
+    $rawEmail = isset($input['email']) && is_string($input['email']) ? strtolower(trim($input['email'])) : '';
+    if ($rawEmail !== '') {
+        if (strlen($rawEmail) > 190 || !filter_var($rawEmail, FILTER_VALIDATE_EMAIL)) {
+            api_error('A valid email address is required.');
+        }
+        $email = $rawEmail;
+    } else {
+        $email = $username . '@users.ibs-rides.local';
     }
     $firstName = api_required_string($input, 'first_name', 80);
     $lastName = api_required_string($input, 'last_name', 80);
-    $middleName = null;
+    $middleName = isset($input['middle_name']) && is_string($input['middle_name']) ? (trim($input['middle_name']) ?: null) : null;
     $birthdate = null;
-    $address = null;
+    $address = isset($input['address']) && is_string($input['address']) ? trim($input['address']) : null;
+    if ($address === '') {
+        $address = null;
+    }
+    if ($address !== null && strlen($address) > 255) {
+        api_error('Address must be 255 characters or fewer.');
+    }
     $driversLicenseNumber = null;
     $vehicleDetails = null;
+    $isCeoBypass = $actor['role'] === 'CEO';
     if ($role === 'CLP') {
-        $middleName = api_required_string($input, 'middle_name', 80);
-        $birthdate = api_required_string($input, 'birthdate', 10);
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $birthdate)) {
+        $rawBirthdate = isset($input['birthdate']) && is_string($input['birthdate']) ? trim($input['birthdate']) : '';
+        if ($rawBirthdate !== '') {
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $rawBirthdate)) {
+                api_error('Birthdate must be a valid date before today.');
+            }
+            $parsedBirthdate = DateTimeImmutable::createFromFormat('!Y-m-d', $rawBirthdate);
+            if ($parsedBirthdate === false
+                || $parsedBirthdate->format('Y-m-d') !== $rawBirthdate
+                || $rawBirthdate >= gmdate('Y-m-d')) {
+                api_error('Birthdate must be a valid date before today.');
+            }
+            $birthdate = $rawBirthdate;
+        } elseif (!$isCeoBypass) {
             api_error('Birthdate must be a valid date before today.');
         }
-        $parsedBirthdate = DateTimeImmutable::createFromFormat('!Y-m-d', $birthdate);
-        if ($parsedBirthdate === false
-            || $parsedBirthdate->format('Y-m-d') !== $birthdate
-            || $birthdate >= gmdate('Y-m-d')) {
-            api_error('Birthdate must be a valid date before today.');
+
+        if ($address === null && !$isCeoBypass) {
+            api_error('Address is required.');
         }
-        $address = api_required_string($input, 'address', 255);
-        if (!isset($input['phone']) || !is_string($input['phone'])
-            || !preg_match('/^\d{11}$/', trim($input['phone']))) {
+        $rawPhone = isset($input['phone']) && is_string($input['phone']) ? trim($input['phone']) : '';
+        if ($rawPhone !== '') {
+            if (!preg_match('/^\d{11}$/', $rawPhone)) {
+                api_error('Mobile number must contain exactly 11 digits.');
+            }
+        } elseif (!$isCeoBypass) {
             api_error('Mobile number must contain exactly 11 digits.');
         }
-        $driversLicenseNumber = api_required_string($input, 'drivers_license_number', 80);
+        $rawLicense = isset($input['drivers_license_number']) && is_string($input['drivers_license_number'])
+            ? trim($input['drivers_license_number'])
+            : '';
+        if ($rawLicense !== '') {
+            if (strlen($rawLicense) > 80) {
+                api_error('Driver license number must be 80 characters or fewer.');
+            }
+            $driversLicenseNumber = $rawLicense;
+        } elseif (!$isCeoBypass) {
+            api_error('Driver license number is required.');
+        }
 
-        $vehicleType = $input['vehicle_type'] ?? null;
-        if (!is_string($vehicleType) || ($vehicleType = api_vehicle_type_name($vehicleType)) === null) {
-            api_error('Choose a vehicle type from the available options.');
+        $vehicleTypeRaw = isset($input['vehicle_type']) && is_string($input['vehicle_type']) ? trim($input['vehicle_type']) : '';
+        $hasAnyVehicleInput = $vehicleTypeRaw !== ''
+            || trim((string) ($input['vehicle_make'] ?? '')) !== ''
+            || trim((string) ($input['vehicle_model'] ?? '')) !== ''
+            || trim((string) ($input['year_model'] ?? '')) !== ''
+            || trim((string) ($input['plate_number'] ?? '')) !== ''
+            || trim((string) ($input['registration_valid_until'] ?? '')) !== ''
+            || trim((string) ($input['serial_number'] ?? '')) !== '';
+
+        if (!$isCeoBypass || $hasAnyVehicleInput) {
+            $vehicleType = api_vehicle_type_name($vehicleTypeRaw);
+            if ($vehicleType === null) {
+                api_error('Choose a vehicle type from the available options.');
+            }
+            $yearModel = filter_var($input['year_model'] ?? null, FILTER_VALIDATE_INT);
+            if ($yearModel === false || $yearModel < 1900 || $yearModel > 2100) {
+                api_error('Year model must be a valid four-digit year.');
+            }
+            $registrationValidUntil = api_required_string($input, 'registration_valid_until', 10);
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $registrationValidUntil)) {
+                api_error('Registration valid until must be a valid date.');
+            }
+            $parsedRegistrationDate = DateTimeImmutable::createFromFormat('!Y-m-d', $registrationValidUntil);
+            if ($parsedRegistrationDate === false
+                || $parsedRegistrationDate->format('Y-m-d') !== $registrationValidUntil) {
+                api_error('Registration valid until must be a valid date.');
+            }
+            $vehicleDetails = [
+                'type' => $vehicleType,
+                'make' => api_required_string($input, 'vehicle_make', 80),
+                'model' => api_required_string($input, 'vehicle_model', 80),
+                'year_model' => $yearModel,
+                'plate_number' => strtoupper(api_required_string($input, 'plate_number', 32)),
+                'registration_valid_until' => $registrationValidUntil,
+                'serial_number' => api_required_string($input, 'serial_number', 80),
+            ];
         }
-        $yearModel = filter_var($input['year_model'] ?? null, FILTER_VALIDATE_INT);
-        if ($yearModel === false || $yearModel < 1900 || $yearModel > 2100) {
-            api_error('Year model must be a valid four-digit year.');
-        }
-        $registrationValidUntil = api_required_string($input, 'registration_valid_until', 10);
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $registrationValidUntil)) {
-            api_error('Registration valid until must be a valid date.');
-        }
-        $parsedRegistrationDate = DateTimeImmutable::createFromFormat('!Y-m-d', $registrationValidUntil);
-        if ($parsedRegistrationDate === false
-            || $parsedRegistrationDate->format('Y-m-d') !== $registrationValidUntil) {
-            api_error('Registration valid until must be a valid date.');
-        }
-        $vehicleDetails = [
-            'type' => $vehicleType,
-            'make' => api_required_string($input, 'vehicle_make', 80),
-            'model' => api_required_string($input, 'vehicle_model', 80),
-            'year_model' => $yearModel,
-            'plate_number' => strtoupper(api_required_string($input, 'plate_number', 32)),
-            'registration_valid_until' => $registrationValidUntil,
-            'serial_number' => api_required_string($input, 'serial_number', 80),
-        ];
     }
     $password = $input['password'] ?? null;
     if (!is_string($password) || strlen($password) < 6 || strlen($password) > 200) {
@@ -752,11 +800,27 @@ function api_create_account(array $actor): never
         api_error('Phone number must be 32 characters or fewer.');
     }
     $photo = api_decode_profile_photo($input['photo_base64'] ?? null);
-    if ($role === 'CLP' && $photo === null) {
+    if ($role === 'CLP' && !$isCeoBypass && $photo === null) {
         api_error('A Rider profile photo is required.');
     }
     $loginPin = api_generate_six_digit_pin();
     $debitPin = api_generate_six_digit_pin();
+    $parentUserId = (int) $actor['id'];
+    if (isset($input['referral_user_id']) && $input['referral_user_id'] !== '') {
+        $referralUserId = api_positive_int($input, 'referral_user_id');
+        $referralQuery = database()->prepare(
+            "SELECT u.id
+             FROM users u
+             JOIN roles r ON r.id = u.role_id
+             LEFT JOIN rider_profiles rp ON rp.user_id = u.id
+             WHERE u.id = ? AND (r.name = 'CLP' OR rp.approved_at IS NOT NULL)"
+        );
+        $referralQuery->execute([$referralUserId]);
+        if (!$referralQuery->fetchColumn()) {
+            api_error('Referral must be an existing Rider account.');
+        }
+        $parentUserId = $referralUserId;
+    }
     $unitId = $actor['role'] === 'CEO'
         ? (in_array($role, ['AEX', 'CLP', 'CLB'], true)
             && isset($input['organizational_unit_id'])
@@ -815,15 +879,16 @@ function api_create_account(array $actor): never
         $emailVerifiedAt = $accountStatus === 'Active' ? gmdate('Y-m-d H:i:s') : null;
         $insert = $db->prepare(
             'INSERT INTO users
-               (role_id, parent_user_id, organizational_unit_id, email, phone, photo_path, password_hash,
+               (role_id, parent_user_id, organizational_unit_id, username, email, phone, photo_path, password_hash,
                 login_pin_hash, debit_pin_hash, login_pin, debit_pin,
               first_name, middle_name, last_name, birthdate, address, status, email_verified_at, created_by)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $insert->execute([
             $roleId,
-            $actor['id'],
+            $parentUserId,
             $unitId === null ? null : (int) $unitId,
+            $username,
             $email,
             $phone,
             $photoPath,
@@ -843,7 +908,7 @@ function api_create_account(array $actor): never
         ]);
         $userId = (int) $db->lastInsertId();
         $relation = $db->prepare('INSERT INTO account_relationships (parent_user_id, child_user_id) VALUES (?, ?)');
-        $relation->execute([$actor['id'], $userId]);
+        $relation->execute([$parentUserId, $userId]);
 
         if ($role === 'CLP') {
             $serviceAreaId = null;
@@ -862,26 +927,28 @@ function api_create_account(array $actor): never
                 'INSERT INTO rider_profiles (user_id, service_area_id, drivers_license_number) VALUES (?, ?, ?)'
             );
             $profile->execute([$userId, $serviceAreaId, $driversLicenseNumber]);
-            $vehicle = $db->prepare(
-                'INSERT INTO vehicles
-                 (rider_user_id, make, model, year_model, color, plate_number, registration_valid_until,
-                  serial_number, vehicle_type)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
-            );
-            $vehicle->execute([
-                $userId,
-                $vehicleDetails['make'],
-                $vehicleDetails['model'],
-                $vehicleDetails['year_model'],
-                'Not specified',
-                $vehicleDetails['plate_number'],
-                $vehicleDetails['registration_valid_until'],
-                $vehicleDetails['serial_number'],
-                $vehicleDetails['type'],
-            ]);
-            api_audit($actor, 'vehicle.created', 'vehicle', (int) $db->lastInsertId(), [
-                'created_with_rider_account' => true,
-            ]);
+            if ($vehicleDetails !== null) {
+                $vehicle = $db->prepare(
+                    'INSERT INTO vehicles
+                     (rider_user_id, make, model, year_model, color, plate_number, registration_valid_until,
+                      serial_number, vehicle_type)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                );
+                $vehicle->execute([
+                    $userId,
+                    $vehicleDetails['make'],
+                    $vehicleDetails['model'],
+                    $vehicleDetails['year_model'],
+                    'Not specified',
+                    $vehicleDetails['plate_number'],
+                    $vehicleDetails['registration_valid_until'],
+                    $vehicleDetails['serial_number'],
+                    $vehicleDetails['type'],
+                ]);
+                api_audit($actor, 'vehicle.created', 'vehicle', (int) $db->lastInsertId(), [
+                    'created_with_rider_account' => true,
+                ]);
+            }
         } elseif ($role === 'CLB') {
             $profile = $db->prepare('INSERT INTO commuter_profiles (user_id) VALUES (?)');
             $profile->execute([$userId]);
@@ -895,7 +962,7 @@ function api_create_account(array $actor): never
         }
         api_delete_profile_photo($photoPath);
         if ($exception->getCode() === '23000') {
-            api_error('An account with this email or vehicle plate already exists.', 409);
+            api_error('An account with this username, email, or vehicle plate already exists.', 409);
         }
         throw $exception;
     } catch (Throwable $exception) {
@@ -1061,8 +1128,8 @@ function api_list_accounts(array $actor): never
 {
     api_method('GET');
     api_require_permission($actor, 'accounts.list');
-    $sql = "SELECT u.id, u.email, u.phone, u.first_name, u.middle_name, u.last_name,
-                   u.birthdate, u.address, u.status, u.organizational_unit_id,
+    $sql = "SELECT u.id, u.username, u.email, u.phone, u.first_name, u.middle_name, u.last_name,
+                   u.birthdate, u.address, u.photo_path, u.status, u.organizational_unit_id,
                    u.parent_user_id, r.name AS role, u.created_at,
                    u.login_pin, u.debit_pin,
                    c.first_name AS creator_first_name, c.last_name AS creator_last_name,
