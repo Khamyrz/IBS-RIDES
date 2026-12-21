@@ -1178,7 +1178,7 @@ tr:last-child td { border-bottom: 0; }
   const root=element('div',undefined,'account-grid'),toolbar=element('div',undefined,'account-grid-toolbar'),sizeLabel=element('label','Show'),size=document.createElement('select');
   size.setAttribute('aria-label','Accounts per page');[10,25,50,100].forEach(value=>{const option=element('option',value);option.value=value;size.append(option)});size.value=String(accountPageSize);size.addEventListener('change',()=>{accountPageSize=Number(size.value);accountPage=1;refreshAccountGrid()});
   sizeLabel.append(size,element('span','entries'));
-  const searchWrap=element('label','Search:','account-grid-search'),search=document.createElement('input');search.type='search';search.placeholder='Name, username, ID or PIN';search.value=accountSearch;search.setAttribute('aria-label','Search accounts');search.addEventListener('input',()=>{accountSearch=search.value;accountPage=1;const cursor=search.selectionStart;refreshAccountGrid(true,cursor)});searchWrap.append(search);toolbar.append(sizeLabel,searchWrap);
+  const searchWrap=element('label','Search:','account-grid-search'),search=document.createElement('input');search.type='search';search.placeholder='';search.value=accountSearch;search.setAttribute('aria-label','Search accounts');search.addEventListener('input',()=>{accountSearch=search.value;accountPage=1;const cursor=search.selectionStart;refreshAccountGrid(true,cursor)});searchWrap.append(search);toolbar.append(sizeLabel,searchWrap);
   const query=accountSearch.trim();
   // Fuzzy filter: keep accounts with a score above 0 and remember the score for relevance ranking.
   const scored=accountData.map(account=>({account,score:query?accountFuzzyScore(account,query):1})).filter(item=>item.score>0);
