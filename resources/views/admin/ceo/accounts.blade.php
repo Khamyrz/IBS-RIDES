@@ -696,6 +696,13 @@ tr:last-child td { border-bottom: 0; }
         .account-grid-toolbar select:focus,.account-grid-search input:focus{outline:none;border-bottom:2px solid #0066cc}
         .account-grid-toolbar select{width:auto;min-width:72px}
         .account-grid-search{display:flex;align-items:center;gap:8px}.account-grid-search input{width:min(280px,62vw)}
+        .swal-account-card{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:0 auto 12px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;text-align:left}
+        .swal-account-avatar{flex:0 0 46px;width:46px;height:46px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px rgb(15 23 42 / 12%);background:#eff6ff;color:#0066cc;display:grid;place-items:center;font-size:15px;font-weight:800;overflow:hidden}
+        .swal-account-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+        .swal-account-meta{display:grid;gap:2px;min-width:0}
+        .swal-account-name{color:#0f172a;font-size:14px;font-weight:800;overflow-wrap:anywhere}
+        .swal-account-sub{color:#64748b;font-size:12px;overflow-wrap:anywhere}
+        .swal-decision-text{margin:0;color:#475569;font-size:14px}
         .account-name-trigger{color:#2563eb;font-weight:600;cursor:pointer;background:transparent;border:0;padding:0;font:inherit;text-align:left}
         .account-name-trigger:hover,.account-name-trigger:focus-visible{text-decoration:underline;outline:none}
         .account-hover-card{position:fixed;z-index:120;min-width:265px;max-width:340px;padding:12px 14px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;box-shadow:0 12px 32px rgb(15 23 42 / 16%);pointer-events:none}
@@ -769,7 +776,7 @@ tr:last-child td { border-bottom: 0; }
                 <div class="ceo-form-control"><select id="ceo-role" name="role" required><option value="AXMA">AXMA</option><option value="AEX">AEX</option><option value="NAV">NAV</option><option value="BCS">BCS Admin</option><option value="BNK">BNK Admin</option><option value="CLP">Rider</option><option value="CLB">Commuter</option></select></div>
             </div>
             <div class="ceo-form-row" id="ceo-unit-field" hidden>
-                <label for="ceo-unit">Referral</label>
+                <label for="ceo-unit">Referral (optional)</label>
                 <div class="ceo-form-control"><select id="ceo-unit" name="referral_user_id" disabled><option value="">No referral selected</option></select></div>
             </div>
             <div class="ceo-form-row">
@@ -786,7 +793,7 @@ tr:last-child td { border-bottom: 0; }
             </div>
             <div class="ceo-form-row">
                 <label for="ceo-phone">Mobile number</label>
-                <div class="ceo-form-control"><input id="ceo-phone" name="phone" type="tel" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" placeholder="11-digit mobile number"></div>
+                <div class="ceo-form-control"><input id="ceo-phone" name="phone" type="tel" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" placeholder="09XX XXX XXXX"></div>
             </div>
             <div class="ceo-form-row">
                 <label for="ceo-address">Address</label>
@@ -893,6 +900,33 @@ tr:last-child td { border-bottom: 0; }
   return banner;
  }
  const hoverCard=document.getElementById('ceo-account-hover-card');
+ function renderSwalAccountDecision(account,messageText){
+  const container=Swal.getHtmlContainer();
+  if(!container)return;
+  const fullName=[account.first_name,account.middle_name,account.last_name].filter(Boolean).join(' ')||'Unknown account';
+  const initials=[account.first_name,account.last_name].filter(Boolean).map(p=>p.trim().charAt(0).toUpperCase()).join('')||'U';
+  const card=element('div',undefined,'swal-account-card');
+  const avatar=element('div',undefined,'swal-account-avatar');
+  const setInitials=()=>avatar.replaceChildren(document.createTextNode(initials));
+  const photoUrl=resolvePhotoUrl(account.photo_path);
+  if(photoUrl){
+   const img=document.createElement('img');
+   img.src=photoUrl;
+   img.alt=`${fullName} profile photo`;
+   img.addEventListener('error',setInitials,{once:true});
+   avatar.append(img);
+  }else{
+   setInitials();
+  }
+  const meta=element('div',undefined,'swal-account-meta');
+  const identity=account.username?`@${account.username}`:(account.email||'—');
+  meta.append(
+   element('div',fullName,'swal-account-name'),
+   element('div',`ID ${String(account.id).padStart(4,'0')} · ${identity}`,'swal-account-sub')
+  );
+  card.append(avatar,meta);
+  container.replaceChildren(card,element('p',messageText,'swal-decision-text'));
+ }
  function calcAge(birthdate){
   if(!birthdate||typeof birthdate!=='string')return null;
   const d=new Date(birthdate);
@@ -985,15 +1019,29 @@ tr:last-child td { border-bottom: 0; }
    const lbl=element('label',label);lbl.setAttribute('for',id);
    const ctrl=element('div',undefined,'ceo-form-control');
    const input=document.createElement('input');input.id=id;input.name=name;input.type=type;input.value=value||'';input.required=name==='first_name'||name==='last_name'||name==='email';
+   if(name==='username'){
+    input.minLength=3;
+    input.maxLength=32;
+    input.pattern='[A-Za-z][A-Za-z0-9._-]{2,31}';
+    input.placeholder='e.g. juan.delacruz';
+   }
+   if(name==='phone'){
+    input.inputMode='numeric';
+    input.pattern='[0-9]{11}';
+    input.maxLength=11;
+    input.placeholder='09XX XXX XXXX';
+    input.value=String(value||'').replace(/\D/g,'').slice(0,11);
+    input.addEventListener('input',()=>{input.value=input.value.replace(/\D/g,'').slice(0,11)});
+   }
    ctrl.append(input);row.append(lbl,ctrl);return row;
   };
-  rows.append(field('Email','email',account.email,'email'),field('Mobile number','phone',account.phone,'tel'),field('First name','first_name',account.first_name),field('Last name','last_name',account.last_name),field('Birthdate','birthdate',account.birthdate,'date'),field('Address','address',account.address));
+  rows.append(field('Username','username',account.username||''),field('Email','email',account.email,'email'),field('Mobile number','phone',account.phone,'tel'),field('First name','first_name',account.first_name),field('Last name','last_name',account.last_name),field('Birthdate','birthdate',account.birthdate,'date'),field('Address','address',account.address));
   const actions=element('div',undefined,'ceo-create-actions');
   const save=element('button','Save changes','button ceo-create-submit');save.type='submit';
   const cancel=element('button','Cancel','button ceo-create-cancel');cancel.type='button';
   cancel.addEventListener('click',()=>accountInfoDialog.close());
   actions.append(save,cancel);rows.append(actions);formElement.append(rows);
-  formElement.addEventListener('submit',async event=>{event.preventDefault();const data=new FormData(formElement);save.disabled=true;try{await request('admin/accounts/update.php',{method:'POST',body:{user_id:Number(account.id),email:String(data.get('email')||''),phone:String(data.get('phone')||''),first_name:String(data.get('first_name')||''),middle_name:account.middle_name||'',last_name:String(data.get('last_name')||''),birthdate:String(data.get('birthdate')||''),address:String(data.get('address')||'')}});accountInfoDialog.close();showMessage('Account information updated.');await load()}catch(error){showMessage(error.message,true)}finally{save.disabled=false}});
+  formElement.addEventListener('submit',async event=>{event.preventDefault();const data=new FormData(formElement);const phoneVal=String(data.get('phone')||'').trim();if(phoneVal&&!/^\d{11}$/.test(phoneVal)){showMessage('Mobile number must contain exactly 11 digits.',true);return}save.disabled=true;try{await request('admin/accounts/update.php',{method:'POST',body:{user_id:Number(account.id),username:String(data.get('username')||'').trim(),email:String(data.get('email')||''),phone:phoneVal,first_name:String(data.get('first_name')||''),middle_name:account.middle_name||'',last_name:String(data.get('last_name')||''),birthdate:String(data.get('birthdate')||''),address:String(data.get('address')||'')}});accountInfoDialog.close();showMessage('Account information updated.');window.dispatchEvent(new CustomEvent('ibs:profile-updated'));await load()}catch(error){showMessage(error.message,true)}finally{save.disabled=false}});
   accountInfoContent.replaceChildren(accountProfileBanner(account),formElement);accountInfoDialog.showModal();
  }
  function accountValue(account,key){switch(key){case'id':return Number(account.id);case'name':return`${account.first_name||''} ${account.last_name||''}`.trim();case'username':return account.username||account.email||'';case'address':return account.address||'';case'login_pin':return account.login_pin||'';case'debit_pin':return account.debit_pin||'';default:return account.created_at||''}}
@@ -1083,13 +1131,14 @@ tr:last-child td { border-bottom: 0; }
    actions.append(actionButton('Reset PIN',async()=>{
     const choice=await Swal.fire({
      title:'Reset PIN',
-     text:`Choose which PIN to reset for ${account.first_name} ${account.last_name}.`,
+     html:' ',
      icon:'question',
      showDenyButton:true,
      showCancelButton:true,
      confirmButtonText:'Login PIN',
      denyButtonText:'Debit PIN',
-     cancelButtonText:'Cancel'
+     cancelButtonText:'Cancel',
+     didOpen:()=>renderSwalAccountDecision(account,`Choose which PIN to reset for ${[account.first_name,account.last_name].filter(Boolean).join(' ')}.`)
     });
     if(!choice.isConfirmed&&!choice.isDenied)return;
     const pinType=choice.isConfirmed?'login':'debit';
@@ -1104,7 +1153,16 @@ tr:last-child td { border-bottom: 0; }
    },'button button-action-danger'));
    actions.append(actionButton('Edit',()=>editAccount(account),'button button-action-edit'));
    if(account.status==='Active')actions.append(actionButton('Deactivate',async()=>{
-    const choice=await Swal.fire({title:'Deactivate account?',text:`${account.first_name} ${account.last_name} will no longer be able to sign in.`,icon:'warning',showCancelButton:true,confirmButtonText:'Deactivate',confirmButtonColor:'#d33',cancelButtonText:'Cancel'});
+    const choice=await Swal.fire({
+     title:'Deactivate account?',
+     html:' ',
+     icon:'warning',
+     showCancelButton:true,
+     confirmButtonText:'Deactivate',
+     confirmButtonColor:'#d33',
+     cancelButtonText:'Cancel',
+     didOpen:()=>renderSwalAccountDecision(account,`${[account.first_name,account.last_name].filter(Boolean).join(' ')} will no longer be able to sign in.`)
+    });
     if(!choice.isConfirmed)return;
     await request('admin/accounts/status.php',{method:'POST',body:{user_id:Number(account.id),status:'Disabled'}});showMessage('Account deactivated.');await load();
    },'button button-action-danger'));
@@ -1126,7 +1184,7 @@ tr:last-child td { border-bottom: 0; }
   const previous=element('button','Previous','button button-quiet account-page-button'),next=element('button','Next','button button-quiet account-page-button');previous.type=next.type='button';previous.disabled=accountPage<=1;next.disabled=accountPage>=pageCount;previous.addEventListener('click',()=>{accountPage--;refreshAccountGrid()});next.addEventListener('click',()=>{accountPage++;refreshAccountGrid()});pagination.append(previous,element('span',`Page ${accountPage} of ${pageCount}`,'account-grid-count'),next);footer.append(count,pagination);root.append(toolbar,tableWrap,footer);return root
  }
  function refreshAccountGrid(focusSearch=false,cursor=null){const current=content.querySelector('.account-grid');if(!current)return;current.replaceWith(renderAccountGrid(accountData));if(focusSearch){const search=content.querySelector('[aria-label="Search accounts"]');if(search){search.focus();if(cursor!==null)search.setSelectionRange(cursor,cursor)}}}
- function updateRiderFields(){const role=form.elements.role.value,isRider=role==='CLP',needsReferral=['AEX','CLP','CLB'].includes(role),unitField=document.getElementById('ceo-unit-field'),referralSelect=form.elements.referral_user_id;unitField.hidden=!needsReferral;referralSelect.disabled=!needsReferral;referralSelect.required=false;form.elements.address.required=false;form.elements.phone.required=false;riderFields.hidden=!isRider;riderFields.querySelectorAll('input,select').forEach(i=>{i.disabled=!isRider;i.required=false})}
+ function updateRiderFields(){const role=form.elements.role.value,isRider=role==='CLP',unitField=document.getElementById('ceo-unit-field'),referralSelect=form.elements.referral_user_id;unitField.hidden=!isRider;referralSelect.disabled=!isRider;referralSelect.required=false;form.elements.address.required=false;form.elements.phone.required=false;riderFields.hidden=!isRider;riderFields.querySelectorAll('input,select').forEach(i=>{i.disabled=!isRider;i.required=false})}
  function populateReferralOptions(accounts){
   const referralSelect=form.elements.referral_user_id;
   if(!referralSelect)return;
@@ -1182,13 +1240,14 @@ tr:last-child td { border-bottom: 0; }
    confirmMeterFill.style.backgroundColor='#ef4444';
   }
  }
+ form.elements.phone.addEventListener('input',()=>{form.elements.phone.value=form.elements.phone.value.replace(/\D/g,'').slice(0,11)});
  form.elements.password.addEventListener('input',syncPasswordMeters);
  form.elements.password_confirm.addEventListener('input',syncPasswordMeters);
  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
  form.addEventListener('submit',async e=>{
   e.preventDefault();const submit=form.querySelector('button[type="submit"]');submit.disabled=true;
   try{const d=new FormData(form),role=String(d.get('role')),password=String(d.get('password')||'');if(password.length<6||password.length>200)throw new Error('Password must contain between 6 and 200 characters.');if(password!==String(d.get('password_confirm')||''))throw new Error('Passwords do not match.');
-    const payload={role,username:String(d.get('username')||'').trim(),first_name:String(d.get('first_name')||'').trim(),last_name:String(d.get('last_name')||'').trim(),password};if(['AEX','CLP','CLB'].includes(role)&&String(d.get('referral_user_id')||''))payload.referral_user_id=Number(d.get('referral_user_id'));const phoneVal=String(d.get('phone')||'').trim();if(phoneVal){if(!/^\d{11}$/.test(phoneVal))throw new Error('Mobile number must contain exactly 11 digits.');payload.phone=phoneVal}if(String(d.get('address')||'').trim())payload.address=String(d.get('address')).trim();
+    const payload={role,username:String(d.get('username')||'').trim(),first_name:String(d.get('first_name')||'').trim(),last_name:String(d.get('last_name')||'').trim(),password};if(role==='CLP'&&String(d.get('referral_user_id')||''))payload.referral_user_id=Number(d.get('referral_user_id'));const phoneVal=String(d.get('phone')||'').trim();if(phoneVal){if(!/^\d{11}$/.test(phoneVal))throw new Error('Mobile number must contain exactly 11 digits.');payload.phone=phoneVal}if(String(d.get('address')||'').trim())payload.address=String(d.get('address')).trim();
    if(role==='CLP'){const birthdateVal=String(d.get('birthdate')||'').trim();if(birthdateVal)payload.birthdate=birthdateVal;const vehicleFields={vehicle_type:String(d.get('vehicle_type')||'').trim(),vehicle_make:String(d.get('vehicle_make')||'').trim(),vehicle_model:String(d.get('vehicle_model')||'').trim(),year_model:String(d.get('year_model')||'').trim(),plate_number:String(d.get('plate_number')||'').trim(),registration_valid_until:String(d.get('registration_valid_until')||'').trim(),drivers_license_number:String(d.get('drivers_license_number')||'').trim(),serial_number:String(d.get('serial_number')||'').trim()};Object.entries(vehicleFields).forEach(([k,v])=>{if(v)payload[k]=v});
     const photo=d.get('photo');if(photo instanceof File&&photo.size){if(!['image/jpeg','image/png','image/webp'].includes(photo.type)||photo.size>2097152)throw new Error('Choose a JPEG, PNG, or WebP profile photo no larger than 2 MB.');payload.photo_base64=await readPhoto(photo)}}
     const result=await request('admin/accounts/create.php',{method:'POST',body:payload});dialog.close();form.reset();syncPasswordMeters();updateRiderFields();if(result.credentials){await Swal.fire({icon:'success',title:'Account created',html:`<strong>Account ID:</strong> ${result.account.account_id}<br><strong>Login PIN:</strong> ${result.credentials.login_pin}<br><strong>Debit PIN:</strong> ${result.credentials.debit_pin}`,footer:'',didOpen:()=>Swal.getPopup()?.focus()})}else{showMessage(`${role==='CLP'?'Rider':role==='CLB'?'Commuter':role} account created.${result.account.status==='Pending'?' It is pending NAV approval.':''}`)}await load()

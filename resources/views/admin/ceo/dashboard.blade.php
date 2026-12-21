@@ -312,7 +312,7 @@ tr:last-child td { border-bottom: 0; }
 .earnings-ledger tbody tr:nth-child(odd) td { background: #edf0f6; }
 .earnings-ledger td:not(:first-child), .earnings-ledger th:not(:first-child) { text-align: right; white-space: nowrap; }
 .earnings-ledger .earnings-ledger-total, .earnings-ledger .earnings-value { color: #1d4ed8; font-weight: 800; }
-.earnings-ledger .earnings-zero { background: transparent; color: var(--ink); font-weight: 500; }
+.earnings-ledger .earnings-zero { background: transparent; color: var(--ink); font-weight: 700; }
 .earnings-ledger thead tr:first-child th { background: #fff; }
 .earnings-ledger .earnings-today td { background: #dbeafe; font-weight: 800; }
 .commission-highlight { display: inline-block; padding: 3px 8px; border-radius: 6px; background: #dbeafe; color: #1d4ed8; font-weight: 800; }
@@ -426,6 +426,7 @@ tr:last-child td { border-bottom: 0; }
         .card.earnings-ledger > .table-wrap { margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
         .card.earnings-ledger table { font-size: 12px; line-height: 1.3; border-collapse: collapse; }
         .card.earnings-ledger th, .card.earnings-ledger td { border: 0; border-bottom: 1px solid #d2d2d2; border-right: 1px solid #d2d2d2; padding: 7px 14px; }
+        .card.earnings-ledger td:not(:first-child) { font-weight: 700; }
         .card.earnings-ledger th:last-child, .card.earnings-ledger td:last-child { border-right: 0; }
         .card.earnings-ledger tbody tr:last-child td { border-bottom: 0; }
         .card.earnings-ledger th { background: #f5f5f5; color: #151515; font-size: 10px; font-weight: 800; }

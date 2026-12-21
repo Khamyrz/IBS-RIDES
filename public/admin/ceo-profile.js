@@ -922,24 +922,25 @@
         sealSvg.append(sealPath, checkPath);
         verifiedBadge.append(sealSvg);
         fullNameEl.replaceChildren(document.createTextNode(clean), verifiedBadge);
-        setAvatar(avatarBtn, user && user.photo_path, initial);
-        setAvatar(photoBox, user && user.photo_path, initial);
-        photoUploadBtn.hidden = Boolean(user && user.photo_path);
+        const activeUser = user || currentUser;
+        setAvatar(avatarBtn, activeUser && activeUser.photo_path, initial);
+        setAvatar(photoBox, activeUser && activeUser.photo_path, initial);
+        photoUploadBtn.hidden = Boolean(activeUser && activeUser.photo_path);
 
-        if (user) {
-            currentUser = user;
-            roleEl.textContent = user.role || 'CEO';
-            emailEl.textContent = user.email || '';
-            phoneEl.textContent = user.phone || '';
-            addressEl.textContent = user.address || '';
+        if (activeUser) {
+            currentUser = activeUser;
+            roleEl.textContent = activeUser.role || 'CEO';
+            emailEl.textContent = activeUser.email || '';
+            phoneEl.textContent = activeUser.phone || '';
+            addressEl.textContent = activeUser.address || '';
 
             const rows = [
-                ['Account ID', user.account_id ? `#${user.account_id}` : null],
-                ['Username', user.username || null],
-                ['Role', user.role || 'CEO'],
-                ['Email', user.email || null],
-                ['Phone', user.phone || null],
-                ['Address', user.address || null]
+                ['Account ID', activeUser.account_id ? `#${activeUser.account_id}` : null],
+                ['Username', activeUser.username || null],
+                ['Role', activeUser.role || 'CEO'],
+                ['Email', activeUser.email || null],
+                ['Phone', activeUser.phone || null],
+                ['Address', activeUser.address || null]
             ].filter(([, val]) => Boolean(val));
             infoPanel.replaceChildren(...rows.map(([label, val]) => {
                 const row = document.createElement('div');
@@ -958,8 +959,9 @@
     const observer = new MutationObserver(() => applyName(userSpan.textContent));
     observer.observe(userSpan, { childList: true, characterData: true, subtree: true });
 
-    const token = sessionStorage.getItem('ibs-token');
-    if (token) {
+    function refreshProfile() {
+        const token = sessionStorage.getItem('ibs-token');
+        if (!token) return;
         fetch(new URL('/api/auth/me.php', window.location.origin), {
             headers: {
                 'Accept': 'application/json',
@@ -970,9 +972,14 @@
             .then((data) => {
                 if (!data || !data.user) return;
                 const u = data.user;
+                currentUser = u;
                 const full = [u.first_name, u.middle_name, u.last_name].filter(Boolean).join(' ');
+                if (userSpan) userSpan.textContent = `${u.first_name || ''} ${u.last_name || ''}`.trim() || userSpan.textContent;
                 applyName(full || userSpan.textContent, u);
             })
             .catch(() => {});
     }
+
+    refreshProfile();
+    window.addEventListener('ibs:profile-updated', refreshProfile);
 })();

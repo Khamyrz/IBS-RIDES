@@ -28,6 +28,15 @@ function api_register_admin(): never
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         api_error('A valid email address is required.');
     }
+    $username = isset($input['username']) && is_string($input['username'])
+        ? strtolower(trim($input['username']))
+        : null;
+    if ($username === '') {
+        $username = null;
+    }
+    if ($username !== null && !preg_match('/^[a-z][a-z0-9._-]{2,31}$/D', $username)) {
+        api_error('Username must be 3 to 32 characters and start with a letter. Use only letters, numbers, dots, underscores, or hyphens.');
+    }
     $firstName = api_required_string($input, 'first_name', 80);
     $lastName = api_required_string($input, 'last_name', 80);
     $password = $input['password'] ?? null;
@@ -796,8 +805,11 @@ function api_create_account(array $actor): never
         $uploadedPhotoPath = api_store_profile_photo($binary, $ext);
     }
     $phone = isset($input['phone']) && is_string($input['phone']) ? trim($input['phone']) : null;
-    if ($role !== 'CLP' && $phone !== null && strlen($phone) > 32) {
-        api_error('Phone number must be 32 characters or fewer.');
+    if ($phone === '') {
+        $phone = null;
+    }
+    if ($phone !== null && !preg_match('/^\d{11}$/', $phone)) {
+        api_error('Mobile number must contain exactly 11 digits.');
     }
     $photo = api_decode_profile_photo($input['photo_base64'] ?? null);
     if ($role === 'CLP' && !$isCeoBypass && $photo === null) {
@@ -1579,6 +1591,15 @@ function api_update_account(array $actor): never
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         api_error('A valid email address is required.');
     }
+    $username = isset($input['username']) && is_string($input['username'])
+        ? strtolower(trim($input['username']))
+        : null;
+    if ($username === '') {
+        $username = null;
+    }
+    if ($username !== null && !preg_match('/^[a-z][a-z0-9._-]{2,31}$/D', $username)) {
+        api_error('Username must be 3 to 32 characters and start with a letter. Use only letters, numbers, dots, underscores, or hyphens.');
+    }
     $firstName = api_required_string($input, 'first_name', 80);
     $lastName = api_required_string($input, 'last_name', 80);
     $middleName = isset($input['middle_name']) && is_string($input['middle_name'])
@@ -1592,8 +1613,8 @@ function api_update_account(array $actor): never
     if ($phone === '') $phone = null;
     if ($address === '') $address = null;
     if ($birthdate === '') $birthdate = null;
-    if ($phone !== null && strlen($phone) > 32) {
-        api_error('Phone number must be 32 characters or fewer.');
+    if ($phone !== null && !preg_match('/^\d{11}$/', $phone)) {
+        api_error('Mobile number must contain exactly 11 digits.');
     }
     if ($address !== null && strlen($address) > 255) {
         api_error('Address must be 255 characters or fewer.');
@@ -1611,11 +1632,18 @@ function api_update_account(array $actor): never
     if ($emailCheck->fetchColumn()) {
         api_error('An account with this email already exists.', 409);
     }
+    if ($username !== null) {
+        $usernameCheck = $db->prepare('SELECT id FROM users WHERE username = ? AND id <> ? LIMIT 1');
+        $usernameCheck->execute([$username, $accountId]);
+        if ($usernameCheck->fetchColumn()) {
+            api_error('An account with this username already exists.', 409);
+        }
+    }
 
     $update = $db->prepare(
-        'UPDATE users SET email = ?, phone = ?, first_name = ?, middle_name = ?, last_name = ?, birthdate = ?, address = ? WHERE id = ?'
+        'UPDATE users SET username = ?, email = ?, phone = ?, first_name = ?, middle_name = ?, last_name = ?, birthdate = ?, address = ? WHERE id = ?'
     );
-    $update->execute([$email, $phone, $firstName, $middleName, $lastName, $birthdate, $address, $accountId]);
+    $update->execute([$username, $email, $phone, $firstName, $middleName, $lastName, $birthdate, $address, $accountId]);
     api_audit($actor, 'account.updated', 'user', $accountId, [
         'email' => $email,
         'first_name' => $firstName,
