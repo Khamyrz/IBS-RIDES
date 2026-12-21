@@ -883,7 +883,7 @@ tr:last-child td { border-bottom: 0; }
    setInitials();
   }
   const meta=element('div',undefined,'account-profile-meta');
-  const identityLine=account.username?`@${account.username}`:(account.email||'—');
+  const identityLine=account.username||(account.email||'—');
   meta.append(
    element('div',fullName,'account-profile-name'),
    element('div',`ID ${String(account.id).padStart(4,'0')} · ${identityLine}`,'account-profile-sub')
@@ -919,7 +919,7 @@ tr:last-child td { border-bottom: 0; }
    setInitials();
   }
   const meta=element('div',undefined,'swal-account-meta');
-  const identity=account.username?`@${account.username}`:(account.email||'—');
+  const identity=account.username||(account.email||'—');
   meta.append(
    element('div',fullName,'swal-account-name'),
    element('div',`ID ${String(account.id).padStart(4,'0')} · ${identity}`,'swal-account-sub')
@@ -967,7 +967,7 @@ tr:last-child td { border-bottom: 0; }
    element('strong',fullName),
    element('span',roleLine),
    element('span',account.address||'—'),
-   element('span',account.phone||'—')
+   element('span',account.phone?formatMobileInput(account.phone):'—')
   );
   body.append(photoBox,lines);
   hoverCard.replaceChildren(head,body);
@@ -991,10 +991,10 @@ tr:last-child td { border-bottom: 0; }
  function viewAccountInfo(account){
   document.getElementById('ceo-account-info-title').textContent='Account information';
   const isRider=String(account.role||'').trim().toUpperCase()==='CLP'||Boolean(account.rider_approved);
-  const fields=[['Mobile number',account.phone||'—'],['Birthdate',account.birthdate||'—']];
+  const fields=[['Mobile number',account.phone?formatMobileInput(account.phone):'—'],['Birthdate',account.birthdate||'—']];
   if(isRider){
    const ref=account.parent_user_id?accountData.find(a=>Number(a.id)===Number(account.parent_user_id)&&(String(a.role||'').trim().toUpperCase()==='CLP'||Boolean(a.rider_approved))):null;
-   const refLabel=ref?`${[ref.first_name,ref.last_name].filter(Boolean).join(' ')} (${ref.username?`@${ref.username}`:String(ref.id).padStart(4,'0')})`:'—';
+   const refLabel=ref?`${[ref.first_name,ref.last_name].filter(Boolean).join(' ')} (${ref.username||String(ref.id).padStart(4,'0')})`:'—';
    fields.push(['Referral',refLabel]);
   }
   fields.push(['Address',account.address||'—'],['Login PIN',account.login_pin||'—'],['Debit PIN',account.debit_pin||'—']);
@@ -1267,7 +1267,7 @@ tr:last-child td { border-bottom: 0; }
   referralSelect.replaceChildren(emptyOpt);
   (accounts||[]).filter(a=>{const r=String(a.role||'').trim().toUpperCase();return r==='CLP'||r==='RIDER'||Boolean(a.rider_approved)}).forEach(a=>{
    const fullName=[a.first_name,a.last_name].filter(Boolean).join(' ')||'Rider';
-   const identity=a.username?`@${a.username}`:String(a.id).padStart(4,'0');
+   const identity=a.username||String(a.id).padStart(4,'0');
    const option=element('option',`${fullName} (${identity})`);
    option.value=String(a.id);
    referralSelect.append(option);
