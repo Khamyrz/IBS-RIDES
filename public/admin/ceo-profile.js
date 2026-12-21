@@ -23,6 +23,16 @@
     });
 
     const userSpan = document.getElementById('ceo-user');
+    function notifySwal(message, isError = false) {
+        if (typeof window.Swal !== 'undefined') {
+            window.Swal.fire({
+                icon: isError ? 'error' : 'success',
+                title: isError ? 'Error' : 'Success',
+                text: String(message || ''),
+                confirmButtonColor: '#0066cc'
+            });
+        }
+    }
     const signOutBtn = document.getElementById('ceo-sign-out');
     const navSwitch = document.querySelector('.account-area .ceo-nav-layout-switch');
     const accountArea = userSpan ? userSpan.closest('.account-area') : null;
@@ -186,6 +196,7 @@
             photoInput.value = '';
             photoStatus.textContent = 'Only JPG, JPEG, or PNG allowed.';
             photoStatus.hidden = false;
+            notifySwal('Only JPG, JPEG, or PNG allowed.', true);
             return;
         }
         const authToken = sessionStorage.getItem('ibs-token');
@@ -219,9 +230,12 @@
                     activePreviewImg.src = u.photo_path.startsWith('uploads/') ? `/api/${u.photo_path}` : `/${u.photo_path}`;
                 }
             }
+            window.dispatchEvent(new CustomEvent('ibs:drawer-profile-updated', { detail: { user: data.user || currentUser } }));
+            notifySwal('Profile photo updated.');
         } catch (err) {
             photoStatus.textContent = err.message || 'Upload failed.';
             photoStatus.hidden = false;
+            notifySwal(err.message || 'Upload failed.', true);
         } finally {
             photoInput.value = '';
             photoUploadBtn.disabled = false;
@@ -396,10 +410,13 @@
                             applyName(full, u);
                         }
                         closeModal();
+                        window.dispatchEvent(new CustomEvent('ibs:drawer-profile-updated', { detail: { user: data.user || currentUser } }));
+                        notifySwal('Profile updated.');
                     } catch (err) {
                         status.className = 'ceo-profile-edit-status error';
                         status.textContent = err.message || 'Could not update profile.';
                         status.hidden = false;
+                        notifySwal(err.message || 'Could not update profile.', true);
                     } finally {
                         saveBtn.disabled = false;
                         saveBtn.textContent = 'Save Changes';
@@ -614,10 +631,13 @@
                             applyName(full, u);
                         }
                         closeModal();
+                        window.dispatchEvent(new CustomEvent('ibs:drawer-profile-updated', { detail: { user: data.user || currentUser } }));
+                        notifySwal('Username updated.');
                     } catch (err) {
                         status.className = 'ceo-profile-edit-status error';
                         status.textContent = err.message || 'Could not update username.';
                         status.hidden = false;
+                        notifySwal(err.message || 'Could not update username.', true);
                     } finally {
                         saveBtn.disabled = false;
                         saveBtn.textContent = 'Save Username';
@@ -698,10 +718,13 @@
                             debit_pin: verifiedDebitPin
                         });
                         closeModal();
+                        window.dispatchEvent(new CustomEvent('ibs:drawer-profile-updated'));
+                        notifySwal('Login PIN updated.');
                     } catch (err) {
                         status.className = 'ceo-profile-edit-status error';
                         status.textContent = err.message || 'Could not update Login PIN.';
                         status.hidden = false;
+                        notifySwal(err.message || 'Could not update Login PIN.', true);
                     } finally {
                         saveBtn.disabled = false;
                         saveBtn.textContent = 'Save Login PIN';
@@ -782,10 +805,13 @@
                             login_pin: verifiedLoginPin
                         });
                         closeModal();
+                        window.dispatchEvent(new CustomEvent('ibs:drawer-profile-updated'));
+                        notifySwal('Debit PIN updated.');
                     } catch (err) {
                         status.className = 'ceo-profile-edit-status error';
                         status.textContent = err.message || 'Could not update Debit PIN.';
                         status.hidden = false;
+                        notifySwal(err.message || 'Could not update Debit PIN.', true);
                     } finally {
                         saveBtn.disabled = false;
                         saveBtn.textContent = 'Save Debit PIN';

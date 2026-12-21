@@ -1209,6 +1209,7 @@ tr:last-child td { border-bottom: 0; }
   accountsCard.append(renderAccountGrid(accountsResult.accounts));
   content.replaceChildren(accountsCard);
  }
+ window.addEventListener('ibs:drawer-profile-updated',()=>{load()});
  document.getElementById('ceo-open-account').addEventListener('click',()=>{populateReferralOptions(accountData);updateRiderFields();dialog.showModal()});
  form.elements.role.addEventListener('change',updateRiderFields);
  document.getElementById('ceo-close-account-info').addEventListener('click',()=>accountInfoDialog.close());
