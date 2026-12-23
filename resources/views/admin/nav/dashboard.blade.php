@@ -4,19 +4,22 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $pageTitle }}</title>
+    <link rel="stylesheet" href="{{ $assetPrefix }}fonts/nunito.css">
+    <link rel="stylesheet" href="{{ $assetPrefix }}vendor/sweetalert2.min.css">
     <style>
 :root {
   color-scheme: light;
-  --ink: #172a29;
-  --muted: #647773;
-  --line: #dce5e2;
+  --ink: #334155;
+  --muted: #64748b;
+  --line: #dbe3ec;
   --surface: #fff;
-  --canvas: #f3f7f5;
-  --primary: #124b48;
-  --primary-dark: #0b3936;
-  --soft: #e7f1ee;
+  --canvas: #f8fafc;
+  --primary: #1d4ed8;
+  --primary-dark: #1e40af;
+  --hover: #111827;
+  --soft: #dbeafe;
   --danger: #8d2929;
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: "Nunito", "Segoe UI", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -122,7 +125,7 @@ textarea { min-height: 80px; resize: vertical; }
 .button-quiet { border-color: var(--line); background: white; color: var(--ink); }
 .button-soft { border-color: #c9ded8; background: var(--soft); color: var(--primary-dark); }
 .button-danger { border-color: #f0d2d2; background: #fff5f5; color: var(--danger); }
-.welcome-row { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding: 32px 0 22px; grid-area: header; }
+.welcome-row { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding: 12px 10px 8px 0; grid-area: header; }
 .welcome-row h1 { font-size: clamp(28px, 4vw, 38px); }
 .badge { border-radius: 99px; padding: 8px 13px; background: var(--soft); color: var(--primary); font-size: 12px; font-weight: 800; }
 /* Sidebar layout: named areas keep the module list in the left column no matter
@@ -131,8 +134,9 @@ textarea { min-height: 80px; resize: vertical; }
   display: grid;
   grid-template-columns: 178px minmax(0, 1fr);
   grid-template-areas:
-    "header header"
+    "header main"
     "nav main";
+  grid-template-rows: auto 1fr;
   column-gap: 22px;
   align-items: start;
 }
@@ -153,7 +157,7 @@ textarea { min-height: 80px; resize: vertical; }
 .navigation button { text-align: left; white-space: normal; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font-size: 13px; background: white; color: var(--muted); font-weight: 700; }
 .navigation button:hover { border-color: var(--primary); color: var(--primary); }
 .navigation button.active { border-color: var(--primary); background: var(--primary); color: white; }
-.module-content { grid-area: main; display: grid; gap: 18px; min-width: 0; padding-bottom: 8px; }
+.module-content { grid-area: main; display: grid; gap: 18px; min-width: 0; padding: 12px 0 8px; }
 .dashboard-welcome { margin: 0; }
 .account-create-giant-control {
   position: fixed;
@@ -408,21 +412,130 @@ tr:last-child td { border-bottom: 0; }
             .navigation { position: static; flex-direction: row; max-height: none; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 12px; }
             .navigation button { flex: 0 0 auto; white-space: nowrap; }
         }
+        /* CEO Accounts UI styles */
+        .welcome-row h1 { font-size: 17px; letter-spacing: -.02em; text-transform: uppercase; }
+        .welcome-row h1::first-letter { font-size: 1.15em; }
+        #nav-content > .card { padding: 16px 20px; border: 1px solid #f1f5f9; border-radius: 6px; background: #fff; box-shadow: 0 4px 20px rgb(226 232 240 / 45%), 0 1px 4px rgb(241 245 249 / 80%); }
+        #nav-content > .card > h3 { margin: 0 0 12px; }
+        .ceo-create-fab { position: fixed; right: 20px; bottom: 20px; z-index: 80; display: grid; width: 52px; height: 52px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #0066cc; color: #fff; cursor: pointer; box-shadow: 0 8px 24px rgb(15 23 42 / 28%); }
+        .ceo-create-fab:hover, .ceo-create-fab:focus-visible { background: #004c99; transform: translateY(-2px); }
+        .ceo-create-fab:focus-visible { outline: 3px solid rgb(29 78 216 / 28%); outline-offset: 3px; }
+        .ceo-create-fab svg { width: 26px; height: 26px; }
+        .account-grid { display: grid; gap: 12px; }
+        .account-grid-toolbar, .account-grid-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .account-grid-toolbar label { display: flex; align-items: center; gap: 8px; color: #151515; font-weight: 700; }
+        .account-grid-toolbar select, .account-grid-search input { padding: 6px 10px; border: 1px solid #d1d5db; border-bottom-color: #8a8d90; border-radius: 2px; background: #fff; color: #151515; }
+        .account-grid-toolbar select:focus, .account-grid-search input:focus { outline: none; border-bottom: 2px solid #0066cc; }
+        .account-grid-toolbar select { width: auto; min-width: 72px; }
+        .account-grid-search { display: flex; align-items: center; gap: 8px; }
+        .account-grid-search input { width: min(280px, 62vw); }
+        .account-grid .table-wrap { margin: 0; border: 1px solid #e2e8f0; border-radius: 2px; box-shadow: none; }
+        .account-table { width: 100%; min-width: 960px; table-layout: fixed; border-collapse: collapse; border-spacing: 0; font-size: 11px; line-height: 1.25; font-variant-numeric: tabular-nums; background: #fff; }
+        .account-table th { padding: 5px 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #151515; font-size: 9px; font-weight: 800; line-height: 1.2; text-align: center; vertical-align: middle; white-space: normal; overflow-wrap: anywhere; }
+        .account-table td { padding: 5px 8px; border: 1px solid #e2e8f0; color: #151515; text-align: left; overflow-wrap: anywhere; vertical-align: middle; }
+        .account-table td:nth-child(1), .account-table td:nth-child(2), .account-table td:nth-child(6), .account-table td:nth-child(7) { text-align: center; }
+        .account-table th:nth-child(1) { width: 4%; } .account-table th:nth-child(2) { width: 8%; } .account-table th:nth-child(3) { width: 14%; }
+        .account-table th:nth-child(4) { width: 15%; } .account-table th:nth-child(5) { width: 17%; } .account-table th:nth-child(6) { width: 8%; }
+        .account-table th:nth-child(7) { width: 8%; } .account-table th:nth-child(8) { width: 26%; }
+        .account-table tbody tr:nth-child(even) { background: #fafafa; }
+        .account-table tbody tr:hover { background: #f0f7ff; }
+        .account-table .row-actions { display: inline-flex; flex-wrap: nowrap; gap: 4px; padding: 0; border: 0; background: transparent; max-width: 100%; }
+        .account-table .row-actions .button { min-height: 22px; padding: 2px 7px; border: 0; border-radius: 3px; font-size: 10px; font-weight: 700; line-height: 1.2; white-space: nowrap; color: #fff; }
+        .account-table .row-actions .button-action-info { background: #f59e0b; }
+        .account-table .row-actions .button-action-info:hover { background: #d97706; }
+        .account-table .row-actions .button-action-edit { background: #5b8def; }
+        .account-table .row-actions .button-action-edit:hover { background: #3b71df; }
+        .account-table .row-actions .button-action-danger { background: #f1556c; }
+        .account-table .row-actions .button-action-danger:hover { background: #dc3545; }
+        .account-table .row-actions .button-action-success { background: #10b981; }
+        .account-table .row-actions .button-action-success:hover { background: #059669; }
+        .account-sort { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font-size: inherit; font-weight: 800; letter-spacing: inherit; text-transform: inherit; text-align: center; }
+        .account-sort:focus-visible, .account-page-button:focus-visible { outline: 3px solid rgb(29 78 216 / 28%); outline-offset: 3px; }
+        .account-grid-count { margin: 0; color: var(--muted); font-size: 13px; }
+        .account-pagination { display: flex; align-items: center; gap: 6px; }
+        .account-pagination .button { min-height: 32px; padding: 5px 12px; border-radius: 4px; border: 1px solid #d2d2d2; background: #fff; color: #151515; font-weight: 600; }
+        .account-pagination .button:hover:not(:disabled) { background: #f5f5f5; }
+        .account-pagination .button:disabled { cursor: not-allowed; opacity: .5; }
+        .account-name-trigger { color: #2563eb; font-weight: 600; cursor: pointer; background: transparent; border: 0; padding: 0; font: inherit; text-align: left; }
+        .account-name-trigger:hover, .account-name-trigger:focus-visible { text-decoration: underline; outline: none; }
+        .account-hover-card { position: fixed; z-index: 120; min-width: 265px; max-width: 340px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; box-shadow: 0 12px 32px rgb(15 23 42 / 16%); pointer-events: none; }
+        .account-hover-card::after { content: ''; position: absolute; left: 24px; bottom: -6px; width: 10px; height: 10px; background: #fff; border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; transform: rotate(45deg); }
+        .account-hover-card.is-below::after { bottom: auto; top: -6px; border-right: 0; border-bottom: 0; border-left: 1px solid #e2e8f0; border-top: 1px solid #e2e8f0; }
+        .account-hover-head { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; font-size: 13px; font-weight: 800; color: #0f172a; }
+        .account-hover-icon { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #3b82f6; color: #fff; font-size: 10px; font-weight: 800; font-style: normal; flex: 0 0 auto; }
+        .account-hover-body { display: flex; align-items: flex-start; gap: 12px; }
+        .account-hover-photo { flex: 0 0 68px; width: 68px; height: 68px; border: 1px solid #cbd5e1; border-radius: 4px; background: #eff6ff; color: #2563eb; display: grid; place-items: center; font-size: 20px; font-weight: 800; overflow: hidden; }
+        .account-hover-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .account-hover-lines { display: grid; gap: 2px; min-width: 0; font-size: 10.5px; line-height: 1.4; color: #334155; text-transform: uppercase; }
+        .account-hover-lines strong { color: #0f172a; font-size: 11px; font-weight: 800; }
+        .swal-account-card { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin: 0 auto 12px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc; text-align: left; }
+        .swal-account-avatar { flex: 0 0 46px; width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 6px rgb(15 23 42 / 12%); background: #eff6ff; color: #0066cc; display: grid; place-items: center; font-size: 15px; font-weight: 800; overflow: hidden; }
+        .swal-account-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .swal-account-meta { display: grid; gap: 2px; min-width: 0; }
+        .swal-account-name { color: #0f172a; font-size: 14px; font-weight: 800; overflow-wrap: anywhere; }
+        .swal-account-sub { color: #64748b; font-size: 12px; overflow-wrap: anywhere; }
+        .swal-decision-text { margin: 0; color: #475569; font-size: 14px; }
+        #nav-account-info-dialog { width: min(620px, calc(100vw - 32px)); max-height: 88vh; border-radius: 6px; }
+        #nav-account-info-content { display: grid; gap: 14px; }
+        .account-profile-banner { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid #d2d2d2; border-radius: 4px; background: #fafafa; }
+        .account-profile-avatar { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 8px rgb(15 23 42 / 12%); background: var(--soft); color: var(--primary); display: grid; place-items: center; font-size: 20px; font-weight: 800; overflow: hidden; }
+        .account-profile-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .account-profile-meta { display: grid; gap: 3px; min-width: 0; flex: 1 1 auto; }
+        .account-profile-name { color: var(--ink); font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
+        .account-profile-sub { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+        .account-profile-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+        .account-profile-pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: #e2e8f0; color: var(--ink); font-size: 11px; font-weight: 800; }
+        .account-profile-pill.is-role { background: var(--soft); color: var(--primary); }
+        .account-profile-pill.is-active { background: #dcfce7; color: #166534; }
+        .account-profile-pill.is-pending { background: #fef3c7; color: #92400e; }
+        .ceo-form-rows { display: grid; gap: 14px; }
+        .ceo-form-row { display: grid; grid-template-columns: 165px minmax(0, 1fr); align-items: center; gap: 16px; }
+        .ceo-form-row[hidden] { display: none !important; }
+        .ceo-form-row.is-top { align-items: start; }
+        .ceo-form-row.is-top > label { padding-top: 8px; }
+        .ceo-form-row > label { display: block; margin: 0; color: #151515; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+        .ceo-form-control { display: grid; gap: 6px; min-width: 0; }
+        .ceo-info-value { padding: 7px 10px; border: 1px solid #e2e8f0; border-radius: 4px; background: #fff; color: #151515; font-size: 13.5px; overflow-wrap: anywhere; }
+        #nav-account-info-dialog .ceo-form-control input { width: 100%; padding: 7px 10px; border: 1px solid #d1d5db; border-bottom-color: #8a8d90; border-radius: 2px; background: #fff; color: #151515; font-size: 13.5px; }
+        #nav-account-info-dialog .ceo-form-control input:focus { outline: none; border-bottom: 2px solid #0066cc; }
+        .ceo-password-meter { width: 100%; height: 4px; border-radius: 2px; background: #fde68a; overflow: hidden; }
+        .ceo-password-meter-fill { width: 0%; height: 100%; background: #f59e0b; transition: width .2s ease, background-color .2s ease; }
+        .ceo-create-actions { display: flex; align-items: center; gap: 14px; padding-top: 10px; }
+        .ceo-create-submit { min-height: 36px; padding: 7px 18px; border-radius: 4px; background: #0066cc; border-color: #0066cc; color: #fff; font-weight: 600; }
+        .ceo-create-submit:hover { background: #004c99; border-color: #004c99; }
+        .ceo-create-cancel { min-height: 36px; padding: 7px 10px; border: 0; border-radius: 4px; background: transparent; color: #0066cc; font-weight: 600; }
+        .ceo-create-cancel:hover { background: #eff6ff; color: #004c99; }
+        .ceo-confirm-dialog { width: min(380px, calc(100vw - 32px)); max-width: none; padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 80px rgb(15 23 42 / 25%); }
+        .ceo-confirm-dialog::backdrop { background: rgb(15 23 42 / 48%); }
+        .ceo-confirm-dialog h2 { margin: 0 0 8px; font-size: 18px; }
+        .ceo-confirm-dialog p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+        .ceo-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+        .ceo-confirm-actions .button { min-width: 72px; }
+        /* NAV profile summary card (Dashboard) */
+        .nav-verification-heading { margin: 0 0 10px; color: #1e296b; font-size: 16px; font-weight: 800; }
+        .nav-profile-summary-card { padding: 24px 28px; border: 1px solid #eef2f6; border-radius: 10px; background: #fff; box-shadow: 0 4px 20px rgb(226 232 240 / 45%), 0 1px 4px rgb(241 245 249 / 80%); }
+        .nav-profile-summary-inner { display: flex; align-items: flex-start; gap: 24px; padding-bottom: 18px; border-bottom: 1px solid #eef2f6; }
+        .nav-summary-avatar { flex: 0 0 84px; width: 84px; height: 84px; border-radius: 10px; background: #5b8def; color: #fff; display: grid; place-items: center; font-size: 28px; font-weight: 800; overflow: hidden; }
+        .nav-summary-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .nav-summary-details { display: grid; gap: 8px; min-width: 0; font-size: 13.5px; }
+        .nav-summary-line { display: flex; align-items: center; gap: 8px; color: #2bb5a0; font-weight: 600; overflow-wrap: anywhere; }
+        .nav-summary-line svg { width: 16px; height: 16px; flex-shrink: 0; color: #94a3b8; }
+        .nav-summary-kv { color: #1e296b; font-weight: 700; overflow-wrap: anywhere; }
+        .nav-summary-kv span { color: #2bb5a0; font-weight: 600; }
+        @media (max-width: 560px) { .nav-profile-summary-inner { flex-direction: column; gap: 16px; } }
+        @media (max-width: 760px) { .account-grid-toolbar { align-items: stretch; } .account-grid-search { width: 100%; } .account-grid-search input { width: 100%; } .account-grid-toolbar label { justify-content: space-between; } }
+        @media (max-width: 560px) { .ceo-form-row { grid-template-columns: 1fr; gap: 6px; } .ceo-form-row.is-top > label { padding-top: 0; } }
+        @media (max-width: 520px) { .account-profile-banner { align-items: flex-start; } }
     </style>
 </head>
 <body>
 <div class="shell">
-    <header class="topbar">
-        <a class="brand" href="{{ $assetPrefix }}index">
-            <span class="brand-mark">IBS</span>
-            <span>IBS-RIDES<small>Administration portal</small></span>
-        </a>
-        <div class="account-area">
-            <span id="nav-user">Loading account…</span>
-            <span class="badge">NAV</span>
-            <button class="button button-quiet" id="nav-sign-out" type="button">Sign out</button>
-        </div>
-    </header>
+    @include('Header.header', [
+        'brandHref' => ($assetPrefix ?? '') . 'index',
+        'userElementId' => 'nav-user',
+        'roleBadge' => 'NAV',
+        'signOutId' => 'nav-sign-out',
+    ])
 
     <main id="workspace">
         <section class="welcome-row">
@@ -431,108 +544,30 @@ tr:last-child td { border-bottom: 0; }
                 <h1 id="nav-page-title">Dashboard</h1>
             </div>
         </section>
-        <nav class="navigation" aria-label="NAV dashboard sections">
-            <button class="active" type="button" data-module="dashboard">Dashboard</button>
-            <button type="button" data-module="accounts">Accounts</button>
-            <button type="button" data-module="reports">Reports</button>
-            <a class="button button-quiet" href="For-Approval">For-Approval</a>
-        </nav>
+        @include('Sidebar.sidebar', [
+            'navAriaLabel' => 'NAV dashboard sections',
+            'activeNav' => 'dashboard',
+            'navItems' => [
+                ['key' => 'dashboard', 'label' => 'Dashboard', 'type' => 'button', 'module' => 'dashboard'],
+                ['key' => 'for-approval', 'label' => 'For-Approval', 'href' => 'For-Approval'],
+            ],
+        ])
         <section id="nav-content" class="module-content" aria-live="polite">
             <p class="empty">Checking your NAV session…</p>
         </section>
     </main>
 </div>
+@include('Drawer.drawer', [
+    'drawerId' => 'nav-profile-drawer',
+    'drawerTitle' => 'Account Profile',
+    'drawerRole' => 'NAV',
+    'drawerAvatarInitial' => 'N',
+    'drawerItems' => [
+        ['label' => 'Dashboard', 'href' => 'dashboard'],
+        ['label' => 'For-Approval', 'href' => 'For-Approval'],
+    ],
+])
 
-<dialog class="account-create-dialog" id="nav-account-dialog" aria-labelledby="nav-account-title">
-    <div class="account-create-header">
-        <h2 id="nav-account-title">Create Rider or Commuter account</h2>
-        <button class="button button-quiet" id="nav-close-account" type="button">Close</button>
-    </div>
-    <form class="nav-dialog-form" id="nav-account-form">
-        <p class="muted account-guidance">
-            Commuter accounts are active immediately after creation. Rider accounts remain pending until NAV approval.
-            Riders must provide a profile photo, personal details, an 11-digit mobile number, vehicle information,
-            and driver’s license details.
-        </p>
-        <div class="form-grid">
-            <label>Account type
-                <select name="role" required>
-                    <option value="CLP">Rider</option>
-                    <option value="CLB">Commuter</option>
-                </select>
-            </label>
-            <label>Email
-                <input name="email" type="email" maxlength="190" autocomplete="email" required>
-            </label>
-            <label>First name
-                <input name="first_name" maxlength="80" autocomplete="given-name" required>
-            </label>
-            <label>Last name
-                <input name="last_name" maxlength="80" autocomplete="family-name" required>
-            </label>
-            <label>Phone (optional)
-                <input name="phone" type="tel" maxlength="32" autocomplete="tel">
-            </label>
-            <label>Initial password (12–200 characters)
-                <input name="password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required>
-            </label>
-            <label>Confirm password
-                <input name="password_confirm" type="password" minlength="12" maxlength="200" autocomplete="new-password" required>
-            </label>
-        </div>
-        <div class="form-grid nav-rider-fields" id="nav-rider-fields" hidden>
-            <label>Profile photo (JPEG, PNG, or WebP; max 2 MB)
-                <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" disabled>
-            </label>
-            <label>Middle name
-                <input name="middle_name" maxlength="80" disabled>
-            </label>
-            <label>Birthdate
-                <input name="birthdate" type="date" disabled>
-            </label>
-            <label>Address
-                <input name="address" maxlength="255" autocomplete="street-address" disabled>
-            </label>
-            <label>Mobile number (11 digits)
-                <input name="rider_phone" type="tel" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" disabled>
-            </label>
-            <label>Service area (optional)
-                <select name="service_area_id" disabled>
-                    <option value="">No service area selected</option>
-                </select>
-            </label>
-            <label>Vehicle type
-                <select name="vehicle_type" disabled>
-                    <option value="">Choose a vehicle type</option>
-                </select>
-            </label>
-            <label>Vehicle brand
-                <input name="vehicle_make" maxlength="80" disabled>
-            </label>
-            <label>Vehicle model
-                <input name="vehicle_model" maxlength="80" disabled>
-            </label>
-            <label>Year model
-                <input name="year_model" type="number" min="1900" max="2100" step="1" disabled>
-            </label>
-            <label>Plate number
-                <input name="plate_number" maxlength="32" disabled>
-            </label>
-            <label>Registration valid until
-                <input name="registration_valid_until" type="date" disabled>
-            </label>
-            <label>Driver’s license number
-                <input name="drivers_license_number" maxlength="80" disabled>
-            </label>
-            <label>Vehicle serial number
-                <input name="serial_number" maxlength="80" disabled>
-            </label>
-        </div>
-        <div class="form-actions">
-            <button class="button button-primary" type="submit">Create account</button>
-        </div>
-    </form>
-</dialog>
 <dialog class="account-create-dialog" id="nav-rider-review-dialog" aria-labelledby="nav-rider-review-title">
     <div class="account-create-header">
         <h2 id="nav-rider-review-title">Rider registration application</h2>
@@ -545,7 +580,16 @@ tr:last-child td { border-bottom: 0; }
         </button>
     </div>
 </dialog>
+<dialog class="account-create-dialog" id="nav-account-info-dialog" aria-labelledby="nav-account-info-title">
+    <div class="account-create-header">
+        <h2 id="nav-account-info-title">Account information</h2>
+        <button class="dialog-close" id="nav-close-account-info" type="button" aria-label="Close dialog">&times;</button>
+    </div>
+    <div id="nav-account-info-content"></div>
+</dialog>
 <div class="nav-toast" id="nav-toast" role="status" hidden></div>
+<div class="account-hover-card" id="nav-account-hover-card" role="tooltip" hidden></div>
+<script src="{{ $assetPrefix }}vendor/sweetalert2.all.min.js"></script>
 
 <script nonce="{{ request()->attributes->get('cspNonce') }}">
 (() => {
@@ -560,19 +604,34 @@ tr:last-child td { border-bottom: 0; }
     const pageTitle = document.getElementById('nav-page-title');
     const userLabel = document.getElementById('nav-user');
     const toast = document.getElementById('nav-toast');
-    const dialog = document.getElementById('nav-account-dialog');
     const riderReviewDialog = document.getElementById('nav-rider-review-dialog');
     const riderReviewContent = document.getElementById('nav-rider-review-content');
     const approveRiderButton = document.getElementById('nav-approve-rider-application');
-    const accountForm = document.getElementById('nav-account-form');
-    const riderFields = document.getElementById('nav-rider-fields');
-    const moduleNames = {dashboard: 'Dashboard', accounts: 'Accounts', reports: 'Reports'};
+    const accountInfoDialog = document.getElementById('nav-account-info-dialog');
+    const accountInfoContent = document.getElementById('nav-account-info-content');
+    const hoverCard = document.getElementById('nav-account-hover-card');
+    const moduleNames = {dashboard: 'Dashboard'};
     let activeModule = 'dashboard';
     let currentUser = null;
     let activeRiderApplication = null;
     let toastTimer;
+    let accountData = [];
+    let accountPage = 1;
+    let accountPageSize = 25;
+    let accountSearch = '';
+    let accountSort = {key: 'created_at', direction: 'asc', chosen: false};
 
     function showMessage(message, isError = false) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                target: document.querySelector('dialog[open]') || document.body,
+                icon: isError ? 'error' : 'success',
+                title: isError ? 'Error' : 'Success',
+                text: String(message || ''),
+                confirmButtonColor: '#1d4ed8',
+            });
+            return;
+        }
         toast.textContent = message;
         toast.classList.toggle('error', isError);
         toast.hidden = false;
@@ -668,21 +727,6 @@ tr:last-child td { border-bottom: 0; }
         return button;
     }
 
-    function openAccountDialog() {
-        accountForm.reset();
-        updateRiderFields();
-        dialog.showModal();
-    }
-
-    function updateRiderFields() {
-        const isRider = accountForm.elements.role.value === 'CLP';
-        riderFields.hidden = !isRider;
-        riderFields.querySelectorAll('input, select').forEach((input) => {
-            input.disabled = !isRider;
-            input.required = isRider && input.name !== 'service_area_id';
-        });
-    }
-
     async function openModule(module, {push = true} = {}) {
         if (!moduleNames[module]) return;
         const changed = activeModule !== module;
@@ -706,8 +750,619 @@ tr:last-child td { border-bottom: 0; }
         }
     }
 
-    function createAccountControl(label = 'Create Rider / Commuter account') {
-        return actionButton(label, openAccountDialog, 'button button-primary');
+    function resolvePhotoUrl(photoPath) {
+        if (!photoPath || typeof photoPath !== 'string') return null;
+        if (photoPath.startsWith('http://') || photoPath.startsWith('https://') || photoPath.startsWith('/')) return photoPath;
+        return photoPath.startsWith('uploads/') ? `/api/${photoPath}` : `/${photoPath}`;
+    }
+
+    function formatMobileInput(value) {
+        const digits = String(value || '').replace(/\D/g, '').slice(0, 11);
+        if (digits.length <= 4) return digits;
+        if (digits.length <= 7) return `${digits.slice(0, 4)} ${digits.slice(4)}`;
+        return `${digits.slice(0, 4)} ${digits.slice(4, 7)} ${digits.slice(7)}`;
+    }
+
+    function accountProfileBanner(account) {
+        const banner = element('div', undefined, 'account-profile-banner');
+        const avatar = element('div', undefined, 'account-profile-avatar');
+        const fullName = [account.first_name, account.middle_name, account.last_name].filter(Boolean).join(' ') || 'Unknown account';
+        const initials = [account.first_name, account.last_name].filter(Boolean).map((p) => p.trim().charAt(0).toUpperCase()).join('') || 'U';
+        const photoUrl = resolvePhotoUrl(account.photo_path);
+        const setInitials = () => avatar.replaceChildren(document.createTextNode(initials));
+        if (photoUrl) {
+            const img = document.createElement('img');
+            img.src = photoUrl;
+            img.alt = `${fullName} profile photo`;
+            img.addEventListener('error', setInitials, {once: true});
+            avatar.append(img);
+        } else {
+            setInitials();
+        }
+        const meta = element('div', undefined, 'account-profile-meta');
+        const identityLine = account.username || (account.email || '—');
+        meta.append(
+            element('div', fullName, 'account-profile-name'),
+            element('div', `ID ${String(account.id).padStart(4, '0')} · ${identityLine}`, 'account-profile-sub'),
+        );
+        const badges = element('div', undefined, 'account-profile-badges');
+        const roleLabel = account.role === 'CLP' ? 'Rider' : account.role === 'CLB' ? 'Commuter' : (account.role || '—');
+        badges.append(element('span', roleLabel, 'account-profile-pill is-role'));
+        if (account.status) {
+            const statusClass = account.status === 'Active' ? ' is-active' : account.status === 'Pending' ? ' is-pending' : '';
+            badges.append(element('span', account.status, `account-profile-pill${statusClass}`));
+        }
+        meta.append(badges);
+        banner.append(avatar, meta);
+        return banner;
+    }
+
+    function renderSwalAccountDecision(account, messageText) {
+        const container = Swal.getHtmlContainer();
+        if (!container) return;
+        const fullName = [account.first_name, account.middle_name, account.last_name].filter(Boolean).join(' ') || 'Unknown account';
+        const initials = [account.first_name, account.last_name].filter(Boolean).map((p) => p.trim().charAt(0).toUpperCase()).join('') || 'U';
+        const roleLabel = account.role === 'CLP' ? 'Rider' : account.role === 'CLB' ? 'Commuter' : (account.role || '—');
+        const idStr = String(account.id).padStart(4, '0');
+        const cardNode = element('div', undefined, 'swal-account-card');
+        const avatar = element('div', undefined, 'swal-account-avatar');
+        const photoUrl = resolvePhotoUrl(account.photo_path);
+        const setInitials = () => avatar.replaceChildren(document.createTextNode(initials));
+        if (photoUrl) {
+            const img = document.createElement('img');
+            img.src = photoUrl;
+            img.alt = `${fullName} photo`;
+            img.addEventListener('error', setInitials, {once: true});
+            avatar.append(img);
+        } else {
+            setInitials();
+        }
+        const meta = element('div', undefined, 'swal-account-meta');
+        meta.append(
+            element('div', fullName, 'swal-account-name'),
+            element('div', `ID ${idStr} · ${roleLabel}`, 'swal-account-sub'),
+        );
+        cardNode.append(avatar, meta);
+        container.replaceChildren(cardNode, element('p', messageText, 'swal-decision-text'));
+    }
+
+    function showAccountHover(account, target) {
+        if (!hoverCard) return;
+        const fullName = [account.first_name, account.last_name].filter(Boolean).join(' ') || 'Unknown account';
+        const initials = [account.first_name, account.last_name].filter(Boolean).map((p) => p.trim().charAt(0).toUpperCase()).join('') || 'U';
+        const roleLabel = account.role === 'CLP' ? 'Rider' : account.role === 'CLB' ? 'Commuter' : (account.role || '—');
+        const head = element('div', undefined, 'account-hover-head');
+        const icon = element('span', 'i', 'account-hover-icon');
+        head.append(icon, document.createTextNode('Account Details'));
+
+        const body = element('div', undefined, 'account-hover-body');
+        const photoBox = element('div', undefined, 'account-hover-photo');
+        const photoUrl = resolvePhotoUrl(account.photo_path);
+        const setInitials = () => photoBox.replaceChildren(document.createTextNode(initials));
+        if (photoUrl) {
+            const img = document.createElement('img');
+            img.src = photoUrl;
+            img.alt = `${fullName} photo`;
+            img.addEventListener('error', setInitials, {once: true});
+            photoBox.append(img);
+        } else {
+            setInitials();
+        }
+        const lines = element('div', undefined, 'account-hover-lines');
+        lines.append(
+            element('strong', fullName),
+            element('span', `${roleLabel} · ID ${String(account.id).padStart(4, '0')}`),
+            element('span', account.address || '—'),
+            element('span', account.phone ? formatMobileInput(account.phone) : '—'),
+        );
+        body.append(photoBox, lines);
+        hoverCard.replaceChildren(head, body);
+        hoverCard.hidden = false;
+
+        const rect = target.getBoundingClientRect();
+        const cardRect = hoverCard.getBoundingClientRect();
+        let top = rect.top - cardRect.height - 10;
+        let isBelow = false;
+        if (top < 8) {
+            top = rect.bottom + 10;
+            isBelow = true;
+        }
+        const left = Math.max(8, Math.min(window.innerWidth - cardRect.width - 8, rect.left));
+        hoverCard.classList.toggle('is-below', isBelow);
+        hoverCard.style.top = `${top}px`;
+        hoverCard.style.left = `${left}px`;
+    }
+
+    function hideAccountHover() {
+        if (hoverCard) hoverCard.hidden = true;
+    }
+    window.addEventListener('scroll', hideAccountHover, {passive: true});
+
+    function viewAccountInfo(account) {
+        document.getElementById('nav-account-info-title').textContent = 'Account information';
+        const fields = [
+            ['Mobile number', account.phone ? formatMobileInput(account.phone) : '—'],
+            ['Birthdate', account.birthdate || '—'],
+            ['Address', account.address || '—'],
+            ['Approval', accountApproval(account)],
+            ['Login PIN', account.login_pin || '—'],
+            ['Debit PIN', account.debit_pin || '—'],
+        ];
+        const rows = element('div', undefined, 'ceo-form-rows');
+        fields.forEach(([label, value]) => {
+            const row = element('div', undefined, 'ceo-form-row');
+            const lbl = element('label', label);
+            const ctrl = element('div', undefined, 'ceo-form-control');
+            ctrl.append(element('div', value, 'ceo-info-value'));
+            row.append(lbl, ctrl);
+            rows.append(row);
+        });
+        const actions = element('div', undefined, 'ceo-create-actions');
+        const closeBtn = element('button', 'Close', 'button ceo-create-submit');
+        closeBtn.type = 'button';
+        closeBtn.addEventListener('click', () => accountInfoDialog.close());
+        actions.append(closeBtn);
+        rows.append(actions);
+        accountInfoContent.replaceChildren(accountProfileBanner(account), rows);
+        accountInfoDialog.showModal();
+    }
+
+    function updatePasswordMeterPair(passInput, confirmInput, passFill, confirmFill) {
+        const val = passInput.value || '';
+        const confirmVal = confirmInput.value || '';
+        const matches = val.length > 0 && confirmVal === val;
+        let score = 0;
+        if (val.length >= 6) score++;
+        if (val.length >= 10) score++;
+        if (/[a-z]/.test(val) && /[A-Z]/.test(val)) score++;
+        if (/\d/.test(val)) score++;
+        if (/[^A-Za-z0-9]/.test(val)) score++;
+        const pct = val.length ? Math.min(100, Math.max(15, score * 20)) : 0;
+        passFill.style.width = matches ? '100%' : `${pct}%`;
+        passFill.style.backgroundColor = matches ? '#10b981' : (score <= 1 ? '#ef4444' : score <= 3 ? '#f59e0b' : '#10b981');
+        if (!confirmVal.length) {
+            confirmFill.style.width = '0%';
+        } else if (matches) {
+            confirmFill.style.width = '100%';
+            confirmFill.style.backgroundColor = '#10b981';
+        } else {
+            confirmFill.style.width = '100%';
+            confirmFill.style.backgroundColor = '#ef4444';
+        }
+    }
+
+    function editAccount(account) {
+        document.getElementById('nav-account-info-title').textContent = 'Edit account';
+        const formElement = document.createElement('form');
+        const rows = element('div', undefined, 'ceo-form-rows');
+        const field = (label, name, value, type = 'text') => {
+            const row = element('div', undefined, 'ceo-form-row');
+            const id = `nav-edit-${name}`;
+            const lbl = element('label', label);
+            lbl.setAttribute('for', id);
+            const ctrl = element('div', undefined, 'ceo-form-control');
+            const input = document.createElement('input');
+            input.id = id;
+            input.name = name;
+            input.type = type;
+            input.value = value || '';
+            input.required = name === 'first_name' || name === 'last_name' || name === 'email';
+            if (name === 'username') {
+                input.minLength = 3;
+                input.maxLength = 32;
+                input.pattern = '[A-Za-z][A-Za-z0-9._-]{2,31}';
+                input.placeholder = 'e.g. juan.delacruz';
+            }
+            if (name === 'phone') {
+                input.inputMode = 'numeric';
+                input.pattern = '[0-9]{4}\\s?[0-9]{3}\\s?[0-9]{4}';
+                input.maxLength = 13;
+                input.placeholder = '09XX XXX XXXX';
+                input.value = formatMobileInput(value);
+                input.addEventListener('input', () => { input.value = formatMobileInput(input.value); });
+            }
+            ctrl.append(input);
+            row.append(lbl, ctrl);
+            return row;
+        };
+        const passRow = field('Password (optional)', 'password', '', 'password');
+        passRow.classList.add('is-top');
+        const passInput = passRow.querySelector('input');
+        passInput.minLength = 6;
+        passInput.maxLength = 200;
+        passInput.placeholder = 'Leave blank to keep current';
+        const passMeter = element('div', undefined, 'ceo-password-meter');
+        const passFill = element('div', undefined, 'ceo-password-meter-fill');
+        passMeter.append(passFill);
+        passRow.querySelector('.ceo-form-control').append(passMeter);
+
+        const confirmRow = field('Confirm password', 'password_confirm', '', 'password');
+        confirmRow.classList.add('is-top');
+        const confirmInput = confirmRow.querySelector('input');
+        confirmInput.minLength = 6;
+        confirmInput.maxLength = 200;
+        confirmInput.placeholder = 'Confirm new password';
+        const confirmMeter = element('div', undefined, 'ceo-password-meter');
+        const confirmFill = element('div', undefined, 'ceo-password-meter-fill');
+        confirmMeter.append(confirmFill);
+        confirmRow.querySelector('.ceo-form-control').append(confirmMeter);
+
+        const syncEditMeters = () => updatePasswordMeterPair(passInput, confirmInput, passFill, confirmFill);
+        passInput.addEventListener('input', syncEditMeters);
+        confirmInput.addEventListener('input', syncEditMeters);
+
+        rows.append(
+            field('Username', 'username', account.username || ''),
+            field('Email', 'email', account.email, 'email'),
+            field('Mobile number', 'phone', account.phone, 'tel'),
+            field('First name', 'first_name', account.first_name),
+            field('Last name', 'last_name', account.last_name),
+            field('Birthdate', 'birthdate', account.birthdate, 'date'),
+            field('Address', 'address', account.address),
+            passRow,
+            confirmRow,
+        );
+        const actions = element('div', undefined, 'ceo-create-actions');
+        const save = element('button', 'Save changes', 'button ceo-create-submit');
+        save.type = 'submit';
+        const cancel = element('button', 'Cancel', 'button ceo-create-cancel');
+        cancel.type = 'button';
+        cancel.addEventListener('click', () => accountInfoDialog.close());
+        actions.append(save, cancel);
+        rows.append(actions);
+        formElement.append(rows);
+        formElement.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const data = new FormData(formElement);
+            const phoneVal = String(data.get('phone') || '').replace(/\D/g, '');
+            if (phoneVal && !/^\d{11}$/.test(phoneVal)) {
+                showMessage('Mobile number must contain exactly 11 digits.', true);
+                return;
+            }
+            const newPass = String(data.get('password') || '');
+            const confirmPass = String(data.get('password_confirm') || '');
+            if (newPass || confirmPass) {
+                if (newPass.length < 6 || newPass.length > 200) {
+                    showMessage('Password must contain between 6 and 200 characters.', true);
+                    return;
+                }
+                if (newPass !== confirmPass) {
+                    showMessage('Passwords do not match.', true);
+                    return;
+                }
+            }
+            const body = {
+                user_id: Number(account.id),
+                username: String(data.get('username') || '').trim(),
+                email: String(data.get('email') || ''),
+                phone: phoneVal,
+                first_name: String(data.get('first_name') || ''),
+                middle_name: account.middle_name || '',
+                last_name: String(data.get('last_name') || ''),
+                birthdate: String(data.get('birthdate') || ''),
+                address: String(data.get('address') || ''),
+            };
+            if (newPass) body.password = newPass;
+            save.disabled = true;
+            try {
+                await request('admin/accounts/update.php', {method: 'POST', body});
+                accountInfoDialog.close();
+                showMessage('Account information updated.');
+                await openModule('accounts');
+            } catch (error) {
+                showMessage(error.message, true);
+            } finally {
+                save.disabled = false;
+            }
+        });
+        accountInfoContent.replaceChildren(accountProfileBanner(account), formElement);
+        accountInfoDialog.showModal();
+    }
+
+    function accountValue(account, key) {
+        switch (key) {
+            case 'id': return Number(account.id);
+            case 'name': return `${account.first_name || ''} ${account.last_name || ''}`.trim();
+            case 'username': return account.username || account.email || '';
+            case 'address': return account.address || '';
+            case 'login_pin': return account.login_pin || '';
+            case 'debit_pin': return account.debit_pin || '';
+            default: return account.created_at || '';
+        }
+    }
+
+    function fuzzyNormalize(value) {
+        return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+    }
+
+    function editDistance(a, b, limit) {
+        if (Math.abs(a.length - b.length) > limit) return limit + 1;
+        let prevPrev = null;
+        let prev = Array.from({length: b.length + 1}, (_, i) => i);
+        for (let i = 1; i <= a.length; i++) {
+            const current = [i];
+            let rowMin = i;
+            for (let j = 1; j <= b.length; j++) {
+                const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                let value = Math.min(prev[j] + 1, current[j - 1] + 1, prev[j - 1] + cost);
+                if (prevPrev && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+                    value = Math.min(value, prevPrev[j - 2] + 1);
+                }
+                current[j] = value;
+                if (value < rowMin) rowMin = value;
+            }
+            if (rowMin > limit) return limit + 1;
+            prevPrev = prev;
+            prev = current;
+        }
+        return prev[b.length];
+    }
+
+    function isSubsequence(needle, haystack) {
+        let i = 0;
+        for (const ch of haystack) {
+            if (ch === needle[i] && ++i === needle.length) return true;
+        }
+        return needle.length === 0;
+    }
+
+    function fuzzyTokenScore(tokenText, haystack, words) {
+        if (haystack.includes(tokenText)) return words.some((word) => word.startsWith(tokenText)) ? 120 : 100;
+        if (tokenText.length < 3 || !/\D/.test(tokenText)) return 0;
+        const limit = tokenText.length <= 5 ? 1 : 2;
+        let best = 0;
+        for (const word of words) {
+            const distance = Math.min(editDistance(tokenText, word, limit), editDistance(tokenText, word.slice(0, tokenText.length), limit));
+            if (distance <= limit) best = Math.max(best, 80 - distance * 15);
+        }
+        if (best) return best;
+        return isSubsequence(tokenText, haystack) ? 40 : 0;
+    }
+
+    function accountFuzzyScore(account, query) {
+        const tokens = fuzzyNormalize(query).split(/[\s,]+/).filter(Boolean);
+        if (!tokens.length) return 1;
+        const firstLast = fuzzyNormalize([account.first_name, account.middle_name, account.last_name].filter(Boolean).join(' '));
+        const lastFirst = fuzzyNormalize([account.last_name, account.first_name, account.middle_name].filter(Boolean).join(' '));
+        const haystack = fuzzyNormalize([String(account.id).padStart(4, '0'), account.id, firstLast, lastFirst, account.username, account.email, account.address, account.login_pin, account.debit_pin].filter((v) => v !== null && v !== undefined && v !== '').join(' '));
+        const words = haystack.split(/[^a-z0-9]+/).filter(Boolean);
+        let total = 0;
+        for (const tokenText of tokens) {
+            const score = fuzzyTokenScore(tokenText, haystack, words);
+            if (!score) return 0;
+            total += score;
+        }
+        let average = total / tokens.length;
+        if (tokens.length > 1) {
+            const phrase = tokens.join(' ');
+            if (lastFirst.startsWith(phrase) || firstLast.startsWith(phrase)) average += 60;
+            else if (lastFirst.includes(phrase) || firstLast.includes(phrase)) average += 30;
+        }
+        return average;
+    }
+
+    function renderAccountGrid(accounts) {
+        accountData = accounts;
+        const root = element('div', undefined, 'account-grid');
+        const toolbar = element('div', undefined, 'account-grid-toolbar');
+        const sizeLabel = element('label', 'Show');
+        const size = document.createElement('select');
+        size.setAttribute('aria-label', 'Accounts per page');
+        [10, 25, 50, 100].forEach((value) => {
+            const option = element('option', value);
+            option.value = value;
+            size.append(option);
+        });
+        size.value = String(accountPageSize);
+        size.addEventListener('change', () => {
+            accountPageSize = Number(size.value);
+            accountPage = 1;
+            refreshAccountGrid();
+        });
+        sizeLabel.append(size, element('span', 'entries'));
+
+        const searchWrap = element('label', 'Search:', 'account-grid-search');
+        const search = document.createElement('input');
+        search.type = 'search';
+        search.value = accountSearch;
+        search.setAttribute('aria-label', 'Search accounts');
+        search.addEventListener('input', () => {
+            accountSearch = search.value;
+            accountPage = 1;
+            const cursor = search.selectionStart;
+            refreshAccountGrid(true, cursor);
+        });
+        searchWrap.append(search);
+        toolbar.append(sizeLabel, searchWrap);
+
+        const query = accountSearch.trim();
+        const scored = accountData.map((account) => ({account, score: query ? accountFuzzyScore(account, query) : 1})).filter((item) => item.score > 0);
+        const filtered = scored.map((item) => item.account);
+        const useRelevance = Boolean(query) && !accountSort.chosen;
+        const activeSortKey = useRelevance ? null : accountSort.key;
+        const sorted = [...scored].sort((a, b) => {
+            if (useRelevance && b.score !== a.score) return b.score - a.score;
+            const left = accountValue(a.account, accountSort.key);
+            const right = accountValue(b.account, accountSort.key);
+            const comparison = typeof left === 'number' && typeof right === 'number'
+                ? left - right
+                : String(left).localeCompare(String(right), undefined, {numeric: true, sensitivity: 'base'});
+            return accountSort.direction === 'asc' ? comparison : -comparison;
+        }).map((item) => item.account);
+
+        const pageCount = Math.max(1, Math.ceil(sorted.length / accountPageSize));
+        accountPage = Math.min(accountPage, pageCount);
+        const first = (accountPage - 1) * accountPageSize;
+        const visible = sorted.slice(first, first + accountPageSize);
+
+        const tableWrap = element('div', undefined, 'table-wrap');
+        const grid = document.createElement('table');
+        grid.className = 'account-table';
+        const headers = [
+            ['No.', null],
+            ['Account ID', 'id'],
+            ['Account name', 'name'],
+            ['Username', 'username'],
+            ['Address', 'address'],
+            ['Login PIN', 'login_pin'],
+            ['Debit PIN', 'debit_pin'],
+            ['Actions', null],
+        ];
+        const head = document.createElement('thead');
+        const headRow = document.createElement('tr');
+        headers.forEach(([label, key]) => {
+            const th = document.createElement('th');
+            if (key) {
+                const button = element('button', `${label}${activeSortKey === key ? (accountSort.direction === 'asc' ? ' ▲' : ' ▼') : ''}`, 'account-sort');
+                button.type = 'button';
+                button.setAttribute('aria-label', `Sort by ${label}`);
+                th.setAttribute('aria-sort', activeSortKey === key ? (accountSort.direction === 'asc' ? 'ascending' : 'descending') : 'none');
+                button.addEventListener('click', () => {
+                    accountSort = accountSort.key === key && accountSort.chosen
+                        ? {key, direction: accountSort.direction === 'asc' ? 'desc' : 'asc', chosen: true}
+                        : {key, direction: 'asc', chosen: true};
+                    refreshAccountGrid();
+                });
+                th.append(button);
+            } else {
+                th.textContent = label;
+            }
+            headRow.append(th);
+        });
+        head.append(headRow);
+
+        const body = document.createElement('tbody');
+        if (!visible.length) {
+            const row = document.createElement('tr');
+            const cell = element('td', query ? 'No accounts match your search.' : 'No accounts found.');
+            cell.colSpan = headers.length;
+            row.append(cell);
+            body.append(row);
+        }
+        visible.forEach((account, index) => {
+            const row = document.createElement('tr');
+            const actions = element('div', undefined, 'row-actions');
+            actions.append(actionButton('View Info', () => viewAccountInfo(account), 'button button-action-info'));
+            actions.append(actionButton('Reset PIN', async () => {
+                if (typeof Swal !== 'undefined') {
+                    const choice = await Swal.fire({
+                        title: 'Reset PIN',
+                        html: ' ',
+                        icon: 'question',
+                        showDenyButton: true,
+                        showCancelButton: true,
+                        confirmButtonText: 'Login PIN',
+                        denyButtonText: 'Debit PIN',
+                        cancelButtonText: 'Cancel',
+                        didOpen: () => renderSwalAccountDecision(account, `Choose which PIN to reset for ${[account.first_name, account.last_name].filter(Boolean).join(' ')}.`),
+                    });
+                    if (!choice.isConfirmed && !choice.isDenied) return;
+                    const pinType = choice.isConfirmed ? 'login' : 'debit';
+                    const issued = await request('admin/accounts/pins/reset.php', {method: 'POST', body: {user_id: Number(account.id), pin_type: pinType}});
+                    await Swal.fire({
+                        icon: 'success',
+                        title: `${pinType === 'login' ? 'Login' : 'Debit'} PIN reset`,
+                        html: `<strong>Account ID:</strong> ${issued.account_id}<br><strong>${pinType === 'login' ? 'Login' : 'Debit'} PIN:</strong> ${issued.credentials.pin}`,
+                        text: 'Save this PIN now. It will not be shown again.',
+                    });
+                    await openModule('accounts');
+                }
+            }, 'button button-action-danger'));
+            actions.append(actionButton('Edit', () => editAccount(account), 'button button-action-edit'));
+            if (account.status === 'Active') {
+                actions.append(actionButton('Deactivate', async () => {
+                    if (typeof Swal !== 'undefined') {
+                        const choice = await Swal.fire({
+                            title: 'Deactivate account?',
+                            html: ' ',
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonText: 'Deactivate',
+                            confirmButtonColor: '#d33',
+                            cancelButtonText: 'Cancel',
+                            didOpen: () => renderSwalAccountDecision(account, `${[account.first_name, account.last_name].filter(Boolean).join(' ')} will no longer be able to sign in.`),
+                        });
+                        if (!choice.isConfirmed) return;
+                    }
+                    await request('admin/accounts/status.php', {method: 'POST', body: {user_id: Number(account.id), status: 'Disabled'}});
+                    showMessage('Account deactivated.');
+                    await openModule('accounts');
+                }, 'button button-action-danger'));
+            }
+            if (['Suspended', 'Disabled'].includes(account.status)) {
+                actions.append(actionButton('Activate', async () => {
+                    await request('admin/accounts/status.php', {method: 'POST', body: {user_id: Number(account.id), status: 'Active'}});
+                    showMessage('Account activated.');
+                    await openModule('accounts');
+                }, 'button button-action-success'));
+            }
+            const canApprove = account.role === 'CLP'
+                && (account.status === 'Pending' || (account.status === 'Active' && !account.rider_approved));
+            if (canApprove) {
+                actions.append(actionButton('Approve', async () => {
+                    await request('admin/accounts/approve.php', {method: 'POST', body: {user_id: Number(account.id)}});
+                    showMessage('Rider account approved.');
+                    await openModule('accounts');
+                }, 'button button-action-success'));
+            }
+            const fullName = [account.first_name, account.last_name].filter(Boolean).join(' ') || '—';
+            const nameBtn = element('button', fullName, 'account-name-trigger');
+            nameBtn.type = 'button';
+            nameBtn.addEventListener('mouseenter', () => showAccountHover(account, nameBtn));
+            nameBtn.addEventListener('mouseleave', hideAccountHover);
+            nameBtn.addEventListener('focus', () => showAccountHover(account, nameBtn));
+            nameBtn.addEventListener('blur', hideAccountHover);
+            nameBtn.addEventListener('click', () => viewAccountInfo(account));
+            const values = [
+                first + index + 1,
+                String(account.id).padStart(4, '0'),
+                nameBtn,
+                account.username || (account.email || '—'),
+                account.address || '—',
+                account.login_pin || '—',
+                account.debit_pin || '—',
+                actions,
+            ];
+            values.forEach((value) => {
+                const cell = document.createElement('td');
+                if (value instanceof Node) cell.append(value);
+                else cell.textContent = value === null || value === undefined || value === '' ? '—' : String(value);
+                row.append(cell);
+            });
+            body.append(row);
+        });
+        grid.append(head, body);
+        tableWrap.append(grid);
+
+        const footer = element('div', undefined, 'account-grid-footer');
+        const start = sorted.length ? first + 1 : 0;
+        const end = Math.min(first + accountPageSize, sorted.length);
+        const count = element('p', `${start}–${end} of ${filtered.length} accounts${filtered.length !== accountData.length ? ` (filtered from ${accountData.length})` : ''}`, 'account-grid-count');
+        const pagination = element('div', undefined, 'account-pagination');
+        const previous = element('button', 'Previous', 'button button-quiet account-page-button');
+        const next = element('button', 'Next', 'button button-quiet account-page-button');
+        previous.type = next.type = 'button';
+        previous.disabled = accountPage <= 1;
+        next.disabled = accountPage >= pageCount;
+        previous.addEventListener('click', () => { accountPage--; refreshAccountGrid(); });
+        next.addEventListener('click', () => { accountPage++; refreshAccountGrid(); });
+        pagination.append(previous, element('span', `Page ${accountPage} of ${pageCount}`, 'account-grid-count'), next);
+        footer.append(count, pagination);
+        root.append(toolbar, tableWrap, footer);
+        return root;
+    }
+
+    function refreshAccountGrid(focusSearch = false, cursor = null) {
+        const current = content.querySelector('.account-grid');
+        if (!current) return;
+        current.replaceWith(renderAccountGrid(accountData));
+        if (focusSearch) {
+            const search = content.querySelector('[aria-label="Search accounts"]');
+            if (search) {
+                search.focus();
+                if (cursor !== null) search.setSelectionRange(cursor, cursor);
+            }
+        }
     }
 
     function accountApproval(account) {
@@ -808,72 +1463,85 @@ tr:last-child td { border-bottom: 0; }
         }
     }
 
+    function summaryIcon(paths) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.9');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        for (const d of paths) {
+            const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            p.setAttribute('d', d);
+            svg.appendChild(p);
+        }
+        return svg;
+    }
+
+    function renderNavSummarySection(user) {
+        const wrap = document.createElement('div');
+        const heading = element('h2', 'New Account Verification', 'nav-verification-heading');
+        const cardEl = element('section', undefined, 'nav-profile-summary-card');
+        const inner = element('div', undefined, 'nav-profile-summary-inner');
+
+        const fullName = [user.first_name, user.middle_name, user.last_name].filter(Boolean).join(' ') || 'NAV Account';
+        const initials = [user.first_name, user.last_name].filter(Boolean).map((p) => p.trim().charAt(0).toUpperCase()).join('') || 'N';
+        const avatar = element('div', undefined, 'nav-summary-avatar');
+        const photoUrl = resolvePhotoUrl(user.photo_path);
+        const setInitials = () => avatar.replaceChildren(document.createTextNode(initials));
+        if (photoUrl) {
+            const img = document.createElement('img');
+            img.src = photoUrl;
+            img.alt = `${fullName} photo`;
+            img.addEventListener('error', setInitials, {once: true});
+            avatar.append(img);
+        } else {
+            setInitials();
+        }
+
+        const details = element('div', undefined, 'nav-summary-details');
+        const idLine = element('div', undefined, 'nav-summary-line');
+        idLine.append(
+            summaryIcon(['M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z']),
+            document.createTextNode(`NAV-${user.account_id || String(user.id).padStart(4, '0')}`),
+        );
+        const nameLine = element('div', undefined, 'nav-summary-line');
+        nameLine.append(
+            summaryIcon(['M4 4h16v16H4z', 'M8 10h8', 'M8 14h5']),
+            document.createTextNode(fullName),
+        );
+        const phoneLine = element('div', undefined, 'nav-summary-line');
+        phoneLine.append(
+            summaryIcon(['M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.33 1.85.57 2.81.7A2 2 0 0 1 22 16.92z']),
+            document.createTextNode(user.phone ? formatMobileInput(user.phone) : '—'),
+        );
+
+        const kvRow = (label, value) => {
+            const row = element('div', `${label}: `, 'nav-summary-kv');
+            row.append(element('span', value || '—'));
+            return row;
+        };
+
+        details.append(
+            idLine,
+            nameLine,
+            phoneLine,
+            kvRow('Designation', 'New Account Verification (NAV)'),
+            kvRow('Username', user.username || '—'),
+            kvRow('Local Address', user.address || '—'),
+            kvRow('Birthdate', user.birthdate || '—'),
+        );
+
+        inner.append(avatar, details);
+        cardEl.append(inner);
+        wrap.append(heading, cardEl);
+        return wrap;
+    }
+
     async function renderDashboard() {
-        const [reports, accountResponse, vehicleResponse, applicationResponse] = await Promise.all([
-            request('admin/reports.php'),
-            request('admin/accounts/list.php'),
-            request('admin/vehicles.php'),
-            request('admin/rider-applications.php'),
-        ]);
-        const accounts = accountResponse.accounts;
-        const vehicles = vehicleResponse.vehicles;
-        const applications = applicationResponse.applications
-            .filter((application) => application.status === 'Pending');
-        const total = reports.accounts.reduce((sum, row) => sum + Number(row.total), 0);
-        const countStatus = (status) => reports.accounts
-            .filter((row) => row.status === status)
-            .reduce((sum, row) => sum + Number(row.total), 0);
-        const activeRides = reports.rides
-            .filter((row) => ['Accepted', 'Arriving', 'In Progress'].includes(row.status))
-            .reduce((sum, row) => sum + Number(row.total), 0);
-        const waitingApproval = accounts.filter((account) =>
-            account.role === 'CLP'
-            && !account.approved
-            && ['Pending', 'Active'].includes(account.status)).length;
-        const pendingVehicles = vehicles.filter((vehicle) => vehicle.status === 'Pending Approval');
-        const metrics = element('div', undefined, 'dashboard-metrics');
-        metrics.append(
-            metric('Accounts in scope', total),
-            metric('Active accounts', countStatus('Active')),
-            metric('Pending accounts', countStatus('Pending')),
-            metric('Rider accounts awaiting NAV approval', waitingApproval),
-            metric('Rider applications awaiting NAV approval', applications.length),
-            metric('Active rides', activeRides),
-            metric('Vehicles awaiting review', pendingVehicles.length),
-        );
-        const actions = element('div', undefined, 'nav-actions');
-        actions.append(
-            createAccountControl(),
-            actionButton('Manage accounts', () => openModule('accounts')),
-            actionButton('View reports', () => openModule('reports'), 'button button-quiet'),
-        );
-        content.replaceChildren(
-            element('p', `Welcome, ${currentUser.first_name}. Here's your organization overview.`, 'muted dashboard-welcome'),
-            metrics,
-            actions,
-            card('Accounts by role and status', table(
-                ['Role', 'Status', 'Accounts'],
-                reports.accounts.map((row) => [row.role, row.status, row.total]),
-            )),
-            card('Ride activity', table(
-                ['Status', 'Rides'],
-                reports.rides.map((row) => [row.status, row.total]),
-            )),
-            card('Recent accounts', table(
-                ['Name', 'Email', 'Role', 'Status'],
-                accounts.slice(0, 8).map((account) => [
-                    `${account.first_name} ${account.last_name}`, account.email, account.role, account.status,
-                ]),
-            )),
-            card('Vehicles awaiting review', table(
-                ['Rider', 'Type', 'Brand', 'Model', 'Plate'],
-                pendingVehicles.map((vehicle) => [
-                    `${vehicle.first_name} ${vehicle.last_name}`,
-                    vehicle.vehicle_type, vehicle.make, vehicle.model, vehicle.plate_number,
-                ]),
-            )),
-            riderApplicationsCard(applications),
-        );
+        content.replaceChildren(renderNavSummarySection(currentUser));
     }
 
     async function renderAccounts() {
@@ -882,68 +1550,6 @@ tr:last-child td { border-bottom: 0; }
             request('admin/vehicles.php'),
             request('admin/rider-applications.php'),
         ]);
-        const accountRows = accountResponse.accounts.map((account) => {
-            const creator = account.creator
-                ? `${account.creator.first_name} ${account.creator.last_name} (${account.creator.role})`
-                : '—';
-            const approval = element('span', accountApproval(account), `status ${account.approved ? 'Approved' : 'Pending'}`);
-            const actions = element('div', undefined, 'row-actions');
-            const canApprove = account.role === 'CLP'
-                && (account.status === 'Pending'
-                    || (account.status === 'Active' && !account.rider_approved));
-            if (canApprove) {
-                actions.append(actionButton('Approve', async () => {
-                    await request('admin/accounts/approve.php', {
-                        method: 'POST',
-                        body: {user_id: Number(account.id)},
-                    });
-                    showMessage(`${account.role === 'CLP' ? 'Rider' : 'Commuter'} account approved.`);
-                    await openModule('accounts');
-                }, 'button button-primary'));
-            }
-            if (account.status === 'Active' || ['Suspended', 'Disabled'].includes(account.status)) {
-                const statusForm = document.createElement('form');
-                statusForm.className = 'nav-status-form';
-                const select = document.createElement('select');
-                select.setAttribute('aria-label', `New status for ${account.email}`);
-                (account.status === 'Active' ? ['Suspended', 'Disabled'] : ['Active']).forEach((status) => {
-                    const option = element('option', status);
-                    option.value = status;
-                    select.append(option);
-                });
-                const save = element('button', 'Update', 'button button-quiet');
-                save.type = 'submit';
-                statusForm.append(select, save);
-                statusForm.addEventListener('submit', async (event) => {
-                    event.preventDefault();
-                    save.disabled = true;
-                    try {
-                        await request('admin/accounts/status.php', {
-                            method: 'POST',
-                            body: {user_id: Number(account.id), status: select.value},
-                        });
-                        showMessage('Account status updated.');
-                        await openModule('accounts');
-                    } catch (error) {
-                        showMessage(error.message, true);
-                    } finally {
-                        save.disabled = false;
-                    }
-                });
-                actions.append(statusForm);
-            }
-            return [
-                String(account.id).padStart(4, '0'),
-                `${account.first_name} ${account.last_name}`,
-                account.email,
-                account.role,
-                account.status,
-                account.organizational_unit_id,
-                creator,
-                approval,
-                actions,
-            ];
-        });
         const vehicleRows = vehicleResponse.vehicles.map((vehicle) => {
             const actions = element('div', undefined, 'row-actions');
             if (vehicle.status === 'Pending Approval') {
@@ -969,14 +1575,10 @@ tr:last-child td { border-bottom: 0; }
                 actions,
             ];
         });
-        const actions = element('div', undefined, 'nav-actions');
-        actions.append(createAccountControl());
+        const accountsCard = element('section', undefined, 'card');
+        accountsCard.append(renderAccountGrid(accountResponse.accounts));
         content.replaceChildren(
-            actions,
-            card('Assigned accounts', table(
-                ['ID', 'Name', 'Email', 'Role', 'Status', 'Unit', 'Created by', 'Approval', 'Actions'],
-                accountRows,
-            )),
+            accountsCard,
             card('Rider vehicles', table(
                 ['ID', 'Rider', 'Type', 'Brand', 'Model', 'Plate', 'Status', 'Actions'],
                 vehicleRows,
@@ -1007,95 +1609,59 @@ tr:last-child td { border-bottom: 0; }
         );
     }
 
-    function readPhoto(file) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(String(reader.result).replace(/^data:[^;]+;base64,/, ''));
-            reader.onerror = () => reject(new Error('Could not read the selected profile photo.'));
-            reader.readAsDataURL(file);
-        });
-    }
-
-    async function submitAccount(event) {
-        event.preventDefault();
-        const submit = accountForm.querySelector('button[type="submit"]');
-        submit.disabled = true;
-        try {
-            const data = new FormData(accountForm);
-            const role = String(data.get('role'));
-            const password = String(data.get('password') || '');
-            if (password.length < 12 || password.length > 200) {
-                throw new Error('Password must contain between 12 and 200 characters.');
-            }
-            if (password !== String(data.get('password_confirm') || '')) {
-                throw new Error('Passwords do not match.');
-            }
-            const payload = {
-                role,
-                email: String(data.get('email') || '').trim(),
-                first_name: String(data.get('first_name') || '').trim(),
-                last_name: String(data.get('last_name') || '').trim(),
-                password,
-            };
-            const phone = String(data.get('phone') || '').trim();
-            if (phone) payload.phone = phone;
-            if (role === 'CLP') {
-                Object.assign(payload, {
-                    middle_name: String(data.get('middle_name') || '').trim(),
-                    birthdate: String(data.get('birthdate') || ''),
-                    address: String(data.get('address') || '').trim(),
-                    phone: String(data.get('rider_phone') || '').trim(),
-                    vehicle_type: String(data.get('vehicle_type') || ''),
-                    vehicle_make: String(data.get('vehicle_make') || '').trim(),
-                    vehicle_model: String(data.get('vehicle_model') || '').trim(),
-                    year_model: String(data.get('year_model') || ''),
-                    plate_number: String(data.get('plate_number') || '').trim(),
-                    registration_valid_until: String(data.get('registration_valid_until') || ''),
-                    drivers_license_number: String(data.get('drivers_license_number') || '').trim(),
-                    serial_number: String(data.get('serial_number') || '').trim(),
-                });
-                if (!/^\d{11}$/.test(payload.phone)) {
-                    throw new Error('Mobile number must contain exactly 11 digits.');
-                }
-                const photo = data.get('photo');
-                if (!(photo instanceof File) || !photo.size) {
-                    throw new Error('A Rider profile photo is required.');
-                }
-                if (!['image/jpeg', 'image/png', 'image/webp'].includes(photo.type) || photo.size > 2 * 1024 * 1024) {
-                    throw new Error('Choose a JPEG, PNG, or WebP profile photo no larger than 2 MB.');
-                }
-                payload.photo_base64 = await readPhoto(photo);
-                const serviceAreaId = String(data.get('service_area_id') || '');
-                if (serviceAreaId) payload.service_area_id = Number(serviceAreaId);
-            }
-            const result = await request('admin/accounts/create.php', {method: 'POST', body: payload});
-            if (result.credentials) window.alert(`Account ID: ${result.account.account_id}\nLogin PIN: ${result.credentials.login_pin}\nDebit PIN: ${result.credentials.debit_pin}\n\nSave these credentials now. They will not be shown again.`);
-            dialog.close();
-            accountForm.reset();
-            updateRiderFields();
-            showMessage(role === 'CLP'
-                ? 'Rider account created. It is pending NAV approval and cannot sign in until approved.'
-                : 'Commuter account created and active. The account can sign in immediately.');
-            await openModule(activeModule);
-        } catch (error) {
-            showMessage(error.message, true);
-        } finally {
-            submit.disabled = false;
-        }
-    }
-
     document.querySelectorAll('[data-module]').forEach((button) => {
         button.addEventListener('click', () => openModule(button.dataset.module));
     });
-    document.getElementById('nav-close-account').addEventListener('click', () => dialog.close());
+    document.getElementById('nav-close-account-info').addEventListener('click', () => accountInfoDialog.close());
+    accountInfoDialog.addEventListener('click', (event) => {
+        if (event.target === accountInfoDialog) accountInfoDialog.close();
+    });
     document.getElementById('nav-close-rider-review').addEventListener('click', () => riderReviewDialog.close());
     approveRiderButton.addEventListener('click', () => {
         approveRiderApplication().catch((error) => showMessage(error.message, true));
     });
-    accountForm.elements.role.addEventListener('change', updateRiderFields);
-    accountForm.addEventListener('submit', submitAccount);
+
+    async function confirmSignOut() {
+        const confirmDialog = document.createElement('dialog');
+        confirmDialog.className = 'ceo-confirm-dialog';
+        confirmDialog.setAttribute('aria-labelledby', 'nav-sign-out-title');
+        const title = document.createElement('h2');
+        title.id = 'nav-sign-out-title';
+        title.textContent = 'Sign out?';
+        const message = document.createElement('p');
+        message.textContent = 'Are you sure you want to sign out?';
+        const actions = document.createElement('div');
+        actions.className = 'ceo-confirm-actions';
+        const noButton = document.createElement('button');
+        noButton.type = 'button';
+        noButton.className = 'button button-quiet';
+        noButton.textContent = 'No';
+        const yesButton = document.createElement('button');
+        yesButton.type = 'button';
+        yesButton.className = 'button button-primary';
+        yesButton.textContent = 'Yes';
+        actions.append(noButton, yesButton);
+        confirmDialog.append(title, message, actions);
+        document.body.append(confirmDialog);
+        return new Promise((resolve) => {
+            let finished = false;
+            const finish = (confirmed) => {
+                if (finished) return;
+                finished = true;
+                confirmDialog.close();
+                confirmDialog.remove();
+                resolve(confirmed);
+            };
+            noButton.addEventListener('click', () => finish(false));
+            yesButton.addEventListener('click', () => finish(true));
+            confirmDialog.addEventListener('cancel', (event) => { event.preventDefault(); finish(false); });
+            confirmDialog.addEventListener('click', (event) => { if (event.target === confirmDialog) finish(false); });
+            confirmDialog.showModal();
+        });
+    }
 
     document.getElementById('nav-sign-out').addEventListener('click', async () => {
+        if (!await confirmSignOut()) return;
         try {
             if (token) await request('auth/logout.php', {method: 'POST'});
         } catch (error) {
@@ -1128,17 +1694,16 @@ tr:last-child td { border-bottom: 0; }
             return;
         }
         userLabel.textContent = `${currentUser.first_name} ${currentUser.last_name}`;
-        const options = await request('admin/account-creation-options.php');
-        const serviceArea = accountForm.elements.service_area_id;
-        options.vehicle_types.forEach((type) => {
-            const option = element('option', type);
-            option.value = type;
-            accountForm.elements.vehicle_type.append(option);
-        });
-        options.service_areas.forEach((area) => {
-            const option = element('option', area.name);
-            option.value = area.id;
-            serviceArea.append(option);
+        window.addEventListener('ibs:drawer-profile-updated', async (event) => {
+            if (event.detail && event.detail.user) {
+                currentUser = event.detail.user;
+            } else {
+                const me = await request('auth/me.php').catch(() => null);
+                if (me && me.user) currentUser = me.user;
+            }
+            if (activeModule === 'dashboard') {
+                await renderDashboard();
+            }
         });
         const pathModule = window.location.hash.slice(1).toLowerCase();
         await openModule(moduleNames[pathModule] ? pathModule : 'dashboard', {push: false});

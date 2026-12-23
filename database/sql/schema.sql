@@ -242,6 +242,8 @@ CREATE TABLE IF NOT EXISTS rider_registration_applications (
   application_age TINYINT UNSIGNED NULL,
   application_phone VARCHAR(32) NULL,
   status ENUM('Pending', 'Approved', 'Rejected') NOT NULL DEFAULT 'Pending',
+  resubmit_phase VARCHAR(32) NULL,
+  decline_reason VARCHAR(500) NULL,
   vehicle_type VARCHAR(80) NOT NULL,
   vehicle_make VARCHAR(80) NOT NULL,
   vehicle_model VARCHAR(80) NOT NULL,

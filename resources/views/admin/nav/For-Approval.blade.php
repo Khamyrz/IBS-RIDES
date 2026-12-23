@@ -4,19 +4,22 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $pageTitle }}</title>
+    <link rel="stylesheet" href="{{ $assetPrefix }}fonts/nunito.css">
+    <link rel="stylesheet" href="{{ $assetPrefix }}vendor/sweetalert2.min.css">
     <style>
 :root {
   color-scheme: light;
-  --ink: #172a29;
-  --muted: #647773;
-  --line: #dce5e2;
+  --ink: #334155;
+  --muted: #64748b;
+  --line: #dbe3ec;
   --surface: #fff;
-  --canvas: #f3f7f5;
-  --primary: #124b48;
-  --primary-dark: #0b3936;
-  --soft: #e7f1ee;
+  --canvas: #f8fafc;
+  --primary: #1d4ed8;
+  --primary-dark: #1e40af;
+  --hover: #111827;
+  --soft: #dbeafe;
   --danger: #8d2929;
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: "Nunito", "Segoe UI", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -122,7 +125,7 @@ textarea { min-height: 80px; resize: vertical; }
 .button-quiet { border-color: var(--line); background: white; color: var(--ink); }
 .button-soft { border-color: #c9ded8; background: var(--soft); color: var(--primary-dark); }
 .button-danger { border-color: #f0d2d2; background: #fff5f5; color: var(--danger); }
-.welcome-row { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding: 32px 0 22px; grid-area: header; }
+.welcome-row { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding: 12px 10px 8px 0; grid-area: header; }
 .welcome-row h1 { font-size: clamp(28px, 4vw, 38px); }
 .badge { border-radius: 99px; padding: 8px 13px; background: var(--soft); color: var(--primary); font-size: 12px; font-weight: 800; }
 /* Sidebar layout: named areas keep the module list in the left column no matter
@@ -131,8 +134,9 @@ textarea { min-height: 80px; resize: vertical; }
   display: grid;
   grid-template-columns: 178px minmax(0, 1fr);
   grid-template-areas:
-    "header header"
+    "header main"
     "nav main";
+  grid-template-rows: auto 1fr;
   column-gap: 22px;
   align-items: start;
 }
@@ -153,7 +157,7 @@ textarea { min-height: 80px; resize: vertical; }
 .navigation button { text-align: left; white-space: normal; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font-size: 13px; background: white; color: var(--muted); font-weight: 700; }
 .navigation button:hover { border-color: var(--primary); color: var(--primary); }
 .navigation button.active { border-color: var(--primary); background: var(--primary); color: white; }
-.module-content { grid-area: main; display: grid; gap: 18px; min-width: 0; padding-bottom: 8px; }
+.module-content { grid-area: main; display: grid; gap: 18px; min-width: 0; padding: 12px 0 8px; }
 .dashboard-welcome { margin: 0; }
 .account-create-giant-control {
   position: fixed;
@@ -395,66 +399,91 @@ tr:last-child td { border-bottom: 0; }
         .approval-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
         .approval-heading p { max-width: 620px; margin: 10px 0 0; color: var(--muted); line-height: 1.55; }
         .approval-count { color: var(--primary); font-weight: 800; }
-        .module-content > .card { padding-top: 14px; padding-bottom: 14px; }
-        #workspace .welcome-row { margin-bottom: 8px; }
-        .approval-card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
-        .approval-card-head h2 { margin: 0; font-size: 18px; }
-        .approval-card-head p { margin: 0; font-size: 13px; }
+        .module-content { grid-area: main; display: grid; gap: 10px; min-width: 0; padding: 12px 0 8px; }
+        .module-content > .card { padding: 18px 20px; border: 1px solid #eef2f6; border-radius: 10px; background: #fff; box-shadow: 0 4px 20px rgb(226 232 240 / 45%), 0 1px 4px rgb(241 245 249 / 80%); }
+        #workspace .welcome-row { margin-bottom: 0; }
+        .approval-card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0 0 2px; }
+        .approval-card-head h2 { margin: 0; color: #1e296b; font-size: 16px; font-weight: 800; }
+        .approval-card-head p { margin: 0; font-size: 12.5px; color: var(--muted); }
 
         /* Let the table scroll sideways inside the card instead of stretching the page */
         #workspace > *, .module-content, .module-content > .card { min-width: 0; }
 
-        /* Stat tiles + filter row */
-        .approval-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 10px 0 8px; }
-        .approval-tiles { display: flex; flex-wrap: wrap; gap: 20px; }
-        .approval-tile { display: grid; place-items: center; align-content: center; width: 182px; height: 55px; border: 1px solid rgb(0 0 0 / 5%); border-radius: 6px; color: var(--ink); }
-        .approval-tile { margin: 0; font: inherit; text-align: center; cursor: pointer; transition: box-shadow .15s, transform .15s; }
-        .approval-tile:hover { transform: translateY(-1px); }
-        .approval-tile[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--primary); }
-        .approval-tile strong { font-size: 16px; line-height: 1.3; }
-        .approval-tile span { font-size: 13px; font-weight: 600; }
+        /* Stat tiles + CEO-style grid toolbar */
+        .approval-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0; }
+        .approval-tiles { display: flex; flex-wrap: wrap; gap: 10px; }
+        .approval-tile { display: grid; place-items: center; align-content: center; width: 148px; height: 46px; border: 1px solid rgb(0 0 0 / 5%); border-radius: 6px; color: var(--ink); margin: 0; font: inherit; text-align: center; }
+        .approval-tile strong { font-size: 15px; line-height: 1.2; }
+        .approval-tile span { font-size: 12px; font-weight: 700; }
         .approval-tile.verify { background: linear-gradient(135deg, #d8f4f8 0%, #84f2bd 100%); }
         .approval-tile.decline { background: linear-gradient(135deg, #e2e9f6 0%, #f98f8f 100%); }
-        .approval-filters { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; }
-        .approval-filters .button { flex: 0 0 auto; white-space: nowrap; }
-        .approval-filters select { min-width: 200px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
-        .approval-entries { margin: 0 0 4px; color: var(--ink); font-size: 13px; }
+        .approval-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-left: auto; }
+        .approval-filters label { display: flex; align-items: center; gap: 8px; color: #151515; font-weight: 700; font-size: 13px; }
+        .approval-filters select { min-width: 72px; width: auto; padding: 6px 10px; border: 1px solid #d1d5db; border-bottom-color: #8a8d90; border-radius: 2px; background: #fff; color: #151515; font: inherit; font-size: 13px; }
+        .approval-filters #approval-region { min-width: 170px; }
+        .approval-filters select:focus { outline: none; border-bottom: 2px solid #0066cc; }
 
-        /* Table */
-        .approval-table-wrap { overflow-x: auto; padding-bottom: 6px; }
-        .approval-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
-        .approval-table thead th { position: relative; padding: 11px 24px 11px 12px; border-bottom: 2px solid var(--ink); border-left: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 650; text-align: left; white-space: nowrap; cursor: pointer; user-select: none; }
+        .account-grid { display: grid; gap: 12px; }
+        .account-grid-toolbar, .account-grid-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .account-grid-toolbar label { display: flex; align-items: center; gap: 8px; color: #151515; font-weight: 700; font-size: 13px; }
+        .account-grid-toolbar select, .account-grid-search input { padding: 6px 10px; border: 1px solid #d1d5db; border-bottom-color: #8a8d90; border-radius: 2px; background: #fff; color: #151515; font-size: 13px; }
+        .account-grid-toolbar select:focus, .account-grid-search input:focus { outline: none; border-bottom: 2px solid #0066cc; }
+        .account-grid-toolbar select { width: auto; min-width: 72px; }
+        .account-grid-search { display: flex; align-items: center; gap: 8px; }
+        .account-grid-search input { width: min(260px, 62vw); }
+        .account-grid-count { margin: 0; color: var(--muted); font-size: 13px; }
+        .account-pagination { display: flex; align-items: center; gap: 6px; }
+        .account-pagination .button { min-height: 32px; padding: 5px 12px; border-radius: 4px; border: 1px solid #d2d2d2; background: #fff; color: #151515; font-weight: 600; font-size: 13px; }
+        .account-pagination .button:hover:not(:disabled) { background: #f5f5f5; }
+        .account-pagination .button:disabled { cursor: not-allowed; opacity: .5; }
+
+        /* Table (matches ceo/accounts.blade.php .account-table) */
+        .approval-table-wrap { overflow-x: auto; margin: 0; border: 1px solid #e2e8f0; border-radius: 2px; background: #fff; }
+        .approval-table { width: 100%; min-width: 960px; border-collapse: collapse; border-spacing: 0; font-size: 11px; line-height: 1.25; font-variant-numeric: tabular-nums; background: #fff; }
+        .approval-table thead th { position: relative; padding: 6px 20px 6px 8px; border: 1px solid #e2e8f0; border-top: 0; background: #f8fafc; color: #151515; font-size: 9px; font-weight: 800; line-height: 1.2; text-align: center; vertical-align: middle; text-transform: uppercase; white-space: nowrap; cursor: pointer; user-select: none; }
         .approval-table thead th:first-child { border-left: 0; }
-        .approval-table thead th.blue { color: #6a7bf0; }
-        .approval-table thead th.nosort { padding-right: 12px; cursor: default; }
-        .approval-sort { position: absolute; right: 7px; top: 50%; display: grid; gap: 2px; transform: translateY(-50%); }
-        .approval-sort i { display: block; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; }
-        .approval-sort .up { border-bottom: 5px solid #c4c9c7; }
-        .approval-sort .down { border-top: 5px solid #c4c9c7; }
+        .approval-table thead th:last-child { border-right: 0; }
+        .approval-table thead th.blue { color: #2563eb; }
+        .approval-table thead th.nosort { padding-right: 8px; cursor: default; }
+        .approval-sort { position: absolute; right: 5px; top: 50%; display: grid; gap: 2px; transform: translateY(-50%); }
+        .approval-sort i { display: block; width: 0; height: 0; border-left: 3.5px solid transparent; border-right: 3.5px solid transparent; }
+        .approval-sort .up { border-bottom: 4.5px solid #cbd5e1; }
+        .approval-sort .down { border-top: 4.5px solid #cbd5e1; }
         .approval-table th.sorted-asc .approval-sort .up { border-bottom-color: var(--primary); }
         .approval-table th.sorted-desc .approval-sort .down { border-top-color: var(--primary); }
-        .approval-table tbody td { padding: 12px; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); background: var(--surface); vertical-align: middle; white-space: nowrap; }
+        .approval-table tbody td { padding: 5px 8px; border: 1px solid #e2e8f0; border-bottom: 0; color: #151515; background: #fff; vertical-align: middle; white-space: nowrap; }
         .approval-table tbody td:first-child { border-left: 0; }
-        .approval-table tbody tr:nth-child(odd) td { background: #f6f7f6; }
-        .approval-table tbody tr:hover td { background: #ecf3f1; }
-        .approval-table td.trunc { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
-        .approval-table td.approval-empty, .approval-table td.approval-state { padding: 28px; border-left: 0; color: var(--muted); text-align: center; background: var(--surface) !important; }
+        .approval-table tbody td:last-child { border-right: 0; }
+        .approval-table tbody tr:nth-child(even) td { background: #fafafa; }
+        .approval-table tbody tr:hover td { background: #f0f7ff; }
+        .approval-table td.trunc { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+        .approval-table td.approval-empty, .approval-table td.approval-state { padding: 24px; border-left: 0; border-right: 0; color: var(--muted); text-align: center; background: #fff !important; font-size: 13px; }
         .approval-table td.approval-state.error { color: var(--danger); background: #fff8f8 !important; }
-        .approval-row-actions { display: flex; gap: 8px; }
-        .approval-decline-btn { border-color: #e4b7b7; color: var(--danger); }
-        .approval-decline-btn:hover:not(:disabled) { border-color: var(--danger); background: #fff8f8; }
-        #approval-decline-dialog { width: min(480px, calc(100vw - 32px)); }
-        #approval-decline-dialog p { margin: 0 0 12px; color: var(--muted); line-height: 1.5; }
-        #approval-decline-reason { display: block; width: 100%; min-height: 96px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; resize: vertical; }
-        .approval-phone { display: inline-flex; align-items: center; gap: 9px; padding: 5px 13px; border: 1px solid #7f8df3; border-radius: 6px; background: var(--surface); color: #5565e0; text-decoration: none; font-size: 13px; }
-        .approval-phone:hover { background: #eef1fd; }
-        .approval-phone svg { width: 15px; height: 15px; fill: currentColor; }
+        .approval-row-actions { display: inline-flex; flex-wrap: nowrap; gap: 4px; }
+        .approval-row-actions .button { min-height: 22px; padding: 2px 9px; border: 0; border-radius: 3px; font-size: 10px; font-weight: 700; line-height: 1.2; white-space: nowrap; color: #fff; background: #5b8def; }
+        .approval-row-actions .button:hover { background: #3b71df; }
+        .approval-row-actions .button.button-reverify { background: #f97316; color: #fff; }
+        .approval-row-actions .button.button-reverify:hover { background: #ea580c; }
+        .approval-phone { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border: 1px solid #cbd5e1; border-radius: 3px; background: #f8fafc; color: #2563eb; text-decoration: none; font-size: 10.5px; font-weight: 600; }
+        .approval-phone:hover { background: #eff6ff; border-color: #93c5fd; }
+        .approval-phone svg { width: 12px; height: 12px; fill: currentColor; }
+        .ceo-confirm-dialog { width: min(380px, calc(100vw - 32px)); max-width: none; padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 80px rgb(15 23 42 / 25%); }
+        .ceo-confirm-dialog::backdrop { background: rgb(15 23 42 / 48%); }
+        .ceo-confirm-dialog h2 { margin: 0 0 8px; font-size: 18px; }
+        .ceo-confirm-dialog p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+        .ceo-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+        .ceo-confirm-actions .button { min-width: 72px; }
 
         /* Dialog */
         .approval-dialog { width: min(840px, calc(100vw - 32px)); max-width: none; max-height: min(88vh, 900px); overflow: auto; padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 80px rgb(22 53 47 / 25%); }
         .approval-dialog::backdrop { background: rgb(10 25 23 / 58%); }
         .approval-dialog-header { position: sticky; top: -22px; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -22px -22px 18px; padding: 18px 22px 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
         .approval-dialog-header h2 { margin: 0; }
+        #approval-decline-dialog { width: min(480px, calc(100vw - 32px)); }
+        #approval-decline-dialog p { margin: 0 0 12px; color: var(--muted); line-height: 1.5; }
+        #approval-decline-dialog label { display: block; margin: 10px 0 6px; font-size: 13px; font-weight: 700; }
+        #approval-decline-phase { display: block; width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+        #approval-decline-reason { display: block; width: 100%; min-height: 96px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; resize: vertical; }
         /* Review modal (Account Information layout) */
         #approval-review-dialog { width: min(900px, calc(100vw - 32px)); padding: 0; border-radius: 12px; }
         #approval-review-dialog .approval-dialog-header { top: 0; margin: 0; padding: 18px 24px; }
@@ -463,8 +492,8 @@ tr:last-child td { border-bottom: 0; }
         #approval-review-content { padding: 24px 28px 28px; }
         #approval-review-dialog .approval-dialog-actions { margin: 0; padding: 16px 24px; }
         #approval-approve { border-color: #2f8f0a; background: #2f8f0a; color: #fff; font-weight: 700; }
-        #approval-decline { border-color: #fde8ea; background: #fde8ea; color: #e5566b; font-weight: 600; }
-        #approval-decline:hover:not(:disabled) { border-color: #f6c3ca; background: #fbd5da; }
+        #approval-decline, #approval-final-decline { border-color: #fde8ea; background: #fde8ea; color: #e5566b; font-weight: 600; }
+        #approval-decline:hover:not(:disabled), #approval-final-decline:hover:not(:disabled) { border-color: #f6c3ca; background: #fbd5da; }
         #approval-approve:hover:not(:disabled) { border-color: #277a08; background: #277a08; }
         .approval-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 8), auto); gap: 10px 36px; margin: 0; }
         .approval-details div { display: grid; grid-template-columns: 140px minmax(0, 1fr); align-items: center; gap: 12px; padding: 0; border: 0; }
@@ -516,74 +545,101 @@ tr:last-child td { border-bottom: 0; }
             .approval-details div { grid-template-columns: 1fr; gap: 4px; }
             .account-area { gap: 8px; font-size: 12px; }
         }
+        .welcome-row h1 { font-size: 17px; letter-spacing: -.02em; text-transform: uppercase; }
+        .welcome-row h1::first-letter { font-size: 1.15em; }
     </style>
 </head>
 <body>
 <div class="shell">
-    <header class="topbar">
-        <a class="brand" href="dashboard">
-            <span class="brand-mark">IBS</span>
-            <span>IBS-RIDES<small>Administration portal</small></span>
-        </a>
-        <div class="account-area">
-            <span id="approval-user">Loading account…</span>
-            <span class="badge">NAV</span>
-            <button class="button button-quiet" id="approval-sign-out" type="button">Sign out</button>
-        </div>
-    </header>
+    @include('Header.header', [
+        'brandHref' => 'dashboard',
+        'userElementId' => 'approval-user',
+        'roleBadge' => 'NAV',
+        'signOutId' => 'approval-sign-out',
+    ])
 
     <main id="workspace">
         <section class="welcome-row">
-            <div class="approval-heading">
-                <div>
-                    <p class="eyebrow">NAV portal · Rider onboarding</p>
-                    <h1>For-Approval</h1>
-                </div>
+            <div>
+                <p class="eyebrow">NAV portal</p>
+                <h1>For-Approval</h1>
             </div>
         </section>
-        <nav class="navigation" aria-label="NAV dashboard sections">
-            <a class="button button-quiet approval-nav-link" href="dashboard">Dashboard</a>
-            <a class="button button-quiet approval-nav-link" href="For-Approval" aria-current="page">For-Approval</a>
-        </nav>
+        @include('Sidebar.sidebar', [
+            'navAriaLabel' => 'NAV dashboard sections',
+            'activeNav' => 'for-approval',
+            'navItems' => [
+                ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => 'dashboard'],
+                ['key' => 'for-approval', 'label' => 'For-Approval', 'href' => 'For-Approval'],
+            ],
+        ])
         <section class="module-content" aria-live="polite">
+            <div class="approval-card-head">
+                <h2 id="approval-list-title">Rider applications awaiting NAV approval</h2>
+                <p class="muted">Only applications within your authorized organizational scope are shown.</p>
+            </div>
             <section class="card" aria-labelledby="approval-list-title">
-                <div class="approval-card-head">
-                    <h2 id="approval-list-title">Rider applications awaiting NAV approval</h2>
-                    <p class="muted">Only applications within your authorized organizational scope are shown.</p>
-                </div>
-
-                <div class="approval-toolbar">
-                    <div class="approval-tiles">
-                        <button class="approval-tile verify" id="approval-tile-pending" type="button" aria-pressed="true">
-                            <strong id="approval-count">—</strong>
-                            <span>Needs Verify</span>
-                        </button>
-                        <button class="approval-tile decline" id="approval-tile-declined" type="button" aria-pressed="false">
-                            <strong id="approval-declined">—</strong>
-                            <span>Initial Decline</span>
-                        </button>
+                <div class="account-grid">
+                    <div class="approval-toolbar">
+                        <div class="approval-tiles">
+                            <div class="approval-tile verify">
+                                <strong id="approval-count">—</strong>
+                                <span>Needs Verify</span>
+                            </div>
+                            <div class="approval-tile decline">
+                                <strong id="approval-declined">—</strong>
+                                <span>Initial Decline</span>
+                            </div>
+                        </div>
+                        <div class="approval-filters">
+                            <label>
+                                Show
+                                <select id="approval-page-size" aria-label="Entries per page">
+                                    <option value="10">10</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100" selected>100</option>
+                                </select>
+                                <span>entries</span>
+                            </label>
+                            <select id="approval-region" aria-label="Filter by region">
+                                <option value="">All Regions</option>
+                            </select>
+                        </div>
                     </div>
-                    <div class="approval-filters">
-                        <select id="approval-region" aria-label="Filter by region">
-                            <option value="">All Regions</option>
-                        </select>
-                        <button class="button button-soft" id="approval-refresh" type="button">Refresh list</button>
-                    </div>
-                </div>
 
-                <p class="approval-entries" id="approval-entries" aria-live="polite">Loading…</p>
-                <div class="approval-table-wrap">
-                    <table class="approval-table">
-                        <thead><tr id="approval-head"></tr></thead>
-                        <tbody id="approval-list" aria-busy="true">
-                            <tr><td class="approval-state" colspan="10">Loading pending Rider applications…</td></tr>
-                        </tbody>
-                    </table>
+                    <div class="approval-table-wrap">
+                        <table class="approval-table">
+                            <thead><tr id="approval-head"></tr></thead>
+                            <tbody id="approval-list" aria-busy="true">
+                                <tr><td class="approval-state" colspan="9">Loading pending Rider applications…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="account-grid-footer">
+                        <p class="account-grid-count" id="approval-entries" aria-live="polite">Loading…</p>
+                        <div class="account-pagination">
+                            <button class="button button-quiet account-page-button" id="approval-prev" type="button" disabled>Previous</button>
+                            <span class="account-grid-count" id="approval-page-label">Page 1 of 1</span>
+                            <button class="button button-quiet account-page-button" id="approval-next" type="button" disabled>Next</button>
+                        </div>
+                    </div>
                 </div>
             </section>
         </section>
     </main>
 </div>
+@include('Drawer.drawer', [
+    'drawerId' => 'nav-profile-drawer',
+    'drawerTitle' => 'Account Profile',
+    'drawerRole' => 'NAV',
+    'drawerAvatarInitial' => 'N',
+    'drawerItems' => [
+        ['label' => 'Dashboard', 'href' => 'dashboard'],
+        ['label' => 'For-Approval', 'href' => 'For-Approval'],
+    ],
+])
 
 <dialog class="approval-dialog" id="approval-review-dialog" aria-labelledby="approval-review-title">
     <div class="approval-dialog-header">
@@ -594,6 +650,7 @@ tr:last-child td { border-bottom: 0; }
     <div class="approval-dialog-actions">
         <button class="button button-primary" id="approval-approve" type="button">Update &amp; Approve</button>
         <button class="button button-quiet" id="approval-decline" type="button">Initial Decline</button>
+        <button class="button button-quiet" id="approval-final-decline" type="button" hidden>Decline</button>
     </div>
 </dialog>
 <dialog class="approval-dialog" id="approval-decline-dialog" aria-labelledby="approval-decline-title">
@@ -602,6 +659,12 @@ tr:last-child td { border-bottom: 0; }
         <button class="button button-quiet" id="approval-close-decline" type="button">Close</button>
     </div>
     <p id="approval-decline-summary"></p>
+    <label for="approval-decline-phase" class="muted">Phase to resubmit</label>
+    <select id="approval-decline-phase" required>
+        <option value="personal">Phase 1 · Personal information</option>
+        <option value="vehicle">Phase 2 · Vehicle details</option>
+        <option value="services_photos">Phase 3 · Services &amp; photos</option>
+    </select>
     <label for="approval-decline-reason" class="muted">Reason (optional)</label>
     <textarea id="approval-decline-reason" maxlength="500" placeholder="Tell the applicant why this application received an initial decline"></textarea>
     <div class="approval-dialog-actions">
@@ -623,6 +686,7 @@ tr:last-child td { border-bottom: 0; }
     </div>
 </dialog>
 <div class="approval-toast" id="approval-toast" role="status" hidden></div>
+<script src="{{ $assetPrefix }}vendor/sweetalert2.all.min.js"></script>
 
 <script nonce="{{ request()->attributes->get('cspNonce') }}">
 (() => {
@@ -640,29 +704,42 @@ tr:last-child td { border-bottom: 0; }
     const declined = document.getElementById('approval-declined');
     const entries = document.getElementById('approval-entries');
     const regionSelect = document.getElementById('approval-region');
-    const refreshButton = document.getElementById('approval-refresh');
     const reviewDialog = document.getElementById('approval-review-dialog');
     const reviewContent = document.getElementById('approval-review-content');
     const approveButton = document.getElementById('approval-approve');
     const declineButton = document.getElementById('approval-decline');
+    const finalDeclineButton = document.getElementById('approval-final-decline');
     const declineDialog = document.getElementById('approval-decline-dialog');
+    const declinePhase = document.getElementById('approval-decline-phase');
     const declineReason = document.getElementById('approval-decline-reason');
     const declineSummary = document.getElementById('approval-decline-summary');
     const confirmDeclineButton = document.getElementById('approval-confirm-decline');
-    const tilePending = document.getElementById('approval-tile-pending');
-    const tileDeclined = document.getElementById('approval-tile-declined');
-    const listTitle = document.getElementById('approval-list-title');
     const toast = document.getElementById('approval-toast');
+    const pageSizeSelect = document.getElementById('approval-page-size');
+    const prevButton = document.getElementById('approval-prev');
+    const nextButton = document.getElementById('approval-next');
+    const pageLabel = document.getElementById('approval-page-label');
     const phoneIcon = 'M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.58a1 1 0 0 1-.25 1z';
     let pending = [];
     let declinedList = [];
-    let view = 'pending';
     let activeApplication = null;
     let decliningApplication = null;
     let sort = {key: 0, dir: 'desc'};
+    let page = 1;
+    let pageSize = 100;
     let toastTimer;
 
     function showMessage(message, isError = false) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                target: document.querySelector('dialog[open]') || document.body,
+                icon: isError ? 'error' : 'success',
+                title: isError ? 'Error' : 'Success',
+                text: String(message || ''),
+                confirmButtonColor: '#1d4ed8',
+            });
+            return;
+        }
         toast.textContent = message;
         toast.classList.toggle('error', isError);
         toast.hidden = false;
@@ -749,10 +826,10 @@ tr:last-child td { border-bottom: 0; }
         {label: 'Vehicle', sortValue: (a) => vehicleText(a).toLowerCase(), cell: vehicleText},
         {label: 'Plate No.', sortValue: (a) => String(a.plate_number || '').toLowerCase(), cell: (a) => a.plate_number},
         {label: 'Contact No.', sortValue: (a) => String(phoneOf(a)), cell: (a) => phoneButton(phoneOf(a))},
-        {label: 'Email', sortValue: (a) => String(a.email || '').toLowerCase(), cell: (a) => a.email},
         {label: 'Action', nosort: true, cell: (a) => {
             const actions = node('div', undefined, 'approval-row-actions');
-            const review = node('button', 'Verify', 'button button-primary');
+            const declinedRow = isDeclined(a);
+            const review = node('button', declinedRow ? 'Reverify' : 'Verify', declinedRow ? 'button button-reverify' : 'button button-primary');
             review.type = 'button';
             review.addEventListener('click', () => showApplication(a));
             actions.append(review);
@@ -801,7 +878,7 @@ tr:last-child td { border-bottom: 0; }
 
     function renderRows() {
         const region = regionSelect.value;
-        const source = view === 'declined' ? declinedList : pending;
+        const source = [...pending, ...declinedList];
         const rows = source.filter((application) => !region || regionOf(application) === region);
         const column = columns[sort.key];
         const direction = sort.dir === 'asc' ? 1 : -1;
@@ -812,12 +889,24 @@ tr:last-child td { border-bottom: 0; }
         });
         updateSortIndicators();
 
-        if (!rows.length) {
-            list.replaceChildren(messageRow(view === 'declined' ? 'No initially declined Rider applications.' : 'No Rider applications are awaiting approval.', 'approval-empty'));
-            entries.textContent = 'Showing 0 to 0 of 0 entries';
+        const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+        page = Math.min(page, pageCount);
+        const first = (page - 1) * pageSize;
+        const visible = rows.slice(first, first + pageSize);
+
+        prevButton.disabled = page <= 1;
+        nextButton.disabled = page >= pageCount;
+        pageLabel.textContent = `Page ${page} of ${pageCount}`;
+
+        if (!visible.length) {
+            list.replaceChildren(messageRow(
+                'No Rider applications are awaiting approval.',
+                'approval-empty',
+            ));
+            entries.textContent = `0–0 of 0 applications${source.length ? ` (filtered from ${source.length})` : ''}`;
             return;
         }
-        list.replaceChildren(...rows.map((application) => {
+        list.replaceChildren(...visible.map((application) => {
             const row = document.createElement('tr');
             columns.forEach((definition) => {
                 const cell = document.createElement('td');
@@ -834,7 +923,9 @@ tr:last-child td { border-bottom: 0; }
             });
             return row;
         }));
-        entries.textContent = `Showing 1 to ${rows.length} of ${rows.length} entries`;
+        const start = first + 1;
+        const end = Math.min(first + pageSize, rows.length);
+        entries.textContent = `${start}–${end} of ${rows.length} applications${rows.length !== source.length ? ` (filtered from ${source.length})` : ''}`;
     }
 
     function renderApplications(applications) {
@@ -852,30 +943,26 @@ tr:last-child td { border-bottom: 0; }
         renderRows();
     }
 
-    function setView(next) {
-        view = next;
-        tilePending.setAttribute('aria-pressed', String(next === 'pending'));
-        tileDeclined.setAttribute('aria-pressed', String(next === 'declined'));
-        listTitle.textContent = next === 'declined'
-            ? 'Initially Declined Rider applications'
-            : 'Rider applications awaiting NAV approval';
-        renderRows();
-    }
-
     /* ---------- Initial decline (table action only) ---------- */
     function openDecline(application) {
         decliningApplication = application;
-        declineSummary.textContent = `You are about to mark ${fullName(application)}'s Rider application (${application.email}) as an initial decline. They may submit a new application.`;
+        declineSummary.textContent = `You are about to mark ${fullName(application)}'s Rider application (${application.email}) as an initial decline. Choose which registration phase they need to resubmit.`;
+        declinePhase.value = ['personal', 'vehicle', 'services_photos'].includes(application.resubmit_phase)
+            ? application.resubmit_phase
+            : 'personal';
         declineReason.value = '';
         declineDialog.showModal();
-        declineReason.focus();
+        declinePhase.focus();
     }
 
     async function confirmDecline() {
         if (!decliningApplication) return;
         confirmDeclineButton.disabled = true;
         try {
-            const body = {user_id: Number(decliningApplication.user_id)};
+            const body = {
+                user_id: Number(decliningApplication.user_id),
+                resubmit_phase: declinePhase.value,
+            };
             const reason = declineReason.value.trim();
             if (reason) body.reason = reason;
             await request('admin/rider-applications/decline.php', {method: 'POST', body});
@@ -883,7 +970,7 @@ tr:last-child td { border-bottom: 0; }
             decliningApplication = null;
             if (reviewDialog.open) reviewDialog.close();
             activeApplication = null;
-            showMessage('Initial decline recorded. The Commuter may submit a new Rider application.');
+            showMessage('Initial decline recorded. The Commuter will be directed to resubmit the selected phase.');
             await loadApplications();
         } catch (error) {
             showMessage(error.message, true);
@@ -1287,19 +1374,19 @@ tr:last-child td { border-bottom: 0; }
     function showApplication(application) {
         releasePhotos();
         activeApplication = application;
-        const isPending = application.status === 'Pending';
-        approveButton.hidden = !isPending;
-        declineButton.hidden = !isPending;
+        const canVerify = application.status === 'Pending' || isDeclined(application);
+        approveButton.hidden = !canVerify;
+        declineButton.hidden = application.status !== 'Pending';
+        finalDeclineButton.hidden = !isDeclined(application);
         reviewContent.replaceChildren(
             applicationPhotos(application),
-            detailsGrid(application, isPending),
+            detailsGrid(application, canVerify),
         );
         updateApproveLabel();
         reviewDialog.showModal();
     }
 
     async function loadApplications() {
-        refreshButton.disabled = true;
         list.setAttribute('aria-busy', 'true');
         entries.textContent = 'Loading…';
         list.replaceChildren(messageRow('Loading pending Rider applications…', 'approval-state'));
@@ -1317,7 +1404,6 @@ tr:last-child td { border-bottom: 0; }
             showMessage(error.message, true);
         } finally {
             list.setAttribute('aria-busy', 'false');
-            refreshButton.disabled = false;
         }
     }
 
@@ -1360,7 +1446,19 @@ tr:last-child td { border-bottom: 0; }
     }
 
     renderHead();
-    regionSelect.addEventListener('change', renderRows);
+    regionSelect.addEventListener('change', () => { page = 1; renderRows(); });
+    pageSizeSelect.addEventListener('change', () => {
+        pageSize = Number(pageSizeSelect.value) || 100;
+        page = 1;
+        renderRows();
+    });
+    prevButton.addEventListener('click', () => {
+        if (page > 1) { page--; renderRows(); }
+    });
+    nextButton.addEventListener('click', () => {
+        page++;
+        renderRows();
+    });
     reviewDialog.addEventListener('close', releasePhotos);
 
     /* Click on the dimmed area outside the review modal closes it.
@@ -1377,7 +1475,46 @@ tr:last-child td { border-bottom: 0; }
         backdropPress = false;
     });
     document.getElementById('approval-close-review').addEventListener('click', () => reviewDialog.close());
+    async function confirmSignOut() {
+        const confirmDialog = document.createElement('dialog');
+        confirmDialog.className = 'ceo-confirm-dialog';
+        confirmDialog.setAttribute('aria-labelledby', 'approval-sign-out-title');
+        const title = document.createElement('h2');
+        title.id = 'approval-sign-out-title';
+        title.textContent = 'Sign out?';
+        const message = document.createElement('p');
+        message.textContent = 'Are you sure you want to sign out?';
+        const actions = document.createElement('div');
+        actions.className = 'ceo-confirm-actions';
+        const noButton = document.createElement('button');
+        noButton.type = 'button';
+        noButton.className = 'button button-quiet';
+        noButton.textContent = 'No';
+        const yesButton = document.createElement('button');
+        yesButton.type = 'button';
+        yesButton.className = 'button button-primary';
+        yesButton.textContent = 'Yes';
+        actions.append(noButton, yesButton);
+        confirmDialog.append(title, message, actions);
+        document.body.append(confirmDialog);
+        return new Promise((resolve) => {
+            let finished = false;
+            const finish = (confirmed) => {
+                if (finished) return;
+                finished = true;
+                confirmDialog.close();
+                confirmDialog.remove();
+                resolve(confirmed);
+            };
+            noButton.addEventListener('click', () => finish(false));
+            yesButton.addEventListener('click', () => finish(true));
+            confirmDialog.addEventListener('cancel', (event) => { event.preventDefault(); finish(false); });
+            confirmDialog.addEventListener('click', (event) => { if (event.target === confirmDialog) finish(false); });
+            confirmDialog.showModal();
+        });
+    }
     document.getElementById('approval-sign-out').addEventListener('click', async () => {
+        if (!await confirmSignOut()) return;
         try {
             await request('auth/logout.php', {method: 'POST'});
         } finally {
@@ -1385,14 +1522,45 @@ tr:last-child td { border-bottom: 0; }
             window.location.assign(adminRoot);
         }
     });
-    refreshButton.addEventListener('click', loadApplications);
-    tilePending.addEventListener('click', () => setView('pending'));
-    tileDeclined.addEventListener('click', () => setView('declined'));
     confirmDeclineButton.addEventListener('click', confirmDecline);
     document.getElementById('approval-close-decline').addEventListener('click', () => declineDialog.close());
     document.getElementById('approval-cancel-decline').addEventListener('click', () => declineDialog.close());
+    async function finalDeclineApplication() {
+        if (!activeApplication || !isDeclined(activeApplication)) return;
+        const applicant = fullName(activeApplication) || activeApplication.email || 'this applicant';
+        if (typeof Swal !== 'undefined') {
+            const choice = await Swal.fire({
+                target: reviewDialog,
+                title: 'Decline Rider application?',
+                text: `${applicant}'s application was already initially declined. Declining it now will clear the application so the commuter must fill up from the start again.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Decline',
+                confirmButtonColor: '#e5566b',
+                cancelButtonText: 'Cancel',
+            });
+            if (!choice.isConfirmed) return;
+        }
+        finalDeclineButton.disabled = true;
+        try {
+            await request('admin/rider-applications/decline.php', {
+                method: 'POST',
+                body: {user_id: Number(activeApplication.user_id), final_decline: true},
+            });
+            reviewDialog.close();
+            activeApplication = null;
+            showMessage('Application declined. The Commuter will need to fill up the Rider registration from the start.');
+            await loadApplications();
+        } catch (error) {
+            showMessage(error.message, true);
+        } finally {
+            finalDeclineButton.disabled = false;
+        }
+    }
+
     approveButton.addEventListener('click', approveApplication);
     declineButton.addEventListener('click', () => { if (activeApplication) openDecline(activeApplication); });
+    finalDeclineButton.addEventListener('click', finalDeclineApplication);
 
     if (!token) {
         window.location.replace(adminRoot);

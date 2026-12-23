@@ -12,7 +12,7 @@ class CeoProfileController extends Controller
     private function requireCeoActor(Request $request): object
     {
         $actor = $request->attributes->get('topup.actor');
-        if ($actor === null || $actor->role !== 'CEO') {
+        if ($actor === null || ! in_array($actor->role, ['CEO', 'NAV'], true)) {
             return response()->json(['message' => 'You are not authorized to perform this action.'], 403);
         }
 

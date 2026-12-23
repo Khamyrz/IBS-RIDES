@@ -23,6 +23,7 @@ class ApiGatewayController extends Controller
 
             $publicRoutes = [
                 'auth/login.php' => ['POST', 'api_login'],
+                'auth/ac-login.php' => ['POST', 'api_ac_login'],
                 'auth/admin-registration-status.php' => ['GET', 'api_admin_registration_status'],
                 'auth/register-admin.php' => ['POST', 'api_register_admin'],
             ];

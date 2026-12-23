@@ -295,6 +295,288 @@ function api_login(): never
     ]);
 }
 
+function api_ibs_apps_request(string $method, string $url, array $headers = [], ?array $jsonBody = null): array
+{
+    $ch = curl_init($url);
+    if ($ch === false) {
+        api_error('Could not connect to ibs-apps.com.', 502);
+    }
+    $headerLines = array_merge(['Accept: application/json'], $headers);
+    $options = [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_TIMEOUT => 12,
+        CURLOPT_CONNECTTIMEOUT => 6,
+        CURLOPT_CUSTOMREQUEST => $method,
+    ];
+    if ($jsonBody !== null) {
+        $headerLines[] = 'Content-Type: application/json';
+        $options[CURLOPT_POSTFIELDS] = json_encode($jsonBody, JSON_THROW_ON_ERROR);
+    }
+    $options[CURLOPT_HTTPHEADER] = $headerLines;
+    curl_setopt_array($ch, $options);
+    $raw = curl_exec($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlError = curl_error($ch);
+    curl_close($ch);
+    if ($raw === false) {
+        api_error('Could not reach ibs-apps.com: ' . ($curlError ?: 'connection failed'), 502);
+    }
+    $decoded = json_decode((string) $raw, true);
+    return [$status, is_array($decoded) ? $decoded : []];
+}
+
+function api_ac_login(): never
+{
+    api_method('POST');
+    $input = api_input();
+    $portalRole = $input['portal_role'] ?? 'CLB';
+    if (!is_string($portalRole) || !in_array($portalRole, ['CLB', 'CLP'], true)) {
+        $portalRole = 'CLB';
+    }
+
+    $sanctumToken = trim((string) ($input['sanctum_token'] ?? ''));
+    $identifier = trim((string) ($input['email'] ?? $input['username'] ?? $input['identifier'] ?? ''));
+    $password = (string) ($input['password'] ?? '');
+    if ($sanctumToken === '' && ($identifier === '' || $password === '')) {
+        api_error('Enter your ibs-apps.com email/username and password, or provide a Sanctum token.', 422);
+    }
+
+    $baseUrl = rtrim((string) (env('IBS_APPS_BASE_URL') ?: 'https://ibs-apps.com'), '/');
+    $remoteUser = null;
+    $remoteToken = $sanctumToken;
+
+    if ($remoteToken === '') {
+        $loginPayload = [
+            'username' => $identifier,
+            'password' => $password,
+        ];
+        [$loginStatus, $loginData] = api_ibs_apps_request(
+            'POST',
+            $baseUrl . '/api/v2/mobile/login',
+            [],
+            $loginPayload
+        );
+        if ($loginStatus === 401 || $loginStatus === 422) {
+            $msg = is_string($loginData['message'] ?? null) ? $loginData['message'] : 'Invalid ibs-apps.com credentials.';
+            api_error($msg, 401);
+        }
+        if ($loginStatus === 403) {
+            api_error('ibs-apps.com blocked the request (403). Ensure Cloudflare allows /api/v2/* requests.', 502);
+        }
+        if ($loginStatus < 200 || $loginStatus >= 300) {
+            $msg = is_string($loginData['message'] ?? null) ? $loginData['message'] : "ibs-apps.com sign-in failed ({$loginStatus}).";
+            api_error($msg, 502);
+        }
+        $remoteToken = (string) ($loginData['access_token']
+            ?? $loginData['token']
+            ?? ($loginData['data']['access_token'] ?? ''));
+    }
+
+    if ($remoteUser === null && $remoteToken !== '') {
+        [$userStatus, $userData] = api_ibs_apps_request(
+            'GET',
+            $baseUrl . '/api/v2/mobile/customer',
+            ['Authorization: Bearer ' . $remoteToken]
+        );
+        if ($userStatus === 401 || $userStatus === 403) {
+            api_error('The ibs-apps.com Sanctum token is invalid, expired, or blocked.', 401);
+        }
+        if ($userStatus < 200 || $userStatus >= 300) {
+            api_error("Could not fetch customer details from ibs-apps.com ({$userStatus}).", 502);
+        }
+        $remoteUser = isset($userData['customer']) && is_array($userData['customer'])
+            ? $userData['customer']
+            : (isset($userData['user']) && is_array($userData['user']) ? $userData['user'] : $userData);
+    }
+
+    if (!is_array($remoteUser) || empty($remoteUser)) {
+        api_error('ibs-apps.com did not return account details.', 502);
+    }
+
+    $fullName = trim((string) ($remoteUser['name'] ?? ''));
+    $firstName = trim((string) ($remoteUser['first_name'] ?? ''));
+    $lastName = trim((string) ($remoteUser['last_name'] ?? ''));
+    if ($firstName === '' && $fullName !== '') {
+        $parts = preg_split('/\s+/', $fullName) ?: [];
+        $firstName = (string) ($parts[0] ?? 'User');
+        if ($lastName === '') {
+            $lastName = count($parts) > 1 ? implode(' ', array_slice($parts, 1)) : 'Account';
+        }
+    }
+    if ($firstName === '') {
+        $firstName = 'A&C';
+    }
+    if ($lastName === '') {
+        $lastName = 'User';
+    }
+    $firstName = substr($firstName, 0, 80);
+    $lastName = substr($lastName, 0, 80);
+
+    $rawEmail = strtolower(trim((string) ($remoteUser['email'] ?? '')));
+    if ($rawEmail === '' && str_contains($identifier, '@')) {
+        $rawEmail = strtolower($identifier);
+    }
+    $rawUsername = trim((string) ($remoteUser['username'] ?? ''));
+    if ($rawUsername === '' && $rawEmail !== '') {
+        $rawUsername = strstr($rawEmail, '@', true) ?: '';
+    }
+    if ($rawUsername === '' && $identifier !== '') {
+        $rawUsername = str_contains($identifier, '@') ? (strstr($identifier, '@', true) ?: '') : $identifier;
+    }
+    $cleanUsername = preg_replace('/[^A-Za-z0-9._-]/', '', $rawUsername) ?: 'acuser';
+    if (!preg_match('/^[A-Za-z]/', $cleanUsername)) {
+        $cleanUsername = 'u' . $cleanUsername;
+    }
+    $cleanUsername = substr($cleanUsername, 0, 28);
+    if (strlen($cleanUsername) < 3) {
+        $cleanUsername = str_pad($cleanUsername, 3, '0');
+    }
+    $email = $rawEmail !== '' ? $rawEmail : ($cleanUsername . '@users.ibs-apps.com');
+    $phone = trim((string) ($remoteUser['phone'] ?? '')) ?: null;
+
+    $db = database();
+    $lookup = $db->prepare(
+        "SELECT u.id, u.role_id, r.name AS role, u.username, u.email, u.first_name, u.middle_name, u.last_name,
+                u.birthdate, u.address, u.phone, u.photo_path, u.status, u.login_pin, u.debit_pin,
+                rp.approved_at AS rider_approved_at,
+                cp.user_id AS commuter_profile_id
+         FROM users u
+         JOIN roles r ON r.id = u.role_id
+         LEFT JOIN rider_profiles rp ON rp.user_id = u.id
+         LEFT JOIN commuter_profiles cp ON cp.user_id = u.id
+         WHERE u.email = ? OR (u.username IS NOT NULL AND u.username = ?)
+         LIMIT 1"
+    );
+    $lookup->execute([$email, $cleanUsername]);
+    $user = $lookup->fetch();
+
+    $createdCredentials = null;
+    if (!$user) {
+        $roleQuery = $db->prepare('SELECT id FROM roles WHERE name = ? LIMIT 1');
+        $roleQuery->execute(['CLB']);
+        $clbRoleId = $roleQuery->fetchColumn();
+        if (!$clbRoleId) {
+            throw new RuntimeException('Configured CLB role is missing from the database.');
+        }
+
+        $candidateUsername = $cleanUsername;
+        $suffix = 1;
+        while (true) {
+            $checkUser = $db->prepare('SELECT 1 FROM users WHERE username = ? LIMIT 1');
+            $checkUser->execute([$candidateUsername]);
+            if (!$checkUser->fetchColumn()) {
+                break;
+            }
+            $suffix++;
+            $candidateUsername = substr($cleanUsername, 0, 26) . $suffix;
+        }
+
+        $loginPin = api_generate_pin();
+        $debitPin = api_generate_pin();
+        $randomPassword = bin2hex(random_bytes(16));
+
+        $db->beginTransaction();
+        try {
+            $insert = $db->prepare(
+                'INSERT INTO users
+                   (role_id, username, email, phone, password_hash,
+                    login_pin_hash, debit_pin_hash, login_pin, debit_pin,
+                    first_name, last_name, status, email_verified_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())'
+            );
+            $insert->execute([
+                $clbRoleId,
+                $candidateUsername,
+                $email,
+                $phone,
+                password_hash($randomPassword, PASSWORD_DEFAULT),
+                password_hash($loginPin, PASSWORD_DEFAULT),
+                password_hash($debitPin, PASSWORD_DEFAULT),
+                $loginPin,
+                $debitPin,
+                $firstName,
+                $lastName,
+                'Active',
+            ]);
+            $userId = (int) $db->lastInsertId();
+            $db->prepare('INSERT INTO commuter_profiles (user_id) VALUES (?)')->execute([$userId]);
+            $db->commit();
+        } catch (Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
+
+        $createdCredentials = [
+            'account_id' => str_pad((string) $userId, 4, '0', STR_PAD_LEFT),
+            'login_pin' => $loginPin,
+            'debit_pin' => $debitPin,
+        ];
+        $lookup->execute([$email, $candidateUsername]);
+        $user = $lookup->fetch();
+    } else {
+        if ($user['status'] !== 'Active') {
+            api_error($user['status'] === 'Pending' ? 'This account is waiting for NAV approval.' : 'This account is not active.', 403);
+        }
+        $updates = [];
+        $params = [];
+        if ($firstName !== '' && $user['first_name'] !== $firstName) {
+            $updates[] = 'first_name = ?';
+            $params[] = $firstName;
+            $user['first_name'] = $firstName;
+        }
+        if ($lastName !== '' && $user['last_name'] !== $lastName) {
+            $updates[] = 'last_name = ?';
+            $params[] = $lastName;
+            $user['last_name'] = $lastName;
+        }
+        if (empty($user['login_pin']) || empty($user['debit_pin'])) {
+            $loginPin = !empty($user['login_pin']) ? (string) $user['login_pin'] : api_generate_pin();
+            $debitPin = !empty($user['debit_pin']) ? (string) $user['debit_pin'] : api_generate_pin();
+            $updates[] = 'login_pin = ?';
+            $params[] = $loginPin;
+            $updates[] = 'login_pin_hash = ?';
+            $params[] = password_hash($loginPin, PASSWORD_DEFAULT);
+            $updates[] = 'debit_pin = ?';
+            $params[] = $debitPin;
+            $updates[] = 'debit_pin_hash = ?';
+            $params[] = password_hash($debitPin, PASSWORD_DEFAULT);
+            $createdCredentials = [
+                'account_id' => str_pad((string) (int) $user['id'], 4, '0', STR_PAD_LEFT),
+                'login_pin' => $loginPin,
+                'debit_pin' => $debitPin,
+            ];
+        }
+        if ($updates) {
+            $params[] = (int) $user['id'];
+            $db->prepare('UPDATE users SET ' . implode(', ', $updates) . ' WHERE id = ?')->execute($params);
+        }
+    }
+
+    if ($portalRole === 'CLP' && $user['rider_approved_at'] === null) {
+        api_error('This Rider account is waiting for NAV approval.', 403);
+    }
+    if ($portalRole === 'CLB' && $user['role'] !== 'CLB' && $user['commuter_profile_id'] === null) {
+        api_error('This account does not have a Commuter dashboard.', 403);
+    }
+
+    $token = bin2hex(random_bytes(32));
+    $expiry = gmdate('Y-m-d H:i:s', time() + API_SESSION_HOURS * 3600);
+    $db->prepare('INSERT INTO auth_sessions (user_id, active_role, token_hash, expires_at) VALUES (?, ?, ?, ?)')
+        ->execute([(int) $user['id'], $portalRole, hash('sha256', $token), $expiry]);
+    $user['role'] = $portalRole;
+
+    api_response([
+        'token' => $token,
+        'expires_at' => $expiry,
+        'user' => api_public_user($user),
+        'created_credentials' => $createdCredentials,
+        'ac_token' => $remoteToken !== '' ? $remoteToken : null,
+    ]);
+}
+
 function api_logout(?array $actor = null): never
 {
     api_method('POST');
@@ -386,7 +668,7 @@ function api_get_rider_registration(array $actor): never
         api_error('Only a Commuter account can view this Rider application.', 403);
     }
     $query = database()->prepare(
-        'SELECT status, application_address, application_age, application_phone, vehicle_type,
+        'SELECT status, resubmit_phase, decline_reason, application_address, application_age, application_phone, vehicle_type,
                 vehicle_make, vehicle_model, year_model,
                 plate_number, registration_valid_until, drivers_license_number,
                 drivers_license_valid_until, franchise_number, franchise_valid_until,
@@ -418,10 +700,12 @@ function api_submit_rider_registration(array $actor): never
         api_error('Application age must be between 18 and 100.');
     }
     $existing = database()->prepare(
-        'SELECT status FROM rider_registration_applications WHERE user_id = ? LIMIT 1'
+        'SELECT status, photo_front_path, photo_left_path, photo_right_path, photo_back_path
+         FROM rider_registration_applications WHERE user_id = ? LIMIT 1'
     );
     $existing->execute([(int) $actor['id']]);
-    $existingStatus = $existing->fetchColumn();
+    $existingRow = $existing->fetch() ?: null;
+    $existingStatus = $existingRow ? $existingRow['status'] : false;
     if ($existingStatus === 'Pending') {
         api_error('Your Rider application is already awaiting NAV review.', 409);
     }
@@ -496,8 +780,13 @@ function api_submit_rider_registration(array $actor): never
     ];
     $photos = [];
     foreach ($photoFields as $field => $label) {
+        $rawPhoto = $input[$field] ?? null;
+        if (($rawPhoto === null || $rawPhoto === '') && $existingStatus === 'Rejected' && !empty($existingRow["photo_{$label}_path"])) {
+            $photos[$label] = null;
+            continue;
+        }
         $photo = api_decode_profile_photo(
-            $input[$field] ?? null,
+            $rawPhoto,
             'Vehicle ' . $label . ' photo',
             3 * 1024 * 1024
         );
@@ -515,12 +804,19 @@ function api_submit_rider_registration(array $actor): never
     $db = database();
     try {
         foreach ($photos as $label => $photo) {
+            if ($photo === null) {
+                $storedPaths[$label] = $existingRow["photo_{$label}_path"];
+                continue;
+            }
             $storedPaths[$label] = api_store_profile_photo(
                 $photo['binary'],
                 $photo['extension'],
                 'vehicles',
                 'Vehicle ' . $label . ' photo'
             );
+            if ($existingStatus === 'Rejected' && !empty($existingRow["photo_{$label}_path"])) {
+                $previousPhotoPaths[] = $existingRow["photo_{$label}_path"];
+            }
         }
         $db->beginTransaction();
         $lock = $db->prepare(
@@ -530,8 +826,10 @@ function api_submit_rider_registration(array $actor): never
         $lockedStatus = $lock->fetchColumn();
         if ($lockedStatus === 'Pending' || $lockedStatus === 'Approved') {
             $db->rollBack();
-            foreach ($storedPaths as $path) {
-                api_delete_profile_photo($path, 'vehicles');
+            foreach ($photos as $label => $photo) {
+                if ($photo !== null && isset($storedPaths[$label])) {
+                    api_delete_profile_photo($storedPaths[$label], 'vehicles');
+                }
             }
             api_error(
                 $lockedStatus === 'Pending'
@@ -539,14 +837,6 @@ function api_submit_rider_registration(array $actor): never
                     : 'Your Rider application has already been approved.',
                 409
             );
-        }
-        if ($lockedStatus === 'Rejected') {
-            $oldPhotos = $db->prepare(
-                'SELECT photo_front_path, photo_left_path, photo_right_path, photo_back_path
-                 FROM rider_registration_applications WHERE user_id = ?'
-            );
-            $oldPhotos->execute([(int) $actor['id']]);
-            $previousPhotoPaths = array_values($oldPhotos->fetch() ?: []);
         }
         $save = $db->prepare(
             "INSERT INTO rider_registration_applications
@@ -560,6 +850,8 @@ function api_submit_rider_registration(array $actor): never
                      ?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE
                status = 'Pending',
+               resubmit_phase = NULL,
+               decline_reason = NULL,
                application_address = VALUES(application_address),
                application_age = VALUES(application_age),
                application_phone = VALUES(application_phone),
@@ -1230,7 +1522,7 @@ function api_list_rider_applications(array $actor): never
     api_require_roles(['CEO', 'NAV'], $actor);
     api_require_permission($actor, 'accounts.list');
     $query = database()->query(
-        "SELECT a.user_id, a.status, a.application_address, a.application_age, a.application_phone,
+        "SELECT a.user_id, a.status, a.resubmit_phase, a.decline_reason, a.application_address, a.application_age, a.application_phone,
                 a.vehicle_type, a.vehicle_make, a.vehicle_model,
                 a.year_model, a.plate_number, a.registration_valid_until,
                 a.drivers_license_number, a.drivers_license_valid_until,
@@ -1261,6 +1553,26 @@ function api_list_rider_applications(array $actor): never
     api_response(['applications' => $applications]);
 }
 
+function api_rider_application_in_scope(array $actor, int $userId): bool
+{
+    if (api_account_is_in_scope($actor, $userId)) {
+        return true;
+    }
+    if (($actor['role'] ?? '') !== 'NAV') {
+        return false;
+    }
+    $check = database()->prepare(
+        "SELECT 1
+         FROM rider_registration_applications a
+         JOIN users u ON u.id = a.user_id
+         JOIN roles r ON r.id = u.role_id
+         WHERE a.user_id = ? AND a.status IN ('Rejected', 'Declined') AND r.name = 'CLB'
+         LIMIT 1"
+    );
+    $check->execute([$userId]);
+    return (bool) $check->fetchColumn();
+}
+
 function api_update_rider_application(array $actor): never
 {
     api_method('POST');
@@ -1268,7 +1580,7 @@ function api_update_rider_application(array $actor): never
     api_require_permission($actor, 'accounts.status');
     $input = api_input();
     $userId = api_positive_int($input, 'user_id');
-    if (!api_account_is_in_scope($actor, $userId)) {
+    if (!api_rider_application_in_scope($actor, $userId)) {
         api_error('The Rider application is outside your organizational scope.', 403);
     }
 
@@ -1284,7 +1596,7 @@ function api_update_rider_application(array $actor): never
         );
         $query->execute([$userId]);
         $application = $query->fetch();
-        if (!$application || $application['status'] !== 'Pending') {
+        if (!$application || !in_array($application['status'], ['Pending', 'Declined', 'Rejected'], true)) {
             $db->rollBack();
             api_error('There is no pending Rider application for this account.', 409);
         }
@@ -1451,7 +1763,7 @@ function api_approve_rider_application(array $actor): never
     api_require_permission($actor, 'accounts.status');
     $input = api_input();
     $userId = api_positive_int($input, 'user_id');
-    if (!api_account_is_in_scope($actor, $userId)) {
+    if (!api_rider_application_in_scope($actor, $userId)) {
         api_error('The Rider application is outside your organizational scope.', 403);
     }
 
@@ -1467,7 +1779,7 @@ function api_approve_rider_application(array $actor): never
         );
         $query->execute([$userId]);
         $application = $query->fetch();
-        if (!$application || $application['status'] !== 'Pending') {
+        if (!$application || !in_array($application['status'], ['Pending', 'Declined', 'Rejected'], true)) {
             $db->rollBack();
             api_error('There is no pending Rider application for this account.', 409);
         }
@@ -1526,8 +1838,8 @@ function api_approve_rider_application(array $actor): never
         ]);
         $update = $db->prepare(
             "UPDATE rider_registration_applications
-             SET status = 'Approved', reviewed_by = ?, reviewed_at = UTC_TIMESTAMP()
-             WHERE user_id = ? AND status = 'Pending'"
+             SET status = 'Approved', resubmit_phase = NULL, decline_reason = NULL, reviewed_by = ?, reviewed_at = UTC_TIMESTAMP()
+             WHERE user_id = ? AND status IN ('Pending', 'Declined', 'Rejected')"
         );
         $update->execute([(int) $actor['id'], $userId]);
         if ($update->rowCount() !== 1) {
@@ -1556,16 +1868,69 @@ function api_decline_rider_application(array $actor): never
     if (!is_string($reason) || strlen($reason) > 2000) {
         api_error('The initial decline note must be 500 characters or fewer.');
     }
-    if (!api_account_is_in_scope($actor, $userId)) {
+    $finalDecline = !empty($input['final_decline']);
+    if (!api_rider_application_in_scope($actor, $userId)) {
         api_error('The Rider application is outside your organizational scope.', 403);
+    }
+
+    $trimmedReason = trim($reason);
+    if ($finalDecline) {
+        $db = database();
+        $existing = $db->prepare(
+            "SELECT photo_front_path, photo_left_path, photo_right_path, photo_back_path
+             FROM rider_registration_applications
+             WHERE user_id = ? AND status IN ('Rejected', 'Declined')
+             LIMIT 1"
+        );
+        $existing->execute([$userId]);
+        $row = $existing->fetch();
+        if (!$row) {
+            api_error('Only an initially declined Rider application can be declined here.', 409);
+        }
+        $delete = $db->prepare(
+            "DELETE FROM rider_registration_applications
+             WHERE user_id = ? AND status IN ('Rejected', 'Declined')"
+        );
+        $delete->execute([$userId]);
+        if ($delete->rowCount() !== 1) {
+            api_error('Only an initially declined Rider application can be declined here.', 409);
+        }
+        foreach ($row as $path) {
+            if (is_string($path) && $path !== '') {
+                api_delete_profile_photo($path, 'vehicles');
+            }
+        }
+        $db->prepare(
+            'INSERT INTO notifications (user_id, type, title, message) VALUES (?, ?, ?, ?)'
+        )->execute([
+            $userId,
+            'rider.application_declined',
+            'Your Application',
+            $trimmedReason !== ''
+                ? "Your Rider application was declined ($trimmedReason). Please submit a new application from the start."
+                : 'Your Rider application was declined. Please submit a new application from the start.',
+        ]);
+        api_audit(
+            $actor,
+            'rider.application_final_declined',
+            'user',
+            $userId,
+            ['reason' => $trimmedReason],
+        );
+        api_response(['user_id' => $userId, 'status' => 'Deleted']);
+    }
+
+    $resubmitPhase = $input['resubmit_phase'] ?? 'personal';
+    if (!is_string($resubmitPhase) || !in_array($resubmitPhase, ['personal', 'vehicle', 'services_photos'], true)) {
+        api_error('Choose a valid registration phase to resubmit.');
     }
 
     $update = database()->prepare(
         "UPDATE rider_registration_applications
-         SET status = 'Rejected', reviewed_by = ?, reviewed_at = UTC_TIMESTAMP()
+         SET status = 'Rejected', resubmit_phase = ?, decline_reason = ?, reviewed_by = ?, reviewed_at = UTC_TIMESTAMP()
          WHERE user_id = ? AND status = 'Pending'"
     );
-    $update->execute([(int) $actor['id'], $userId]);
+    $update->execute([$resubmitPhase, $trimmedReason !== '' ? $trimmedReason : null, (int) $actor['id'], $userId]);
     if ($update->rowCount() !== 1) {
         api_error('There is no pending Rider application for this account.', 409);
     }
@@ -1575,9 +1940,9 @@ function api_decline_rider_application(array $actor): never
         'rider.application_initially_declined',
         'user',
         $userId,
-        ['reason' => trim($reason)],
+        ['reason' => $trimmedReason, 'resubmit_phase' => $resubmitPhase],
     );
-    api_response(['user_id' => $userId, 'status' => 'Rejected']);
+    api_response(['user_id' => $userId, 'status' => 'Rejected', 'resubmit_phase' => $resubmitPhase]);
 }
 
 function api_update_account(array $actor): never

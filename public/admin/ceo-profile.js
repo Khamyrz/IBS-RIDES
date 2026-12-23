@@ -22,7 +22,9 @@
         }
     });
 
-    const userSpan = document.getElementById('ceo-user');
+    const userSpan = document.getElementById('ceo-user')
+        || document.getElementById('nav-user')
+        || document.getElementById('approval-user');
     function notifySwal(message, isError = false) {
         if (typeof window.Swal !== 'undefined') {
             window.Swal.fire({
@@ -33,7 +35,9 @@
             });
         }
     }
-    const signOutBtn = document.getElementById('ceo-sign-out');
+    const signOutBtn = document.getElementById('ceo-sign-out')
+        || document.getElementById('nav-sign-out')
+        || document.getElementById('approval-sign-out');
     const navSwitch = document.querySelector('.account-area .ceo-nav-layout-switch');
     const accountArea = userSpan ? userSpan.closest('.account-area') : null;
     if (!userSpan || !signOutBtn || !accountArea) return;
@@ -72,7 +76,7 @@
     greeting.className = 'ceo-profile-greeting';
     greeting.append('Hi, ');
     const firstNameEl = document.createElement('strong');
-    firstNameEl.textContent = 'CEO';
+    firstNameEl.textContent = roleBadge ? roleBadge.textContent.trim() : 'Account';
     greeting.append(firstNameEl);
 
     const avatarBtn = document.createElement('span');
@@ -947,8 +951,13 @@
         checkPath.setAttribute('d', 'M8.5 12.2l2.3 2.3 4.8-5');
         sealSvg.append(sealPath, checkPath);
         verifiedBadge.append(sealSvg);
-        fullNameEl.replaceChildren(document.createTextNode(clean), verifiedBadge);
         const activeUser = user || currentUser;
+        const isCeo = activeUser ? activeUser.role === 'CEO' : (roleEl.textContent.trim() === 'CEO');
+        if (isCeo) {
+            fullNameEl.replaceChildren(document.createTextNode(clean), verifiedBadge);
+        } else {
+            fullNameEl.replaceChildren(document.createTextNode(clean));
+        }
         setAvatar(avatarBtn, activeUser && activeUser.photo_path, initial);
         setAvatar(photoBox, activeUser && activeUser.photo_path, initial);
         photoUploadBtn.hidden = Boolean(activeUser && activeUser.photo_path);
@@ -956,7 +965,11 @@
         if (activeUser) {
             currentUser = activeUser;
             roleEl.textContent = activeUser.role || 'CEO';
-            emailEl.textContent = activeUser.email || '';
+            const visibleEmail = activeUser.email && !String(activeUser.email).endsWith('@users.ibs-rides.local')
+                ? activeUser.email
+                : '';
+            emailEl.textContent = visibleEmail;
+            emailEl.hidden = !visibleEmail;
             phoneEl.textContent = activeUser.phone || '';
             addressEl.textContent = activeUser.address || '';
 
