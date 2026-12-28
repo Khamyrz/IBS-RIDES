@@ -400,7 +400,7 @@ tr:last-child td { border-bottom: 0; }
         .approval-heading p { max-width: 620px; margin: 10px 0 0; color: var(--muted); line-height: 1.55; }
         .approval-count { color: var(--primary); font-weight: 800; }
         .module-content { grid-area: main; display: grid; gap: 10px; min-width: 0; padding: 12px 0 8px; }
-        .module-content > .card { padding: 18px 20px; border: 1px solid #eef2f6; border-radius: 10px; background: #fff; box-shadow: 0 4px 20px rgb(226 232 240 / 45%), 0 1px 4px rgb(241 245 249 / 80%); }
+        .module-content > .card { padding: 16px 14px; border: 1px solid #eef2f6; border-radius: 10px; background: #fff; box-shadow: 0 4px 20px rgb(226 232 240 / 45%), 0 1px 4px rgb(241 245 249 / 80%); }
         #workspace .welcome-row { margin-bottom: 0; }
         .approval-card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0 0 2px; }
         .approval-card-head h2 { margin: 0; color: #1e296b; font-size: 16px; font-weight: 800; }
@@ -439,24 +439,29 @@ tr:last-child td { border-bottom: 0; }
 
         /* Table (matches ceo/accounts.blade.php .account-table) */
         .approval-table-wrap { overflow-x: auto; margin: 0; border: 1px solid #e2e8f0; border-radius: 2px; background: #fff; }
-        .approval-table { width: 100%; min-width: 960px; border-collapse: collapse; border-spacing: 0; font-size: 11px; line-height: 1.25; font-variant-numeric: tabular-nums; background: #fff; }
-        .approval-table thead th { position: relative; padding: 6px 20px 6px 8px; border: 1px solid #e2e8f0; border-top: 0; background: #f8fafc; color: #151515; font-size: 9px; font-weight: 800; line-height: 1.2; text-align: center; vertical-align: middle; text-transform: uppercase; white-space: nowrap; cursor: pointer; user-select: none; }
+        .approval-table { width: 100%; min-width: 0; border-collapse: collapse; border-spacing: 0; font-size: 11px; line-height: 1.25; font-variant-numeric: tabular-nums; background: #fff; }
+        .approval-table thead th { position: relative; padding: 6px 13px 6px 6px; border: 1px solid #e2e8f0; border-top: 0; background: #f8fafc; color: #151515; font-size: 9px; font-weight: 800; line-height: 1.15; text-align: center; vertical-align: middle; text-transform: uppercase; white-space: normal; cursor: pointer; user-select: none; }
         .approval-table thead th:first-child { border-left: 0; }
         .approval-table thead th:last-child { border-right: 0; }
         .approval-table thead th.blue { color: #2563eb; }
-        .approval-table thead th.nosort { padding-right: 8px; cursor: default; }
-        .approval-sort { position: absolute; right: 5px; top: 50%; display: grid; gap: 2px; transform: translateY(-50%); }
+        .approval-table thead th.nosort { padding: 6px 6px; cursor: default; }
+        .approval-sort { position: absolute; right: 3px; top: 50%; display: grid; gap: 2px; transform: translateY(-50%); }
         .approval-sort i { display: block; width: 0; height: 0; border-left: 3.5px solid transparent; border-right: 3.5px solid transparent; }
         .approval-sort .up { border-bottom: 4.5px solid #cbd5e1; }
         .approval-sort .down { border-top: 4.5px solid #cbd5e1; }
         .approval-table th.sorted-asc .approval-sort .up { border-bottom-color: var(--primary); }
         .approval-table th.sorted-desc .approval-sort .down { border-top-color: var(--primary); }
-        .approval-table tbody td { padding: 5px 8px; border: 1px solid #e2e8f0; border-bottom: 0; color: #151515; background: #fff; vertical-align: middle; white-space: nowrap; }
+        .approval-table tbody td { padding: 5px 5px; border: 1px solid #e2e8f0; border-bottom: 0; color: #151515; background: #fff; text-align: center; vertical-align: middle; white-space: normal; overflow-wrap: anywhere; }
+        .approval-table tbody td:nth-child(1),
+        .approval-table tbody td:nth-child(2),
+        .approval-table tbody td:nth-child(4),
+        .approval-table tbody td:nth-child(10) { white-space: nowrap; }
         .approval-table tbody td:first-child { border-left: 0; }
         .approval-table tbody td:last-child { border-right: 0; }
+        .approval-table tbody td:nth-child(9) { font-weight: 800; }
         .approval-table tbody tr:nth-child(even) td { background: #fafafa; }
         .approval-table tbody tr:hover td { background: #f0f7ff; }
-        .approval-table td.trunc { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+        .approval-table td.trunc { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
         .approval-table td.approval-empty, .approval-table td.approval-state { padding: 24px; border-left: 0; border-right: 0; color: var(--muted); text-align: center; background: #fff !important; font-size: 13px; }
         .approval-table td.approval-state.error { color: var(--danger); background: #fff8f8 !important; }
         .approval-row-actions { display: inline-flex; flex-wrap: nowrap; gap: 4px; }
@@ -464,9 +469,47 @@ tr:last-child td { border-bottom: 0; }
         .approval-row-actions .button:hover { background: #3b71df; }
         .approval-row-actions .button.button-reverify { background: #f97316; color: #fff; }
         .approval-row-actions .button.button-reverify:hover { background: #ea580c; }
-        .approval-phone { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border: 1px solid #cbd5e1; border-radius: 3px; background: #f8fafc; color: #2563eb; text-decoration: none; font-size: 10.5px; font-weight: 600; }
+        .approval-phone { display: inline-flex; align-items: center; gap: 4px; padding: 2px 5px; border: 1px solid #cbd5e1; border-radius: 3px; background: #f8fafc; color: #2563eb; text-decoration: none; font-size: 10px; font-weight: 600; white-space: nowrap; }
         .approval-phone:hover { background: #eff6ff; border-color: #93c5fd; }
-        .approval-phone svg { width: 12px; height: 12px; fill: currentColor; }
+        .approval-phone svg { width: 11px; height: 11px; fill: currentColor; }
+        .approval-fb-link { color: #2563eb; font-weight: 700; text-decoration: none; }
+        .approval-fb-link:hover, .approval-fb-link:focus-visible { text-decoration: underline; }
+        .account-name-trigger { color: #151515; font-weight: 600; cursor: pointer; background: transparent; border: 0; padding: 0; font: inherit; text-align: center; }
+        .account-name-trigger:hover, .account-name-trigger:focus-visible { text-decoration: underline; outline: none; }
+        .approval-table tbody td:nth-child(9) .account-name-trigger { font-weight: 800; }
+        .account-hover-card { position: fixed; z-index: 120; min-width: 265px; max-width: 340px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; box-shadow: 0 12px 32px rgb(15 23 42 / 16%); pointer-events: none; }
+        .account-hover-card::after { content: ''; position: absolute; left: 24px; bottom: -6px; width: 10px; height: 10px; background: #fff; border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; transform: rotate(45deg); }
+        .account-hover-card.is-below::after { bottom: auto; top: -6px; border-right: 0; border-bottom: 0; border-left: 1px solid #e2e8f0; border-top: 1px solid #e2e8f0; }
+        .account-hover-head { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; font-size: 13px; font-weight: 800; color: #0f172a; }
+        .account-hover-icon { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #3b82f6; color: #fff; font-size: 10px; font-weight: 800; font-style: normal; flex: 0 0 auto; }
+        .account-hover-body { display: flex; align-items: flex-start; gap: 12px; }
+        .account-hover-photo { flex: 0 0 68px; width: 68px; height: 68px; border: 1px solid #cbd5e1; border-radius: 4px; background: #eff6ff; color: #2563eb; display: grid; place-items: center; font-size: 20px; font-weight: 800; overflow: hidden; }
+        .account-hover-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .account-hover-lines { display: grid; gap: 2px; min-width: 0; font-size: 10.5px; line-height: 1.4; color: #334155; text-transform: uppercase; }
+        .account-hover-lines strong { color: #0f172a; font-size: 11px; font-weight: 800; }
+        #approval-person-dialog { width: min(560px, calc(100vw - 32px)); max-height: 88vh; border-radius: 6px; padding: 20px 24px; }
+        #approval-person-dialog .account-create-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+        #approval-person-dialog .account-create-header h2 { margin: 0; font-size: 18px; }
+        #approval-person-content { display: grid; gap: 14px; }
+        .account-profile-banner { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid #d2d2d2; border-radius: 4px; background: #fafafa; }
+        .account-profile-avatar { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 8px rgb(15 23 42 / 12%); background: var(--soft); color: var(--primary); display: grid; place-items: center; font-size: 20px; font-weight: 800; overflow: hidden; }
+        .account-profile-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .account-profile-meta { display: grid; gap: 3px; min-width: 0; flex: 1 1 auto; }
+        .account-profile-name { color: var(--ink); font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
+        .account-profile-sub { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+        .account-profile-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+        .account-profile-pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: #e2e8f0; color: var(--ink); font-size: 11px; font-weight: 800; }
+        .account-profile-pill.is-role { background: var(--soft); color: var(--primary); }
+        .account-profile-pill.is-active { background: #dcfce7; color: #166534; }
+        .account-profile-pill.is-pending { background: #fef3c7; color: #92400e; }
+        .ceo-form-rows { display: grid; gap: 12px; }
+        .ceo-form-row { display: grid; grid-template-columns: 155px minmax(0, 1fr); align-items: center; gap: 14px; }
+        .ceo-form-row > label { display: block; margin: 0; color: #151515; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+        .ceo-form-control { display: grid; gap: 6px; min-width: 0; }
+        .ceo-info-value { padding: 7px 10px; border: 1px solid #e2e8f0; border-radius: 4px; background: #fff; color: #151515; font-size: 13.5px; overflow-wrap: anywhere; }
+        .ceo-create-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding-top: 6px; }
+        .ceo-create-submit { min-height: 36px; padding: 7px 18px; border-radius: 4px; background: #0066cc; border-color: #0066cc; color: #fff; font-weight: 600; }
+        .ceo-create-submit:hover { background: #004c99; border-color: #004c99; }
         .ceo-confirm-dialog { width: min(380px, calc(100vw - 32px)); max-width: none; padding: 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 80px rgb(15 23 42 / 25%); }
         .ceo-confirm-dialog::backdrop { background: rgb(15 23 42 / 48%); }
         .ceo-confirm-dialog h2 { margin: 0 0 8px; font-size: 18px; }
@@ -612,7 +655,7 @@ tr:last-child td { border-bottom: 0; }
                         <table class="approval-table">
                             <thead><tr id="approval-head"></tr></thead>
                             <tbody id="approval-list" aria-busy="true">
-                                <tr><td class="approval-state" colspan="9">Loading pending Rider applications…</td></tr>
+                                <tr><td class="approval-state" colspan="10">Loading pending Rider applications…</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -685,6 +728,14 @@ tr:last-child td { border-bottom: 0; }
         <span id="lightbox-zoom" hidden aria-live="polite">1×</span>
     </div>
 </dialog>
+<dialog class="account-create-dialog" id="approval-person-dialog" aria-labelledby="approval-person-title">
+    <div class="account-create-header">
+        <h2 id="approval-person-title">Account Information</h2>
+        <button class="dialog-close" id="approval-close-person" type="button" aria-label="Close dialog">&times;</button>
+    </div>
+    <div id="approval-person-content"></div>
+</dialog>
+<div class="account-hover-card" id="approval-hover-card" role="tooltip" hidden></div>
 <div class="approval-toast" id="approval-toast" role="status" hidden></div>
 <script src="{{ $assetPrefix }}vendor/sweetalert2.all.min.js"></script>
 
@@ -719,6 +770,9 @@ tr:last-child td { border-bottom: 0; }
     const prevButton = document.getElementById('approval-prev');
     const nextButton = document.getElementById('approval-next');
     const pageLabel = document.getElementById('approval-page-label');
+    const personDialog = document.getElementById('approval-person-dialog');
+    const personContent = document.getElementById('approval-person-content');
+    const hoverCard = document.getElementById('approval-hover-card');
     const phoneIcon = 'M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.58a1 1 0 0 1-.25 1z';
     let pending = [];
     let declinedList = [];
@@ -787,12 +841,19 @@ tr:last-child td { border-bottom: 0; }
         const raw = application.created_at || application.submitted_at
             || application.applied_at || application.application_date;
         if (!raw) return null;
-        const date = new Date(String(raw).replace(' ', 'T'));
+        const iso = String(raw).trim().replace(' ', 'T');
+        const hasZone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(iso);
+        const date = new Date(hasZone ? iso : `${iso}Z`);
         return Number.isNaN(date.getTime()) ? null : date;
     }
 
     const formatDate = (date) => date ? `${monthNames[date.getMonth()]}-${pad(date.getDate())}-${date.getFullYear()}` : '—';
-    const formatTime = (date) => date ? `${pad(date.getHours())}:${pad(date.getMinutes())} ${date.getHours() >= 12 ? 'PM' : 'AM'}` : '—';
+    const formatTime = (date) => {
+        if (!date) return '—';
+        const hours = date.getHours();
+        const h12 = hours % 12 || 12;
+        return `${pad(h12)}:${pad(date.getMinutes())} ${hours >= 12 ? 'PM' : 'AM'}`;
+    };
     const fullName = (a) => `${a.first_name || ''} ${a.last_name || ''}`.trim();
     const vehicleText = (a) => [a.vehicle_type, `${a.vehicle_make || ''} ${a.vehicle_model || ''}`.trim()].filter(Boolean).join(' · ');
     const phoneOf = (a) => a.application_phone || a.phone || '';
@@ -813,6 +874,185 @@ tr:last-child td { border-bottom: 0; }
         return link;
     }
 
+    function resolvePhotoUrl(photoPath) {
+        if (!photoPath || typeof photoPath !== 'string') return null;
+        if (photoPath.startsWith('http://') || photoPath.startsWith('https://') || photoPath.startsWith('/')) return photoPath;
+        return photoPath.startsWith('uploads/') ? `/api/${photoPath}` : `/${photoPath}`;
+    }
+
+    function formatMobileDisplay(value) {
+        const digits = String(value || '').replace(/\D/g, '').slice(0, 11);
+        if (digits.length <= 4) return digits;
+        if (digits.length <= 7) return `${digits.slice(0, 4)} ${digits.slice(4)}`;
+        return `${digits.slice(0, 4)} ${digits.slice(4, 7)} ${digits.slice(7)}`;
+    }
+
+    function applicantPerson(a) {
+        return {
+            id: a.user_id,
+            name: fullName(a) || 'Unknown applicant',
+            roleLabel: 'Passenger',
+            status: a.status || 'Pending',
+            username: a.username || '',
+            email: a.email && !String(a.email).endsWith('@users.ibs-rides.local') ? a.email : '',
+            phone: phoneOf(a),
+            address: a.application_address || a.address || '',
+            photoPath: a.photo_path || a.photo_front_path || null,
+            extraFields: [
+                ['Age', a.application_age || '—'],
+                ['Facebook', a.facebook_name || '—'],
+            ],
+        };
+    }
+
+    function aexPerson(a) {
+        return {
+            id: a.referral_user_id || '',
+            name: a.referral_rider_name || 'Unknown Rider',
+            roleLabel: 'AEX / Rider',
+            status: 'Active',
+            username: a.referral_rider_username || '',
+            email: a.referral_rider_email && !String(a.referral_rider_email).endsWith('@users.ibs-rides.local')
+                ? a.referral_rider_email
+                : '',
+            phone: a.referral_rider_phone || '',
+            address: a.referral_rider_address || '',
+            photoPath: a.referral_rider_photo_path || null,
+            extraFields: [],
+        };
+    }
+
+    function showPersonHover(person, target) {
+        if (!hoverCard) return;
+        const initials = person.name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p.charAt(0).toUpperCase()).join('') || 'U';
+        const head = node('div', undefined, 'account-hover-head');
+        head.append(node('span', 'i', 'account-hover-icon'), document.createTextNode('Account Information!'));
+
+        const body = node('div', undefined, 'account-hover-body');
+        const photoBox = node('div', undefined, 'account-hover-photo');
+        const photoUrl = resolvePhotoUrl(person.photoPath);
+        const setInitials = () => photoBox.replaceChildren(document.createTextNode(initials));
+        if (photoUrl) {
+            const img = document.createElement('img');
+            img.src = photoUrl;
+            img.alt = `${person.name} photo`;
+            img.addEventListener('error', setInitials, {once: true});
+            photoBox.append(img);
+        } else {
+            setInitials();
+        }
+        const idPart = person.id ? ` · ID ${String(person.id).padStart(4, '0')}` : '';
+        const lines = node('div', undefined, 'account-hover-lines');
+        lines.append(
+            node('strong', person.name),
+            node('span', `${person.roleLabel}${idPart}`),
+            node('span', person.address || '—'),
+            node('span', person.phone ? formatMobileDisplay(person.phone) : '—'),
+        );
+        body.append(photoBox, lines);
+        hoverCard.replaceChildren(head, body);
+        hoverCard.hidden = false;
+
+        const rect = target.getBoundingClientRect();
+        const cardRect = hoverCard.getBoundingClientRect();
+        let top = rect.top - cardRect.height - 10;
+        let isBelow = false;
+        if (top < 8) {
+            top = rect.bottom + 10;
+            isBelow = true;
+        }
+        const left = Math.max(8, Math.min(window.innerWidth - cardRect.width - 8, rect.left));
+        hoverCard.classList.toggle('is-below', isBelow);
+        hoverCard.style.top = `${top}px`;
+        hoverCard.style.left = `${left}px`;
+    }
+
+    function hidePersonHover() {
+        if (hoverCard) hoverCard.hidden = true;
+    }
+    window.addEventListener('scroll', hidePersonHover, {passive: true});
+
+    function showPersonModal(person) {
+        hidePersonHover();
+        document.getElementById('approval-person-title').textContent = `${person.roleLabel} Information`;
+        const banner = node('div', undefined, 'account-profile-banner');
+        const avatar = node('div', undefined, 'account-profile-avatar');
+        const initials = person.name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p.charAt(0).toUpperCase()).join('') || 'U';
+        const photoUrl = resolvePhotoUrl(person.photoPath);
+        const setInitials = () => avatar.replaceChildren(document.createTextNode(initials));
+        if (photoUrl) {
+            const img = document.createElement('img');
+            img.src = photoUrl;
+            img.alt = `${person.name} photo`;
+            img.addEventListener('error', setInitials, {once: true});
+            avatar.append(img);
+        } else {
+            setInitials();
+        }
+        const meta = node('div', undefined, 'account-profile-meta');
+        const idStr = person.id ? `ID ${String(person.id).padStart(4, '0')}` : 'Account';
+        meta.append(
+            node('div', person.name, 'account-profile-name'),
+            node('div', idStr, 'account-profile-sub'),
+        );
+        const badges = node('div', undefined, 'account-profile-badges');
+        badges.append(node('span', person.roleLabel, 'account-profile-pill is-role'));
+        if (person.status) {
+            const statusCls = person.status === 'Active' ? ' is-active' : person.status === 'Pending' ? ' is-pending' : '';
+            badges.append(node('span', person.status, `account-profile-pill${statusCls}`));
+        }
+        meta.append(badges);
+        banner.append(avatar, meta);
+
+        const rows = node('div', undefined, 'ceo-form-rows');
+        const fields = [
+            ['Mobile number', person.phone ? formatMobileDisplay(person.phone) : '—'],
+            ['Address', person.address || '—'],
+            ...(person.email ? [['Email', person.email]] : []),
+            ...person.extraFields,
+        ];
+        fields.forEach(([label, value]) => {
+            const row = node('div', undefined, 'ceo-form-row');
+            const ctrl = node('div', undefined, 'ceo-form-control');
+            ctrl.append(node('div', value, 'ceo-info-value'));
+            row.append(node('label', label), ctrl);
+            rows.append(row);
+        });
+        const actions = node('div', undefined, 'ceo-create-actions');
+        const closeBtn = node('button', 'Close', 'button ceo-create-submit');
+        closeBtn.type = 'button';
+        closeBtn.addEventListener('click', () => personDialog.close());
+        actions.append(closeBtn);
+        rows.append(actions);
+
+        personContent.replaceChildren(banner, rows);
+        personDialog.showModal();
+    }
+
+    function personTrigger(label, getPerson) {
+        const btn = node('button', label, 'account-name-trigger');
+        btn.type = 'button';
+        btn.addEventListener('mouseenter', () => showPersonHover(getPerson(), btn));
+        btn.addEventListener('mouseleave', hidePersonHover);
+        btn.addEventListener('focus', () => showPersonHover(getPerson(), btn));
+        btn.addEventListener('blur', hidePersonHover);
+        btn.addEventListener('click', () => showPersonModal(getPerson()));
+        return btn;
+    }
+
+    function facebookCell(application) {
+        const fbName = String(application.facebook_name || '').trim();
+        const fbLinkRaw = String(application.facebook_link || '').trim();
+        if (!fbName && !fbLinkRaw) return '—';
+        if (!fbLinkRaw) return fbName;
+        const href = /^https?:\/\//i.test(fbLinkRaw) ? fbLinkRaw : `https://${fbLinkRaw}`;
+        const link = node('a', fbName || 'Facebook Profile', 'approval-fb-link');
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        return link;
+    }
+
     /*
      * Column configuration. To add a column (e.g. AEX Contact or FB Messenger)
      * once the API returns that field, add one line here.
@@ -820,12 +1060,13 @@ tr:last-child td { border-bottom: 0; }
     const columns = [
         {label: 'Date', cls: 'blue', sortValue: (a) => appliedAt(a)?.getTime() ?? 0, cell: (a) => formatDate(appliedAt(a))},
         {label: 'Time', cls: 'blue', sortValue: (a) => appliedAt(a)?.getTime() ?? 0, cell: (a) => formatTime(appliedAt(a))},
-        {label: 'Applicant Name', sortValue: (a) => fullName(a).toLowerCase(), cell: fullName},
+        {label: 'Applicant Name', sortValue: (a) => fullName(a).toLowerCase(), cell: (a) => personTrigger(fullName(a) || '—', () => applicantPerson(a))},
         {label: 'Age', sortValue: (a) => Number(a.application_age) || 0, cell: (a) => a.application_age},
         {label: 'General Address', cls: 'trunc', sortValue: (a) => String(a.application_address || '').toLowerCase(), cell: (a) => a.application_address},
-        {label: 'Vehicle', sortValue: (a) => vehicleText(a).toLowerCase(), cell: vehicleText},
-        {label: 'Plate No.', sortValue: (a) => String(a.plate_number || '').toLowerCase(), cell: (a) => a.plate_number},
+        {label: 'AEX Contact No.', sortValue: (a) => String(a.referral_rider_phone || ''), cell: (a) => phoneButton(a.referral_rider_phone)},
         {label: 'Contact No.', sortValue: (a) => String(phoneOf(a)), cell: (a) => phoneButton(phoneOf(a))},
+        {label: 'Facebook', sortValue: (a) => String(a.facebook_name || '').toLowerCase(), cell: facebookCell},
+        {label: 'AEX', sortValue: (a) => String(a.referral_rider_name || '').toLowerCase(), cell: (a) => a.referral_rider_name ? personTrigger(a.referral_rider_name, () => aexPerson(a)) : '—'},
         {label: 'Action', nosort: true, cell: (a) => {
             const actions = node('div', undefined, 'approval-row-actions');
             const declinedRow = isDeclined(a);
@@ -995,6 +1236,10 @@ tr:last-child td { border-bottom: 0; }
             ['Application address', 'application_address'],
             ['Application age', 'application_age', 'number'],
             ['Application mobile number', 'application_phone', 'tel'],
+            ['Facebook name', 'facebook_name'],
+            ['Facebook link', 'facebook_link', 'url'],
+            ['AEX (Recruiter)', null, 'text', application.referral_rider_name || '—'],
+            ['AEX Contact No.', null, 'tel', application.referral_rider_phone || '—'],
             ['Vehicle type', 'vehicle_type'],
             ['Vehicle brand', 'vehicle_make'],
             ['Vehicle model', 'vehicle_model'],
@@ -1475,6 +1720,10 @@ tr:last-child td { border-bottom: 0; }
         backdropPress = false;
     });
     document.getElementById('approval-close-review').addEventListener('click', () => reviewDialog.close());
+    document.getElementById('approval-close-person').addEventListener('click', () => personDialog.close());
+    personDialog.addEventListener('click', (event) => {
+        if (event.target === personDialog) personDialog.close();
+    });
     async function confirmSignOut() {
         const confirmDialog = document.createElement('dialog');
         confirmDialog.className = 'ceo-confirm-dialog';

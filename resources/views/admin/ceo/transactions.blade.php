@@ -1223,7 +1223,7 @@
       <nav class="navigation" aria-label="CEO pages">
         <a class="navigation-link" href="../CEO/dashboard">Dashboard</a>
         <a class="navigation-link" href="../CEO/accounts">Accounts</a>
-        <a class="navigation-link" href="../CEO/reports">Reports</a>
+        <a class="navigation-link" href="../CEO/cms">CMS</a>
         <a class="navigation-link" href="../CEO/top-up">Top-up</a>
         <a class="navigation-link active" href="../CEO/transactions">Transactions</a>
       </nav>

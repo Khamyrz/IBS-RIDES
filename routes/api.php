@@ -4,6 +4,7 @@ use App\Http\Controllers\ApiGatewayController;
 use App\Http\Controllers\CartoTileController;
 use App\Http\Controllers\CeoAccountPasswordController;
 use App\Http\Controllers\CeoProfileController;
+use App\Http\Controllers\LiveKitCallController;
 use App\Http\Controllers\TopupController;
 use App\Http\Middleware\TopupApiMiddleware;
 use Illuminate\Http\Request;
@@ -46,6 +47,8 @@ Route::middleware(TopupApiMiddleware::class)->group(function (): void {
     Route::post('/admin/earnings/topup-settings.php', [TopupController::class, 'saveTopupSettings']);
     Route::get('/admin/topup/channels.php', [TopupController::class, 'adminChannels']);
     Route::post('/admin/topup/channel-save.php', [TopupController::class, 'saveChannel']);
+    Route::options('/rides/call-token.php', static fn () => response()->noContent());
+    Route::post('/rides/call-token.php', [LiveKitCallController::class, 'token']);
 });
 
 Route::any('/{route?}', ApiGatewayController::class)

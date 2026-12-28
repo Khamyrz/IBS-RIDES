@@ -493,7 +493,10 @@ tr:last-child td { border-bottom: 0; }
     .cz-dialog[open] { display: flex; flex-direction: column; }
     .cz-dialog > form { display: flex; flex: 1; flex-direction: column; min-height: 0; }
     .cz-dialog .setter-dialog-head { position: static; padding: 12px 18px; }
-    #customization-dialog { width: min(760px, calc(100vw - 32px)); }
+    #customization-dialog,
+    #mobile-app-control-dialog,
+    #passenger-features-dialog { width: min(760px, calc(100vw - 32px)); }
+    #mobile-app-control-dialog { height: min(720px, 92vh); }
     #commission-dialog { width: min(580px, calc(100vw - 32px)); }
     #accounts-dialog { width: min(720px, calc(100vw - 32px)); }
     .cz-title { display: flex; align-items: center; gap: 12px; }
@@ -511,6 +514,22 @@ tr:last-child td { border-bottom: 0; }
     .cz-notice[hidden] { display: none; }
     .cz-panel { overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
     .cz-panel .table-wrap { margin: 0; }
+
+    /* Passenger feature toggle rows */
+    .pf-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; }
+    .pf-row + .pf-row { border-top: 1px solid var(--line); }
+    .pf-info h3 { margin: 0; font-size: 14px; font-weight: 700; }
+    .pf-info p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .pf-switch-wrap { display: inline-flex; align-items: center; gap: 10px; flex: none; cursor: pointer; }
+    .pf-switch-state { min-width: 24px; font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+    .pf-switch-state.is-on { color: var(--primary); }
+    .pf-switch { position: relative; display: inline-block; width: 46px; height: 26px; }
+    .pf-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .pf-slider { position: absolute; inset: 0; border-radius: 999px; background: #cbd5e1; transition: background .18s ease; }
+    .pf-slider::before { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .25); transition: transform .18s ease; }
+    .pf-switch input:checked + .pf-slider { background: var(--primary); }
+    .pf-switch input:checked + .pf-slider::before { transform: translateX(20px); }
+    .pf-switch input:focus-visible + .pf-slider { outline: 2px solid var(--primary); outline-offset: 2px; }
 
     .cz-tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
     .cz-tab { display: inline-flex; align-items: center; gap: 8px; min-width: 120px; min-height: 38px; padding: 0 16px; justify-content: center; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .15s, color .15s; }
@@ -669,7 +688,7 @@ tr:last-child td { border-bottom: 0; }
         <nav class="navigation" aria-label="CEO pages">
             <a class="navigation-link" href="../CEO/dashboard">Dashboard</a>
             <a class="navigation-link" href="../CEO/accounts">Accounts</a>
-            <a class="navigation-link" href="../CEO/reports">Reports</a>
+            <a class="navigation-link" href="../CEO/cms">CMS</a>
             
             <a class="navigation-link" href="../CEO/top-up">Top-up</a>
             <a class="navigation-link" href="../CEO/transactions">Transactions</a>
@@ -680,31 +699,6 @@ tr:last-child td { border-bottom: 0; }
     </main>
 </div>
 <a class="ceo-eye-toggle" href="../CEO/setter" aria-label="Open Setter" title="Open Setter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="eye-open" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle class="eye-pupil" cx="12" cy="12" r="3"/><path class="eye-closed" d="M3 12c2.2 2.5 5.2 3.8 9 3.8s6.8-1.3 9-3.8"/></svg></a>
-
-<!-- Dashboard customization -->
-<dialog id="customization-dialog" class="setter-dialog setter-dialog-wide cz-dialog" data-backdrop-close aria-labelledby="customization-title">
-    <div class="setter-dialog-head">
-        <div class="cz-title">
-            <span class="cz-title-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A3.6 3.6 0 0 0 21 11C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>
-            </span>
-            <div>
-                <h2 id="customization-title">Dashboard customization</h2>
-                <p>Choose how the Rider and Commuter dashboards look.</p>
-            </div>
-        </div>
-        <button class="setter-dialog-close" type="button" data-close-dialog aria-label="Close">&times;</button>
-    </div>
-    <div class="cz-body">
-        <div class="cz-tabs" id="customization-tabs" role="tablist" aria-label="Dashboard"></div>
-        <div id="customization-preview"></div>
-    </div>
-    <div class="cz-foot">
-        <p class="cz-foot-hint">Changes apply to both apps after you save.</p>
-        <button class="button button-soft" id="customization-reset" type="button">Reset both</button>
-        <button class="button button-primary" id="customization-save" type="button">Save customization</button>
-    </div>
-</dialog>
 
 <!-- Commission per ride -->
 <dialog id="commission-dialog" class="setter-dialog setter-dialog-wide cz-dialog" aria-labelledby="commission-title">
@@ -767,6 +761,114 @@ tr:last-child td { border-bottom: 0; }
     </div>
     <div class="cz-foot">
         <button class="button button-soft" type="button" data-close-dialog>Close</button>
+    </div>
+</dialog>
+
+<!-- Mobile App Control -->
+<dialog id="mobile-app-control-dialog" class="setter-dialog setter-dialog-wide cz-dialog" data-backdrop-close aria-labelledby="mobile-app-control-title">
+    <div class="setter-dialog-head">
+        <div class="cz-title">
+            <span class="cz-title-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+            </span>
+            <div>
+                <h2 id="mobile-app-control-title">Mobile App Control</h2>
+                <p>Manage mobile app controls for the Rider and Commuter apps.</p>
+            </div>
+        </div>
+        <button class="setter-dialog-close" type="button" data-close-dialog aria-label="Close">&times;</button>
+    </div>
+    <div class="cz-body">
+        <div class="setter-stack" id="mobile-app-control-body">
+            <section class="card setter-card setter-card-compact">
+                <div class="setter-card-header">
+                    <div>
+                        <h3>Dashboard customization</h3>
+                        <p>Choose how the Rider and Commuter dashboards look.</p>
+                    </div>
+                    <div class="setter-header-actions">
+                        <button class="button button-soft" id="mobile-app-customization-open" type="button">Customize</button>
+                    </div>
+                </div>
+            </section>
+            <section class="card setter-card setter-card-compact">
+                <div class="setter-card-header">
+                    <div>
+                        <h3>Passenger Features</h3>
+                        <p>Manage features available to Commuters in the mobile app.</p>
+                    </div>
+                    <div class="setter-header-actions">
+                        <button class="button button-soft" id="mobile-app-passenger-features-open" type="button">Manage</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+    <div class="cz-foot">
+        <button class="button button-soft" type="button" data-close-dialog>Close</button>
+    </div>
+</dialog>
+
+<!-- Dashboard customization (stacked inside Mobile App Control) -->
+<dialog id="customization-dialog" class="setter-dialog setter-dialog-wide cz-dialog" data-backdrop-close aria-labelledby="customization-title">
+    <div class="setter-dialog-head">
+        <div class="cz-title">
+            <span class="cz-title-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A3.6 3.6 0 0 0 21 11C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>
+            </span>
+            <div>
+                <h2 id="customization-title">Dashboard customization</h2>
+                <p>Choose how the Rider and Commuter dashboards look.</p>
+            </div>
+        </div>
+        <button class="setter-dialog-close" type="button" data-close-dialog aria-label="Close">&times;</button>
+    </div>
+    <div class="cz-body">
+        <div class="cz-tabs" id="customization-tabs" role="tablist" aria-label="Dashboard"></div>
+        <div id="customization-preview"></div>
+    </div>
+    <div class="cz-foot">
+        <p class="cz-foot-hint">Changes apply to both apps after you save.</p>
+        <button class="button button-soft" id="customization-reset" type="button">Reset both</button>
+        <button class="button button-primary" id="customization-save" type="button">Save customization</button>
+    </div>
+</dialog>
+
+<!-- Passenger Features (stacked inside Mobile App Control) -->
+<dialog id="passenger-features-dialog" class="setter-dialog setter-dialog-wide cz-dialog" data-backdrop-close aria-labelledby="passenger-features-title">
+    <div class="setter-dialog-head">
+        <div class="cz-title">
+            <span class="cz-title-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <div>
+                <h2 id="passenger-features-title">Passenger Features</h2>
+                <p>Manage features available to Commuters in the mobile app.</p>
+            </div>
+        </div>
+        <button class="setter-dialog-close" type="button" data-close-dialog aria-label="Close">&times;</button>
+    </div>
+    <div class="cz-body">
+        <div class="cz-panel" id="passenger-features-body">
+            <div class="pf-row">
+                <div class="pf-info">
+                    <h3>Direct Search</h3>
+                    <p>Allow Commuters to type and search a destination in the "To location" field.</p>
+                </div>
+                <label class="pf-switch-wrap" for="passenger-feature-direct-search">
+                    <span class="pf-switch-state" id="passenger-feature-direct-search-state">On</span>
+                    <span class="pf-switch">
+                        <input id="passenger-feature-direct-search" type="checkbox" checked>
+                        <span class="pf-slider" aria-hidden="true"></span>
+                    </span>
+                </label>
+            </div>
+        </div>
+    </div>
+    <div class="cz-foot">
+        <p class="cz-foot-hint">Changes apply to the Commuter app after you save.</p>
+        <button class="button button-soft" type="button" data-close-dialog>Close</button>
+        <button class="button button-primary" id="passenger-features-save" type="button">Save features</button>
     </div>
 </dialog>
 
@@ -846,6 +948,8 @@ tr:last-child td { border-bottom: 0; }
     const customizationDialog = document.getElementById('customization-dialog');
     const customizationPreview = document.getElementById('customization-preview');
     const customizationTabs = document.getElementById('customization-tabs');
+    const mobileAppControlDialog = document.getElementById('mobile-app-control-dialog');
+    const passengerFeaturesDialog = document.getElementById('passenger-features-dialog');
     let timer;
 
     function msg(text, error = false) {
@@ -1539,14 +1643,71 @@ tr:last-child td { border-bottom: 0; }
                     });
                 }
             }
+            const reopenMobileControl = mobileAppControlDialog.open;
             customizationDialog.close();
+            if (reopenMobileControl) mobileAppControlDialog.close();
             await Swal.fire({icon: 'success', title: 'Dashboard customization saved', text: 'Rider and Commuter dashboards will use these settings.'});
             await load();
+            if (reopenMobileControl) mobileAppControlDialog.showModal();
         } catch (error) {
-            // Close the modal first: SweetAlert cannot appear above an open <dialog>.
+            // Close open modals first: SweetAlert cannot appear above an open <dialog>.
+            const reopenMobileControl = mobileAppControlDialog.open;
             customizationDialog.close();
+            if (reopenMobileControl) mobileAppControlDialog.close();
             await Swal.fire({icon: 'error', title: 'Could not save customization', text: error.message});
+            if (reopenMobileControl) mobileAppControlDialog.showModal();
             customizationDialog.showModal();
+        } finally {
+            save.disabled = false;
+        }
+    });
+
+    let latestDashboardCustomization = [];
+    let latestPassengerFeatures = {direct_search: true};
+    const directSearchInput = document.getElementById('passenger-feature-direct-search');
+    const directSearchState = document.getElementById('passenger-feature-direct-search-state');
+
+    function syncDirectSearchLabel() {
+        const enabled = directSearchInput.checked;
+        directSearchState.textContent = enabled ? 'On' : 'Off';
+        directSearchState.classList.toggle('is-on', enabled);
+    }
+    directSearchInput.addEventListener('change', syncDirectSearchLabel);
+
+    document.getElementById('mobile-app-customization-open').addEventListener('click', () => {
+        renderCustomization(latestDashboardCustomization);
+        customizationDialog.showModal();
+    });
+    document.getElementById('mobile-app-passenger-features-open').addEventListener('click', () => {
+        directSearchInput.checked = latestPassengerFeatures.direct_search !== false;
+        syncDirectSearchLabel();
+        passengerFeaturesDialog.showModal();
+    });
+    document.getElementById('passenger-features-save').addEventListener('click', async () => {
+        const save = document.getElementById('passenger-features-save');
+        save.disabled = true;
+        const reopenMobileControl = mobileAppControlDialog.open;
+        try {
+            const response = await request('admin/passenger-features/update.php', {
+                method: 'POST',
+                body: {direct_search: directSearchInput.checked},
+            });
+            latestPassengerFeatures = response.features || {direct_search: directSearchInput.checked};
+            passengerFeaturesDialog.close();
+            if (reopenMobileControl) mobileAppControlDialog.close();
+            await Swal.fire({
+                icon: 'success',
+                title: 'Passenger features saved',
+                text: `Direct Search is now ${latestPassengerFeatures.direct_search !== false ? 'On' : 'Off'} for Commuters.`,
+            });
+            await load();
+            if (reopenMobileControl) mobileAppControlDialog.showModal();
+        } catch (error) {
+            passengerFeaturesDialog.close();
+            if (reopenMobileControl) mobileAppControlDialog.close();
+            await Swal.fire({icon: 'error', title: 'Could not save passenger features', text: error.message});
+            if (reopenMobileControl) mobileAppControlDialog.showModal();
+            passengerFeaturesDialog.showModal();
         } finally {
             save.disabled = false;
         }
@@ -1570,12 +1731,15 @@ tr:last-child td { border-bottom: 0; }
     }
 
     async function load({keepEdits = false} = {}) {
-        const [settings, receiveAccounts, dashboardCustomization] = await Promise.all([
+        const [settings, receiveAccounts, dashboardCustomization, passengerFeatures] = await Promise.all([
             request('admin/commission.php'),
             request('admin/topup/channels.php'),
             request('admin/dashboard-customization.php'),
+            request('admin/passenger-features.php'),
         ]);
         const channels = receiveAccounts.channels || [];
+        latestDashboardCustomization = dashboardCustomization.customization || [];
+        latestPassengerFeatures = passengerFeatures.features || {direct_search: true};
 
         /* ---------- Commission modal content ---------- */
         renderCommission(settings.commission, keepEdits);
@@ -1610,14 +1774,13 @@ tr:last-child td { border-bottom: 0; }
         const typeCount = settings.commission.length;
         const activeCount = channels.filter(channel => channel.status === 'Active').length;
 
-        const customizationCard = summaryCard(
-            'Dashboard customization',
-            'Control the accent color and appearance of the Rider and Commuter dashboards.',
+        const mobileAppControlCard = summaryCard(
+            'Mobile App Control',
+            'Manage mobile app controls and dashboard customization for the Rider and Commuter apps.',
             '',
-            'Customize',
+            'Mobile App Control',
             () => {
-                renderCustomization(dashboardCustomization.customization);
-                customizationDialog.showModal();
+                mobileAppControlDialog.showModal();
             }
         );
         const commissionCard = summaryCard(
@@ -1639,7 +1802,7 @@ tr:last-child td { border-bottom: 0; }
         );
 
         const stack = el('div', undefined, 'setter-stack');
-        stack.append(customizationCard, commissionCard, accountsCard);
+        stack.append(mobileAppControlCard, commissionCard, accountsCard);
         content.replaceChildren(stack);
     }
 

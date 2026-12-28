@@ -241,6 +241,10 @@ CREATE TABLE IF NOT EXISTS rider_registration_applications (
   application_address VARCHAR(255) NULL,
   application_age TINYINT UNSIGNED NULL,
   application_phone VARCHAR(32) NULL,
+  facebook_name VARCHAR(120) NULL,
+  facebook_link VARCHAR(500) NULL,
+  referral_user_id BIGINT UNSIGNED NULL,
+  referral_debit_pin VARCHAR(12) NULL,
   status ENUM('Pending', 'Approved', 'Rejected') NOT NULL DEFAULT 'Pending',
   resubmit_phase VARCHAR(32) NULL,
   decline_reason VARCHAR(500) NULL,
@@ -649,6 +653,19 @@ CREATE TABLE IF NOT EXISTS dashboard_customization_settings (
 
 INSERT IGNORE INTO dashboard_customization_settings (role, accent_hex, appearance)
 VALUES ('CLP', 'FF1D63D8', 'auto'), ('CLB', 'FF1D63D8', 'auto');
+
+-- Passenger app feature toggles managed from the CEO Setter.
+CREATE TABLE IF NOT EXISTS passenger_feature_settings (
+  feature_key VARCHAR(64) NOT NULL,
+  enabled TINYINT(1) NOT NULL DEFAULT 1,
+  updated_by BIGINT UNSIGNED NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (feature_key),
+  CONSTRAINT fk_passenger_feature_updater FOREIGN KEY (updated_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO passenger_feature_settings (feature_key, enabled)
+VALUES ('direct_search', 1);
 
 -- Commission the platform keeps for each completed ride, held per vehicle type.
 -- Mirrors migration 013 so a fresh install gets the same two rows.

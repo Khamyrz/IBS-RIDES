@@ -217,7 +217,7 @@ function api_login(): never
 
     $query = $db->prepare(
         'SELECT u.id, u.role_id, u.email, u.first_name, u.last_name, u.photo_path, u.password_hash,
-                u.login_pin_hash,
+                u.login_pin_hash, u.login_pin, u.debit_pin,
                 u.status, r.name AS role, rp.approved_at AS rider_approved_at,
                 cp.user_id AS commuter_profile_id
          FROM users u
@@ -639,6 +639,9 @@ function api_switch_account_role(array $actor): never
         'UPDATE auth_sessions SET active_role = ? WHERE id = ? AND user_id = ?'
     );
     $update->execute([$targetRole, $actor['session_id'], $actor['id']]);
+    if ($targetRole === 'CLP') {
+        api_audit($actor, 'account.role.switched_to_rider', 'user', (int) $actor['id']);
+    }
     $actor['role'] = $targetRole;
     api_response(['user' => api_public_user($actor)]);
 }
@@ -660,6 +663,64 @@ function api_rider_registration_options(array $actor): never
     ]);
 }
 
+function api_find_rider_by_debit_pin(string $debitPin, int $excludeUserId): ?array
+{
+    if (!preg_match('/^\d{6}$/D', $debitPin)) {
+        return null;
+    }
+    $db = database();
+    $baseSql = "SELECT u.id, u.first_name, u.middle_name, u.last_name, u.phone, u.debit_pin_hash
+                FROM users u
+                JOIN roles r ON r.id = u.role_id
+                LEFT JOIN rider_profiles rp ON rp.user_id = u.id
+                WHERE u.status = 'Active'
+                  AND u.id <> ?
+                  AND (r.name = 'CLP' OR rp.approved_at IS NOT NULL)";
+    $direct = $db->prepare($baseSql . ' AND u.debit_pin = ? LIMIT 1');
+    $direct->execute([$excludeUserId, $debitPin]);
+    $match = $direct->fetch();
+    if (!$match) {
+        $hashed = $db->prepare($baseSql . ' AND u.debit_pin IS NULL AND u.debit_pin_hash IS NOT NULL');
+        $hashed->execute([$excludeUserId]);
+        foreach ($hashed->fetchAll() as $candidate) {
+            if (is_string($candidate['debit_pin_hash'] ?? null)
+                && password_verify($debitPin, $candidate['debit_pin_hash'])) {
+                $match = $candidate;
+                break;
+            }
+        }
+    }
+    if (!$match) {
+        return null;
+    }
+    $fullName = trim(implode(' ', array_filter([
+        $match['first_name'] ?? '',
+        $match['middle_name'] ?? '',
+        $match['last_name'] ?? '',
+    ], static fn ($part): bool => is_string($part) && trim($part) !== '')));
+    return [
+        'user_id' => (int) $match['id'],
+        'account_id' => str_pad((string) (int) $match['id'], 4, '0', STR_PAD_LEFT),
+        'name' => $fullName,
+        'phone' => $match['phone'] ?? null,
+    ];
+}
+
+function api_lookup_rider_referral(array $actor): never
+{
+    api_method('GET');
+    api_require_roles(['CLB'], $actor);
+    $pin = trim((string) ($_GET['debit_pin'] ?? ''));
+    if (!preg_match('/^\d{6}$/D', $pin)) {
+        api_error('Enter a valid 6-digit Rider Debit PIN.', 422);
+    }
+    $rider = api_find_rider_by_debit_pin($pin, (int) $actor['id']);
+    if ($rider === null) {
+        api_error('No active Rider found with that Debit PIN.', 404);
+    }
+    api_response(['rider' => $rider]);
+}
+
 function api_get_rider_registration(array $actor): never
 {
     api_method('GET');
@@ -668,17 +729,35 @@ function api_get_rider_registration(array $actor): never
         api_error('Only a Commuter account can view this Rider application.', 403);
     }
     $query = database()->prepare(
-        'SELECT status, resubmit_phase, decline_reason, application_address, application_age, application_phone, vehicle_type,
-                vehicle_make, vehicle_model, year_model,
-                plate_number, registration_valid_until, drivers_license_number,
-                drivers_license_valid_until, franchise_number, franchise_valid_until,
-                primary_service, secondary_services, passenger_count, fare_type,
-                photo_front_path, photo_left_path, photo_right_path, photo_back_path,
-                reviewed_at
-         FROM rider_registration_applications WHERE user_id = ? LIMIT 1'
+        "SELECT a.status, a.resubmit_phase, a.decline_reason, a.application_address, a.application_age, a.application_phone,
+                a.facebook_name, a.facebook_link, a.referral_debit_pin,
+                NULLIF(TRIM(CONCAT_WS(' ', ref.first_name, ref.middle_name, ref.last_name)), '') AS referral_rider_name,
+                ref.phone AS referral_rider_phone,
+                a.vehicle_type,
+                a.vehicle_make, a.vehicle_model, a.year_model,
+                a.plate_number, a.registration_valid_until, a.drivers_license_number,
+                a.drivers_license_valid_until, a.franchise_number, a.franchise_valid_until,
+                a.primary_service, a.secondary_services, a.passenger_count, a.fare_type,
+                a.photo_front_path, a.photo_left_path, a.photo_right_path, a.photo_back_path,
+                a.reviewed_at
+         FROM rider_registration_applications a
+         LEFT JOIN users ref ON ref.id = a.referral_user_id
+         WHERE a.user_id = ? LIMIT 1"
     );
     $query->execute([(int) $actor['id']]);
-    api_response(['application' => $query->fetch() ?: null]);
+    $application = $query->fetch() ?: null;
+    if ($application && ($application['status'] ?? null) === 'Approved') {
+        $seenStmt = database()->prepare(
+            "SELECT 1 FROM admin_audit_logs
+             WHERE actor_user_id = ?
+               AND action = 'account.role.switched_to_rider'
+               AND created_at >= COALESCE(?, '1970-01-01 00:00:00')
+             LIMIT 1"
+        );
+        $seenStmt->execute([(int) $actor['id'], $application['reviewed_at'] ?? null]);
+        $application['approval_notice_seen'] = (bool) $seenStmt->fetchColumn();
+    }
+    api_response(['application' => $application]);
 }
 
 function api_submit_rider_registration(array $actor): never
@@ -698,6 +777,30 @@ function api_submit_rider_registration(array $actor): never
     $applicationAge = filter_var($input['application_age'] ?? null, FILTER_VALIDATE_INT);
     if ($applicationAge === false || $applicationAge < 18 || $applicationAge > 100) {
         api_error('Application age must be between 18 and 100.');
+    }
+    $facebookName = api_optional_string($input, 'facebook_name', 120);
+    $facebookLink = api_optional_string($input, 'facebook_link', 500);
+    if ($facebookLink !== null && $facebookLink !== '') {
+        if (!preg_match('#^https?://#i', $facebookLink)) {
+            $facebookLink = 'https://' . $facebookLink;
+        }
+        if (filter_var($facebookLink, FILTER_VALIDATE_URL) === false) {
+            api_error('Enter a valid Facebook profile link (e.g. https://www.facebook.com/...).');
+        }
+    } else {
+        $facebookLink = null;
+    }
+    $referralDebitPin = api_optional_string($input, 'referral_debit_pin', 12);
+    $referralUserId = null;
+    if ($referralDebitPin !== null) {
+        if (!preg_match('/^\d{6}$/D', $referralDebitPin)) {
+            api_error('Referral Debit PIN must be 6 digits.');
+        }
+        $referralRider = api_find_rider_by_debit_pin($referralDebitPin, (int) $actor['id']);
+        if ($referralRider === null) {
+            api_error('No active Rider found with that referral Debit PIN.');
+        }
+        $referralUserId = $referralRider['user_id'];
     }
     $existing = database()->prepare(
         'SELECT status, photo_front_path, photo_left_path, photo_right_path, photo_back_path
@@ -841,12 +944,13 @@ function api_submit_rider_registration(array $actor): never
         $save = $db->prepare(
             "INSERT INTO rider_registration_applications
              (user_id, status, application_address, application_age, application_phone,
+              facebook_name, facebook_link, referral_user_id, referral_debit_pin,
               vehicle_type, vehicle_make, vehicle_model, year_model,
               plate_number, registration_valid_until, drivers_license_number,
               drivers_license_valid_until, franchise_number, franchise_valid_until,
               primary_service, secondary_services, passenger_count, fare_type,
               photo_front_path, photo_left_path, photo_right_path, photo_back_path)
-             VALUES (?, 'Pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Open Rate',
+             VALUES (?, 'Pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Open Rate',
                      ?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE
                status = 'Pending',
@@ -855,6 +959,10 @@ function api_submit_rider_registration(array $actor): never
                application_address = VALUES(application_address),
                application_age = VALUES(application_age),
                application_phone = VALUES(application_phone),
+               facebook_name = VALUES(facebook_name),
+               facebook_link = VALUES(facebook_link),
+               referral_user_id = VALUES(referral_user_id),
+               referral_debit_pin = VALUES(referral_debit_pin),
                vehicle_type = VALUES(vehicle_type),
                vehicle_make = VALUES(vehicle_make), vehicle_model = VALUES(vehicle_model),
                year_model = VALUES(year_model), plate_number = VALUES(plate_number),
@@ -878,6 +986,10 @@ function api_submit_rider_registration(array $actor): never
             $applicationAddress,
             $applicationAge,
             $applicationPhone,
+            $facebookName === '' ? null : $facebookName,
+            $facebookLink,
+            $referralUserId,
+            $referralDebitPin,
             $vehicleType,
             $vehicleMake,
             $vehicleModel,
@@ -1523,6 +1635,13 @@ function api_list_rider_applications(array $actor): never
     api_require_permission($actor, 'accounts.list');
     $query = database()->query(
         "SELECT a.user_id, a.status, a.resubmit_phase, a.decline_reason, a.application_address, a.application_age, a.application_phone,
+                a.facebook_name, a.facebook_link, a.referral_user_id, a.referral_debit_pin,
+                NULLIF(TRIM(CONCAT_WS(' ', ref.first_name, ref.middle_name, ref.last_name)), '') AS referral_rider_name,
+                ref.phone AS referral_rider_phone,
+                ref.address AS referral_rider_address,
+                ref.photo_path AS referral_rider_photo_path,
+                ref.username AS referral_rider_username,
+                ref.email AS referral_rider_email,
                 a.vehicle_type, a.vehicle_make, a.vehicle_model,
                 a.year_model, a.plate_number, a.registration_valid_until,
                 a.drivers_license_number, a.drivers_license_valid_until,
@@ -1530,11 +1649,12 @@ function api_list_rider_applications(array $actor): never
                 a.secondary_services, a.passenger_count, a.fare_type,
                 a.photo_front_path, a.photo_left_path, a.photo_right_path,
                 a.photo_back_path, a.created_at,
-                u.first_name, u.middle_name, u.last_name, u.email, u.phone,
-                u.address, u.organizational_unit_id, r.name AS account_role
+                u.first_name, u.middle_name, u.last_name, u.username, u.email, u.phone,
+                u.address, u.photo_path, u.organizational_unit_id, r.name AS account_role
          FROM rider_registration_applications a
          JOIN users u ON u.id = a.user_id
          JOIN roles r ON r.id = u.role_id
+         LEFT JOIN users ref ON ref.id = a.referral_user_id
          WHERE a.status IN ('Pending', 'Rejected') AND u.status = 'Active'
          ORDER BY a.created_at ASC LIMIT 500"
     );
@@ -1625,6 +1745,27 @@ function api_update_rider_application(array $actor): never
             }
             $updates[] = 'application_phone = ?';
             $params[] = $phone;
+        }
+        if (array_key_exists('facebook_name', $input)) {
+            $fbName = api_optional_string($input, 'facebook_name', 120);
+            $updates[] = 'facebook_name = ?';
+            $params[] = $fbName === '' ? null : $fbName;
+        }
+        if (array_key_exists('facebook_link', $input)) {
+            $fbLink = api_optional_string($input, 'facebook_link', 500);
+            if ($fbLink !== null && $fbLink !== '') {
+                if (!preg_match('#^https?://#i', $fbLink)) {
+                    $fbLink = 'https://' . $fbLink;
+                }
+                if (filter_var($fbLink, FILTER_VALIDATE_URL) === false) {
+                    $db->rollBack();
+                    api_error('Enter a valid Facebook profile link.');
+                }
+            } else {
+                $fbLink = null;
+            }
+            $updates[] = 'facebook_link = ?';
+            $params[] = $fbLink;
         }
         if (array_key_exists('vehicle_type', $input)) {
             $vehicleType = $input['vehicle_type'];
@@ -1844,6 +1985,15 @@ function api_approve_rider_application(array $actor): never
         $update->execute([(int) $actor['id'], $userId]);
         if ($update->rowCount() !== 1) {
             throw new RuntimeException('The Rider application approval could not be finalized.');
+        }
+        if (!empty($application['referral_user_id'])) {
+            $refId = (int) $application['referral_user_id'];
+            $db->prepare(
+                'UPDATE users SET parent_user_id = ? WHERE id = ? AND parent_user_id IS NULL'
+            )->execute([$refId, $userId]);
+            $db->prepare(
+                'INSERT IGNORE INTO account_relationships (parent_user_id, child_user_id) VALUES (?, ?)'
+            )->execute([$refId, $userId]);
         }
         $db->commit();
     } catch (Throwable $exception) {
@@ -2794,18 +2944,17 @@ function api_rider_details(array $actor): never
                     AND active_ride.status IN ('Accepted', 'Arriving', 'In Progress')
                 ) AS on_trip,
                 v.make, v.model, v.color, v.plate_number, v.vehicle_type,
-                v.photo_path AS vehicle_photo_path, v.photo_path AS vehicle_photo_path,
+                v.photo_path AS vehicle_photo_path,
                 (SELECT COUNT(*) FROM rides r WHERE r.rider_user_id = u.id AND r.status = 'Completed') AS total_rides,
                 (SELECT ROUND(AVG(rr.rating), 2) FROM ride_ratings rr WHERE rr.rider_user_id = u.id) AS rating_average,
                 (SELECT COUNT(*) FROM ride_ratings rr WHERE rr.rider_user_id = u.id) AS rating_count
          FROM users u
-         JOIN roles ro ON ro.id = u.role_id
          JOIN rider_profiles rp ON rp.user_id = u.id
          LEFT JOIN rider_registration_applications reg
            ON reg.user_id = rp.user_id AND reg.status = 'Approved'
          LEFT JOIN service_areas a ON a.id = rp.service_area_id AND a.status = 'Active'
          LEFT JOIN vehicles v ON v.rider_user_id = u.id AND v.approved_at IS NOT NULL
-         WHERE u.id = ? AND ro.name = 'CLP' AND u.status = 'Active'
+         WHERE u.id = ? AND u.status = 'Active'
            AND rp.approved_at IS NOT NULL AND rp.online = 1
            AND (a.id IS NULL OR a.organizational_unit_id = ?)
          ORDER BY v.approved_at DESC LIMIT 1"
@@ -3554,10 +3703,10 @@ function api_request_ride(array $actor): never
     api_method('POST');
     api_require_roles(['CLB'], $actor);
     $input = api_input();
-    $pickupLat = api_coordinate($input, 'pickup_latitude', -90, 90);
-    $pickupLng = api_coordinate($input, 'pickup_longitude', -180, 180);
-    $destinationLat = api_coordinate($input, 'destination_latitude', -90, 90);
-    $destinationLng = api_coordinate($input, 'destination_longitude', -180, 180);
+    $pickupLat = round(api_coordinate($input, 'pickup_latitude', -90, 90), 7);
+    $pickupLng = round(api_coordinate($input, 'pickup_longitude', -180, 180), 7);
+    $destinationLat = round(api_coordinate($input, 'destination_latitude', -90, 90), 7);
+    $destinationLng = round(api_coordinate($input, 'destination_longitude', -180, 180), 7);
     $selectedRiderId = api_positive_int($input, 'selected_rider_user_id');
     $idempotencyKey = api_required_string($input, 'idempotency_key', 100);
     $rideType = 'single';
@@ -3637,8 +3786,8 @@ function api_request_ride(array $actor): never
         $previousRequest = $db->prepare(
             'SELECT id, status,
                     selected_rider_user_id = ? AND
-                    pickup_latitude = ? AND pickup_longitude = ? AND pickup_label <=> ? AND
-                    destination_latitude = ? AND destination_longitude = ?
+                    pickup_latitude = CAST(? AS DECIMAL(10,7)) AND pickup_longitude = CAST(? AS DECIMAL(10,7)) AND pickup_label <=> ? AND
+                    destination_latitude = CAST(? AS DECIMAL(10,7)) AND destination_longitude = CAST(? AS DECIMAL(10,7))
                     AND destination_label <=> ? AND scheduled_pickup_at <=> ? AS same_request
              FROM ride_requests
              WHERE commuter_user_id = ? AND idempotency_key = ?
@@ -3867,8 +4016,8 @@ function api_request_ride(array $actor): never
         $existing = $db->prepare(
             'SELECT id, status,
                     selected_rider_user_id = ? AND
-                    pickup_latitude = ? AND pickup_longitude = ? AND pickup_label <=> ? AND
-                    destination_latitude = ? AND destination_longitude = ? AND destination_label <=> ? 
+                    pickup_latitude = CAST(? AS DECIMAL(10,7)) AND pickup_longitude = CAST(? AS DECIMAL(10,7)) AND pickup_label <=> ? AND
+                    destination_latitude = CAST(? AS DECIMAL(10,7)) AND destination_longitude = CAST(? AS DECIMAL(10,7)) AND destination_label <=> ? 
                     AND scheduled_pickup_at <=> ? AS same_request
              FROM ride_requests WHERE id = ? AND commuter_user_id = ?'
         );
@@ -5487,6 +5636,76 @@ function api_update_dashboard_customization(array $actor): never
         'accent_hex' => strtoupper($accent),
         'appearance' => $appearance,
     ]]);
+}
+
+function api_ensure_passenger_feature_settings(): PDO
+{
+    $db = database();
+    $db->exec(
+        'CREATE TABLE IF NOT EXISTS passenger_feature_settings (
+            feature_key VARCHAR(64) NOT NULL,
+            enabled TINYINT(1) NOT NULL DEFAULT 1,
+            updated_by BIGINT UNSIGNED NULL,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (feature_key)
+        ) ENGINE=InnoDB'
+    );
+    $db->exec(
+        "INSERT IGNORE INTO passenger_feature_settings (feature_key, enabled)
+         VALUES ('direct_search', 1)"
+    );
+    return $db;
+}
+
+function api_passenger_features_snapshot(PDO $db): array
+{
+    $row = $db->query(
+        "SELECT enabled, updated_at FROM passenger_feature_settings WHERE feature_key = 'direct_search'"
+    )->fetch();
+    return [
+        'direct_search' => $row ? (bool) (int) $row['enabled'] : true,
+        'updated_at' => $row['updated_at'] ?? null,
+    ];
+}
+
+function api_passenger_features(array $actor): never
+{
+    api_method('GET');
+    if (!in_array($actor['role'], ['CLB', 'CEO'], true)) {
+        api_error('Passenger features are only available to Commuter and CEO accounts.', 403);
+    }
+    $db = api_ensure_passenger_feature_settings();
+    api_response(['features' => api_passenger_features_snapshot($db)]);
+}
+
+function api_passenger_features_admin(array $actor): never
+{
+    api_method('GET');
+    api_require_roles(['CEO'], $actor);
+    $db = api_ensure_passenger_feature_settings();
+    api_response(['features' => api_passenger_features_snapshot($db)]);
+}
+
+function api_update_passenger_features(array $actor): never
+{
+    api_method('POST');
+    api_require_roles(['CEO'], $actor);
+    $input = api_input();
+    if (!array_key_exists('direct_search', $input) || !is_bool($input['direct_search'])) {
+        api_error('Choose On or Off for Direct Search.', 422);
+    }
+    $enabled = $input['direct_search'] ? 1 : 0;
+    $db = api_ensure_passenger_feature_settings();
+    $upsert = $db->prepare(
+        "INSERT INTO passenger_feature_settings (feature_key, enabled, updated_by)
+         VALUES ('direct_search', ?, ?)
+         ON DUPLICATE KEY UPDATE enabled = VALUES(enabled), updated_by = VALUES(updated_by), updated_at = CURRENT_TIMESTAMP"
+    );
+    $upsert->execute([$enabled, (int) $actor['id']]);
+    api_audit($actor, 'passenger.features.updated', 'passenger_feature_setting', null, [
+        'direct_search' => (bool) $enabled,
+    ]);
+    api_response(['features' => api_passenger_features_snapshot($db)]);
 }
 
 function api_update_dashboard_marker(array $actor): never

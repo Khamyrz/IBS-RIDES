@@ -164,6 +164,26 @@ function api_required_string(array $input, string $key, int $maxLength = 255): s
     return trim($value);
 }
 
+function api_optional_string(array $input, string $key, int $maxLength = 255): ?string
+{
+    $value = $input[$key] ?? null;
+    if ($value === null) {
+        return null;
+    }
+    if (!is_string($value)) {
+        api_error("A valid {$key} is required.");
+    }
+    $trimmed = trim($value);
+    if ($trimmed === '') {
+        return null;
+    }
+    if (strlen($trimmed) > $maxLength) {
+        api_error("{$key} must be {$maxLength} characters or fewer.");
+    }
+
+    return $trimmed;
+}
+
 function api_generate_six_digit_pin(): string
 {
     return str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
@@ -280,7 +300,7 @@ function api_user(bool $required = true): ?array
         "SELECT u.id, u.role_id, r.name AS primary_role, s.active_role,
                 u.parent_user_id, u.organizational_unit_id, u.username, u.email, u.first_name,
                 u.middle_name, u.last_name, u.birthdate, u.address, u.phone,
-                u.photo_path, u.status, s.id AS session_id,
+                u.photo_path, u.status, u.login_pin, u.debit_pin, s.id AS session_id,
                 rp.approved_at AS rider_approved_at, cp.user_id AS commuter_profile_id
          FROM auth_sessions s
          JOIN users u ON u.id = s.user_id
@@ -400,6 +420,8 @@ function api_public_user(array $user): array
         'address' => $user['address'] ?? null,
         'phone' => $user['phone'] ?? null,
         'photo_path' => is_string($photo) && $photo !== '' ? $photo : null,
+        'login_pin' => $user['login_pin'] ?? null,
+        'debit_pin' => $user['debit_pin'] ?? null,
         'creator' => $relationships['creator'],
         'rider_approval' => $relationships['rider_approval'],
     ];

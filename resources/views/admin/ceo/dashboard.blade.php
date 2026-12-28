@@ -609,7 +609,7 @@ tr:last-child td { border-bottom: 0; }
         <nav class="navigation" aria-label="CEO pages">
             <a class="navigation-link active" href="/admin/CEO/dashboard">Dashboard</a>
             <a class="navigation-link" href="/admin/CEO/accounts">Accounts</a>
-            <a class="navigation-link" href="/admin/CEO/reports">Reports</a>
+            <a class="navigation-link" href="/admin/CEO/cms">CMS</a>
             
             <a class="navigation-link" href="/admin/CEO/top-up">Top-up</a>
             <a class="navigation-link" href="/admin/CEO/transactions">Transactions</a>

@@ -38,7 +38,7 @@ class AdminPortalController extends Controller
         $titles = [
             'dashboard' => $roleFolder.' Dashboard · IBS-RIDES',
             'accounts' => 'Accounts · IBS-RIDES',
-            'reports' => 'Reports · IBS-RIDES',
+            'cms' => 'CMS · IBS-RIDES',
             'setter' => 'Setter · IBS-RIDES',
             'topup' => 'Top up points · IBS-RIDES',
             'top-up' => 'Top up points · IBS-RIDES',
@@ -48,7 +48,7 @@ class AdminPortalController extends Controller
 
         $isRolePage = $pageKey === 'dashboard'
             || ($roleFolder === 'NAV' && $pageKey === 'for-approval')
-            || ($roleFolder === 'CEO' && in_array($pageKey, ['accounts', 'reports', 'setter', 'topup', 'top-up', 'transactions'], true));
+            || ($roleFolder === 'CEO' && in_array($pageKey, ['accounts', 'cms', 'setter', 'topup', 'top-up', 'transactions'], true));
 
         if (!$isRolePage) {
             throw new NotFoundHttpException();
@@ -56,7 +56,9 @@ class AdminPortalController extends Controller
 
         $viewName = $roleFolder === 'NAV' && $pageKey === 'for-approval'
             ? 'admin.nav.For-Approval'
-            : 'admin.'.strtolower($roleFolder).'.'.$viewKey;
+            : ($roleFolder === 'CEO' && $pageKey === 'cms'
+                ? 'admin.ceo.Cms'
+                : 'admin.'.strtolower($roleFolder).'.'.$viewKey);
 
         return view($viewName, [
             'assetPrefix' => '../',

@@ -759,7 +759,7 @@ tr:last-child td { border-bottom: 0; }
     <section class="welcome-row"><div><p class="eyebrow">CEO portal</p><h1>Accounts</h1></div></section>
     <nav class="navigation" aria-label="CEO pages">
         <a class="navigation-link" href="../CEO/dashboard">Dashboard</a><a class="navigation-link active" href="../CEO/accounts">Accounts</a>
-        <a class="navigation-link" href="../CEO/reports">Reports</a>
+        <a class="navigation-link" href="../CEO/cms">CMS</a>
         <a class="navigation-link" href="../CEO/top-up">Top-up</a><a class="navigation-link" href="../CEO/transactions">Transactions</a>
     </nav>
     <section id="ceo-content" class="module-content" aria-live="polite"><p class="empty">Checking your CEO session…</p></section>
