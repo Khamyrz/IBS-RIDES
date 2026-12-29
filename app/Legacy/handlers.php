@@ -584,6 +584,8 @@ function api_logout(?array $actor = null): never
     $db = database();
     $query = $db->prepare('UPDATE auth_sessions SET revoked_at = UTC_TIMESTAMP() WHERE id = ?');
     $query->execute([$user['session_id']]);
+    $db->prepare('UPDATE rider_profiles SET online = 0, available = 0 WHERE user_id = ?')
+        ->execute([(int) $user['id']]);
     if (($user['role'] ?? null) === 'CLB') {
         $clearLocation = $db->prepare('DELETE FROM current_locations WHERE user_id = ?');
         $clearLocation->execute([(int) $user['id']]);
@@ -2765,6 +2767,14 @@ function api_nearby_riders(array $actor): never
            AND rp.online = 1
            AND rp.available = 1
            AND rp.user_id <> ?
+           AND cl.recorded_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 35 SECOND)
+           AND EXISTS (
+             SELECT 1 FROM auth_sessions rider_session
+             WHERE rider_session.user_id = rp.user_id
+               AND rider_session.revoked_at IS NULL
+               AND rider_session.expires_at > UTC_TIMESTAMP()
+               AND (rider_session.active_role IS NULL OR rider_session.active_role = 'CLP')
+           )
            AND NOT EXISTS (
              SELECT 1 FROM rides active_ride
              WHERE active_ride.rider_user_id = rp.user_id
@@ -2773,6 +2783,7 @@ function api_nearby_riders(array $actor): never
            AND NOT EXISTS (
              SELECT 1 FROM auth_sessions active_session
              WHERE active_session.user_id = rp.user_id
+               AND active_session.revoked_at IS NULL
                AND active_session.active_role = 'CLB'
                AND active_session.expires_at > UTC_TIMESTAMP()
            )
