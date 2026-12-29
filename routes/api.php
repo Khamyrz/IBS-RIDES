@@ -49,6 +49,16 @@ Route::middleware(TopupApiMiddleware::class)->group(function (): void {
     Route::post('/admin/topup/channel-save.php', [TopupController::class, 'saveChannel']);
     Route::options('/rides/call-token.php', static fn () => response()->noContent());
     Route::post('/rides/call-token.php', [LiveKitCallController::class, 'token']);
+    Route::options('/rides/call-status.php', static fn () => response()->noContent());
+    Route::get('/rides/call-status.php', [LiveKitCallController::class, 'status']);
+    Route::options('/rides/call-signal.php', static fn () => response()->noContent());
+    Route::post('/rides/call-signal.php', [LiveKitCallController::class, 'signal']);
+    Route::options('/calls/direct-token.php', static fn () => response()->noContent());
+    Route::post('/calls/direct-token.php', [LiveKitCallController::class, 'directToken']);
+    Route::options('/calls/direct-status.php', static fn () => response()->noContent());
+    Route::get('/calls/direct-status.php', [LiveKitCallController::class, 'directStatus']);
+    Route::options('/calls/direct-signal.php', static fn () => response()->noContent());
+    Route::post('/calls/direct-signal.php', [LiveKitCallController::class, 'directSignal']);
 });
 
 Route::any('/{route?}', ApiGatewayController::class)
