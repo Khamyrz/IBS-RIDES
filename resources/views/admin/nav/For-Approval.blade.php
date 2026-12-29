@@ -477,7 +477,8 @@ tr:last-child td { border-bottom: 0; }
         .nav-call-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 12px; font-weight: 700; color: #64748b; }
         .nav-call-hide { border: 0; background: transparent; color: #64748b; font-size: 12px; font-weight: 700; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
         .nav-call-hide:hover { background: #f1f5f9; color: #0f172a; }
-        .nav-call-avatar { width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 50%; background: #eff6ff; color: #1d4ed8; border: 3px solid #dbeafe; display: grid; place-items: center; font-size: 24px; font-weight: 800; }
+        .nav-call-avatar { width: 74px; height: 74px; margin: 0 auto 12px; border-radius: 50%; background: #eff6ff; color: #1d4ed8; border: 3px solid #dbeafe; display: grid; place-items: center; font-size: 24px; font-weight: 800; overflow: hidden; }
+        .nav-call-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .nav-call-name { margin: 0; font-size: 18px; font-weight: 800; color: #0f172a; }
         .nav-call-sub { margin: 4px 0 10px; font-size: 12.5px; font-weight: 600; color: #64748b; }
         .nav-call-status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 700; margin-bottom: 18px; }
@@ -491,6 +492,9 @@ tr:last-child td { border-bottom: 0; }
         .nav-call-btn.is-mute.active { background: #1d4ed8; color: #fff; }
         .nav-call-btn.is-end { background: #ef4444; color: #fff; }
         .nav-call-btn-wrap { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: #475569; }
+        .nav-call-audio-sink { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+        .nav-call-unlock { margin: -8px auto 14px; padding: 6px 14px; border: 0; border-radius: 999px; background: #f59e0b; color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
+        .nav-call-unlock:hover { background: #d97706; }
         .nav-call-banner { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 200; display: flex; align-items: center; gap: 12px; padding: 9px 16px; border: 0; border-radius: 999px; background: #059669; color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 12px 30px rgb(5 150 105 / 35%); cursor: pointer; }
         .nav-call-banner:hover { background: #047857; }
         .nav-call-banner-time { padding: 2px 8px; border-radius: 999px; background: rgb(255 255 255 / 22%); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 800; }
@@ -768,6 +772,7 @@ tr:last-child td { border-bottom: 0; }
     <h3 class="nav-call-name" id="nav-call-name">Calling…</h3>
     <p class="nav-call-sub" id="nav-call-sub"></p>
     <div class="nav-call-status" id="nav-call-status">Connecting…</div>
+    <button type="button" class="nav-call-unlock" id="nav-call-unlock" hidden>Tap to enable audio</button>
     <div class="nav-call-controls">
         <div class="nav-call-btn-wrap">
             <button type="button" class="nav-call-btn is-mute" id="nav-call-mute" disabled aria-label="Mute microphone">Mic</button>
@@ -783,7 +788,7 @@ tr:last-child td { border-bottom: 0; }
     <span id="nav-call-banner-text">In call</span>
     <span class="nav-call-banner-time" id="nav-call-banner-time">00:00</span>
 </button>
-<div id="nav-call-audio-sink" hidden></div>
+<div id="nav-call-audio-sink" class="nav-call-audio-sink" aria-hidden="true"></div>
 <script src="{{ $assetPrefix }}vendor/sweetalert2.all.min.js"></script>
 <script src="{{ $assetPrefix }}vendor/livekit-client.umd.min.js"></script>
 
@@ -908,7 +913,7 @@ tr:last-child td { border-bottom: 0; }
     const regionOf = (a) => a.region || a.region_name || '';
     const isDeclined = (a) => ['Declined', 'Rejected'].includes(a.status);
 
-    function phoneButton(number, targetUserId, targetName) {
+    function phoneButton(number, targetUserId, targetName, targetPhotoPath) {
         if (!number) return '—';
         const btn = node('button', undefined, 'approval-phone');
         btn.type = 'button';
@@ -924,6 +929,7 @@ tr:last-child td { border-bottom: 0; }
             targetUserId: targetUserId ? Number(targetUserId) : null,
             phone: String(number),
             targetName: targetName || String(number),
+            targetPhotoPath: targetPhotoPath || null,
         }));
         return btn;
     }
@@ -941,7 +947,21 @@ tr:last-child td { border-bottom: 0; }
     const navCallMuteBtn = document.getElementById('nav-call-mute');
     const navCallMuteLabel = document.getElementById('nav-call-mute-label');
     const navCallEndBtn = document.getElementById('nav-call-end');
+    const navCallUnlockBtn = document.getElementById('nav-call-unlock');
     const navCallAudioSink = document.getElementById('nav-call-audio-sink');
+
+    navCallUnlockBtn.addEventListener('click', async () => {
+        if (!navCallState || !navCallState.room) return;
+        try {
+            await navCallState.room.startAudio();
+        } catch {}
+        navCallAudioSink.querySelectorAll('audio').forEach((audioEl) => {
+            audioEl.muted = false;
+            audioEl.volume = 1.0;
+            audioEl.play().catch(() => {});
+        });
+        navCallUnlockBtn.hidden = true;
+    });
 
     let navCallState = null;
 
@@ -973,6 +993,7 @@ tr:last-child td { border-bottom: 0; }
             try { await current.room.disconnect(); } catch {}
         }
         navCallAudioSink.replaceChildren();
+        navCallUnlockBtn.hidden = true;
         navCallBanner.hidden = true;
         if (navCallDialog.open) navCallDialog.close();
         navCallState = null;
@@ -1015,7 +1036,22 @@ tr:last-child td { border-bottom: 0; }
         cleanupNavCall(action);
     });
 
-    async function startNavLiveKitCall({targetUserId, phone, targetName}) {
+    function renderNavCallAvatar(name, photoPath) {
+        const initials = String(name || 'U').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('') || 'U';
+        const setInitials = () => navCallAvatar.replaceChildren(document.createTextNode(initials));
+        const photoUrl = resolvePhotoUrl(photoPath);
+        if (photoUrl) {
+            const img = document.createElement('img');
+            img.src = photoUrl;
+            img.alt = `${name || 'User'} photo`;
+            img.addEventListener('error', setInitials, {once: true});
+            navCallAvatar.replaceChildren(img);
+        } else {
+            setInitials();
+        }
+    }
+
+    async function startNavLiveKitCall({targetUserId, phone, targetName, targetPhotoPath}) {
         if (navCallState) {
             showMessage('A voice call is already in progress.', true);
             return;
@@ -1025,12 +1061,11 @@ tr:last-child td { border-bottom: 0; }
             showMessage('LiveKit voice SDK failed to load. Refresh the page and try again.', true);
             return;
         }
-        const initials = String(targetName || 'U').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('') || 'U';
         const callerText = userLabel.textContent && userLabel.textContent !== 'Loading account…'
             ? `Nav: ${userLabel.textContent}`
             : 'Nav: Voice Call';
         navCallCallerLabel.textContent = callerText;
-        navCallAvatar.textContent = initials;
+        renderNavCallAvatar(targetName, targetPhotoPath);
         navCallNameEl.textContent = targetName || phone;
         navCallSubEl.textContent = phone || '';
         navCallMuteBtn.disabled = true;
@@ -1068,6 +1103,7 @@ tr:last-child td { border-bottom: 0; }
             if (!navCallState || navCallState !== state || state.closing) return;
             state.targetUserId = Number(creds.target_user_id || targetUserId || 0);
             if (creds.target_name) navCallNameEl.textContent = creds.target_name;
+            if (creds.target_photo_path) renderNavCallAvatar(creds.target_name || targetName, creds.target_photo_path);
 
             const room = new LivekitClient.Room({adaptiveStream: true, dynacast: true});
             state.room = room;
@@ -1088,11 +1124,37 @@ tr:last-child td { border-bottom: 0; }
                 }, 1000);
             };
 
-            room.on(LivekitClient.RoomEvent.TrackSubscribed, (track) => {
-                if (track.kind === LivekitClient.Track.Kind.Audio) {
-                    const el = track.attach();
-                    navCallAudioSink.append(el);
+            const attachRemoteAudio = (track) => {
+                if (!track || track.kind !== LivekitClient.Track.Kind.Audio) return;
+                const el = track.attach();
+                el.autoplay = true;
+                el.playsInline = true;
+                el.muted = false;
+                el.volume = 1.0;
+                navCallAudioSink.append(el);
+                const playPromise = el.play();
+                if (playPromise && typeof playPromise.catch === 'function') {
+                    playPromise.catch(() => {
+                        navCallUnlockBtn.hidden = false;
+                    });
                 }
+            };
+
+            room.on(LivekitClient.RoomEvent.TrackSubscribed, (track) => {
+                attachRemoteAudio(track);
+                if (typeof room.startAudio === 'function') {
+                    room.startAudio().catch(() => {
+                        navCallUnlockBtn.hidden = false;
+                    });
+                }
+            });
+            room.on(LivekitClient.RoomEvent.TrackUnsubscribed, (track) => {
+                if (track && typeof track.detach === 'function') {
+                    track.detach().forEach((el) => el.remove());
+                }
+            });
+            room.on(LivekitClient.RoomEvent.AudioPlaybackStatusChanged, () => {
+                navCallUnlockBtn.hidden = room.canPlaybackAudio !== false;
             });
             room.on(LivekitClient.RoomEvent.ParticipantConnected, () => markConnected());
             room.on(LivekitClient.RoomEvent.ParticipantDisconnected, () => {
@@ -1102,17 +1164,40 @@ tr:last-child td { border-bottom: 0; }
                 }
             });
 
-            await room.connect(creds.url, creds.token);
+            await room.connect(creds.url, creds.token, {autoSubscribe: true});
             if (state.closing) {
                 try { await room.disconnect(); } catch {}
                 return;
             }
+            if (typeof room.startAudio === 'function') {
+                try {
+                    await room.startAudio();
+                } catch {
+                    navCallUnlockBtn.hidden = false;
+                }
+            }
+            room.remoteParticipants.forEach((participant) => {
+                participant.trackPublications.forEach((pub) => {
+                    if (pub.isSubscribed && pub.track) {
+                        attachRemoteAudio(pub.track);
+                    }
+                });
+            });
             try {
-                await room.localParticipant.setMicrophoneEnabled(true);
+                await room.localParticipant.setMicrophoneEnabled(true, {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true,
+                });
             } catch {
-                state.muted = true;
-                navCallMuteBtn.classList.add('active');
-                navCallMuteLabel.textContent = 'Unmute';
+                try {
+                    await room.localParticipant.setMicrophoneEnabled(true);
+                } catch {
+                    state.muted = true;
+                    navCallMuteBtn.classList.add('active');
+                    navCallMuteLabel.textContent = 'Unmute';
+                    showMessage('Microphone permission was blocked by the browser.', true);
+                }
             }
             navCallMuteBtn.disabled = false;
 
@@ -1349,8 +1434,8 @@ tr:last-child td { border-bottom: 0; }
         {label: 'Applicant Name', sortValue: (a) => fullName(a).toLowerCase(), cell: (a) => personTrigger(fullName(a) || '—', () => applicantPerson(a))},
         {label: 'Age', sortValue: (a) => Number(a.application_age) || 0, cell: (a) => a.application_age},
         {label: 'General Address', cls: 'trunc', sortValue: (a) => String(a.application_address || '').toLowerCase(), cell: (a) => a.application_address},
-        {label: 'AEX Contact No.', sortValue: (a) => String(a.referral_rider_phone || ''), cell: (a) => phoneButton(a.referral_rider_phone, a.referral_user_id, a.referral_rider_name)},
-        {label: 'Contact No.', sortValue: (a) => String(phoneOf(a)), cell: (a) => phoneButton(phoneOf(a), a.user_id, fullName(a))},
+        {label: 'AEX Contact No.', sortValue: (a) => String(a.referral_rider_phone || ''), cell: (a) => phoneButton(a.referral_rider_phone, a.referral_user_id, a.referral_rider_name, a.referral_rider_photo_path)},
+        {label: 'Contact No.', sortValue: (a) => String(phoneOf(a)), cell: (a) => phoneButton(phoneOf(a), a.user_id, fullName(a), a.photo_path || a.photo_front_path)},
         {label: 'Facebook', sortValue: (a) => String(a.facebook_name || '').toLowerCase(), cell: facebookCell},
         {label: 'AEX', sortValue: (a) => String(a.referral_rider_name || '').toLowerCase(), cell: (a) => a.referral_rider_name ? personTrigger(a.referral_rider_name, () => aexPerson(a)) : '—'},
         {label: 'Action', nosort: true, cell: (a) => {

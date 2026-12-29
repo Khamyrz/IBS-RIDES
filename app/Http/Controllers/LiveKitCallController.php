@@ -333,7 +333,7 @@ class LiveKitCallController extends Controller
             $targetUserId = $actorId;
             $targetUser = DB::table('users')
                 ->where('id', $targetUserId)
-                ->select(['id', 'first_name', 'last_name', 'phone'])
+                ->select(['id', 'first_name', 'last_name', 'phone', 'photo_path'])
                 ->first();
         } else {
             if (! $isAdminCaller && (int) $rawTargetId !== $actorId) {
@@ -343,7 +343,7 @@ class LiveKitCallController extends Controller
             if ($targetId !== false) {
                 $targetUser = DB::table('users')
                     ->where('id', $targetId)
-                    ->select(['id', 'first_name', 'last_name', 'phone'])
+                    ->select(['id', 'first_name', 'last_name', 'phone', 'photo_path'])
                     ->first();
             }
             if ($targetUser === null) {
@@ -351,7 +351,7 @@ class LiveKitCallController extends Controller
                 if ($phoneDigits !== '') {
                     $targetUser = DB::table('users')
                         ->whereRaw("REPLACE(REPLACE(REPLACE(COALESCE(phone, ''), '-', ''), ' ', ''), '+', '') LIKE ?", ['%'.substr($phoneDigits, -10)])
-                        ->select(['id', 'first_name', 'last_name', 'phone'])
+                        ->select(['id', 'first_name', 'last_name', 'phone', 'photo_path'])
                         ->first();
                 }
             }
@@ -366,6 +366,13 @@ class LiveKitCallController extends Controller
         if ($targetName === '') {
             $targetName = 'Account #'.$targetUserId;
         }
+        $targetPhotoPath = is_string($targetUser->photo_path ?? null) && trim($targetUser->photo_path) !== ''
+            ? trim($targetUser->photo_path)
+            : null;
+        $callerPhotoRaw = DB::table('users')->where('id', $actorId)->value('photo_path');
+        $callerPhotoPath = is_string($callerPhotoRaw) && trim($callerPhotoRaw) !== ''
+            ? trim($callerPhotoRaw)
+            : null;
 
         $actorName = trim(((string) ($actor->first_name ?? '')).' '.((string) ($actor->last_name ?? '')));
         if ($actorName === '') {
@@ -397,9 +404,11 @@ class LiveKitCallController extends Controller
                 'ride_id' => 0,
                 'target_user_id' => $targetUserId,
                 'target_name' => $targetName,
+                'target_photo_path' => $targetPhotoPath,
                 'caller_user_id' => $actorId,
                 'caller_role' => $actorRole,
                 'caller_name' => $callerDisplay,
+                'caller_photo_path' => $callerPhotoPath,
                 'room' => $roomName,
                 'is_direct' => true,
                 'status' => 'ringing',
@@ -439,6 +448,8 @@ class LiveKitCallController extends Controller
             'participant_name' => $participantName,
             'target_user_id' => $targetUserId,
             'target_name' => $targetName,
+            'target_photo_path' => $targetPhotoPath,
+            'caller_photo_path' => $callState['caller_photo_path'] ?? $callerPhotoPath,
             'call' => $callState,
         ]);
     }
