@@ -1105,7 +1105,23 @@ tr:last-child td { border-bottom: 0; }
             if (creds.target_name) navCallNameEl.textContent = creds.target_name;
             if (creds.target_photo_path) renderNavCallAvatar(creds.target_name || targetName, creds.target_photo_path);
 
-            const room = new LivekitClient.Room({adaptiveStream: true, dynacast: true});
+            const room = new LivekitClient.Room({
+                adaptiveStream: true,
+                dynacast: true,
+                audioCaptureDefaults: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true,
+                    voiceIsolation: true,
+                    channelCount: 1,
+                    sampleRate: 48000,
+                },
+                publishDefaults: {
+                    audioPreset: LivekitClient.AudioPresets ? LivekitClient.AudioPresets.speech : undefined,
+                    dtx: false,
+                    red: true,
+                },
+            });
             state.room = room;
 
             const markConnected = () => {
@@ -1183,21 +1199,51 @@ tr:last-child td { border-bottom: 0; }
                     }
                 });
             });
+            let micPublished = false;
             try {
-                await room.localParticipant.setMicrophoneEnabled(true, {
-                    echoCancellation: true,
-                    noiseSuppression: true,
-                    autoGainControl: true,
-                });
-            } catch {
+                const pub = await room.localParticipant.setMicrophoneEnabled(
+                    true,
+                    {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true,
+                        voiceIsolation: true,
+                        channelCount: 1,
+                        sampleRate: 48000,
+                    },
+                    {
+                        audioPreset: LivekitClient.AudioPresets ? LivekitClient.AudioPresets.speech : undefined,
+                        dtx: false,
+                        red: true,
+                    },
+                );
+                micPublished = Boolean(pub) || room.localParticipant.audioTrackPublications.size > 0;
+            } catch {}
+            if (!micPublished) {
                 try {
-                    await room.localParticipant.setMicrophoneEnabled(true);
+                    const localAudioTrack = await LivekitClient.createLocalAudioTrack({
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true,
+                    });
+                    await room.localParticipant.publishTrack(localAudioTrack, {
+                        name: 'microphone',
+                        dtx: false,
+                        red: true,
+                    });
+                    micPublished = true;
                 } catch {
-                    state.muted = true;
-                    navCallMuteBtn.classList.add('active');
-                    navCallMuteLabel.textContent = 'Unmute';
-                    showMessage('Microphone permission was blocked by the browser.', true);
+                    try {
+                        await room.localParticipant.setMicrophoneEnabled(true);
+                        micPublished = room.localParticipant.audioTrackPublications.size > 0;
+                    } catch {}
                 }
+            }
+            if (!micPublished) {
+                state.muted = true;
+                navCallMuteBtn.classList.add('active');
+                navCallMuteLabel.textContent = 'Unmute';
+                showMessage('Microphone permission was blocked or no microphone was detected.', true);
             }
             navCallMuteBtn.disabled = false;
 
